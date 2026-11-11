@@ -70,7 +70,7 @@ function SessionListItem({
   sharedTo,
   editSession,
   interventionType,
-  hfhsAccess,
+  ehrAccess,
 }) {
   const history = useHistory();
 
@@ -104,7 +104,7 @@ function SessionListItem({
   );
 
   const onDuplicateInternally = () => {
-    if (hfhsAccess) {
+    if (ehrAccess) {
       openHenryFordBranchingInfoModal();
     } else {
       setCopyOpen(true);
@@ -387,7 +387,7 @@ SessionListItem.propTypes = {
   sharedTo: PropTypes.string,
   editSession: PropTypes.func,
   interventionType: PropTypes.string,
-  hfhsAccess: PropTypes.bool,
+  ehrAccess: PropTypes.bool,
 };
 
 export default injectIntl(SessionListItem);

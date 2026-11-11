@@ -43,15 +43,15 @@ const Component = ({
 }: Props) => {
   const { formatMessage } = useIntl();
 
-  const { hfhsAccess } = values;
+  const { ehrAccess } = values;
 
   const selectRef = useRef<HTMLSelectElement>(null);
 
   useDidUpdateEffect(() => {
-    if (hfhsAccess && selectRef.current) {
+    if (ehrAccess && selectRef.current) {
       selectRef.current.focus();
     }
-  }, [hfhsAccess]);
+  }, [ehrAccess]);
 
   return (
     <FlexCol minHeight={537}>
@@ -62,25 +62,25 @@ const Component = ({
               {formatMessage(messages.hfhsRevokeAccess)}
             </Text>
             <FormikSwitchInput
-              formikKey="hfhsAccess"
+              formikKey="ehrAccess"
               labelPosition={LabelPosition.Right}
               columnStyleProps={{
                 width: 'auto',
               }}
               disabled={disabled}
             >
-              <Text fontSize="15px" fontWeight={hfhsAccess ? 'bold' : 'normal'}>
+              <Text fontSize="15px" fontWeight={ehrAccess ? 'bold' : 'normal'}>
                 {formatMessage(messages.hfhsGiveAccess)}
               </Text>
             </FormikSwitchInput>
           </FlexRow>
         )}
-        {hfhsAccess && (
+        {ehrAccess && (
           <FlexRow width="100%" mt={canChangeAccess && 40}>
             <FormikApiSelect
               formikKey="locationIds"
               label={formatMessage(messages.clinicLocations)}
-              url="/v1/henry_ford/clinic_locations"
+              url="/v1/ehr/clinic_locations"
               dataParser={clinicLocationsDataParser}
               optionsFormatter={clinicLocationsOptionsFormatter}
               defaultFetchErrorMessage={messages.fetchClinicLocationsError}

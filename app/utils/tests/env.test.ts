@@ -35,3 +35,60 @@ describe('getEhrSiteName', () => {
     },
   );
 });
+
+describe('isHfhsIntegrationFeatureEnabled', () => {
+  const NEW_NAME = 'EHR_INTEGRATION_FEATURE_ENABLED';
+  const OLD_NAME = 'HFHS_INTEGRATION_FEATURE_ENABLED';
+  const originalValues = {
+    [NEW_NAME]: process.env[NEW_NAME],
+    [OLD_NAME]: process.env[OLD_NAME],
+  };
+
+  afterEach(() => {
+    Object.entries(originalValues).forEach(([name, value]) => {
+      if (value === undefined) delete process.env[name];
+      else process.env[name] = value;
+    });
+  });
+
+  // The flag is a module constant (baked in at build time), so each case loads
+  // the module afresh with only the given names set.
+  const loadFlag = async (env: {
+    [NEW_NAME]?: string;
+    [OLD_NAME]?: string;
+  }) => {
+    delete process.env[NEW_NAME];
+    delete process.env[OLD_NAME];
+    Object.assign(process.env, env);
+
+    jest.resetModules();
+    const { isHfhsIntegrationFeatureEnabled } = await import('utils/env');
+    return isHfhsIntegrationFeatureEnabled;
+  };
+
+  it('is on with only the new name set', async () => {
+    expect(await loadFlag({ [NEW_NAME]: '1' })).toBe(true);
+  });
+
+  it('falls back to the old name when the new one is unset', async () => {
+    expect(await loadFlag({ [OLD_NAME]: '1' })).toBe(true);
+  });
+
+  it.each(['', '  '])(
+    'falls back to the old name when the new one is blank (%p)',
+    async (blankValue) => {
+      expect(await loadFlag({ [NEW_NAME]: blankValue, [OLD_NAME]: '1' })).toBe(
+        true,
+      );
+    },
+  );
+
+  it('is off when neither name is set', async () => {
+    expect(await loadFlag({})).toBe(false);
+  });
+
+  it('lets the new name win when both are set', async () => {
+    expect(await loadFlag({ [NEW_NAME]: '0', [OLD_NAME]: '1' })).toBe(false);
+    expect(await loadFlag({ [NEW_NAME]: '1', [OLD_NAME]: '0' })).toBe(true);
+  });
+});

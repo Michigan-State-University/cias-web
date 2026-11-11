@@ -10,8 +10,13 @@ import {
 import {
   createUserSession,
   fetchOrCreateUserSession,
+  verifyPatientData,
 } from 'containers/AnswerSessionPage/saga';
-import { setTestRunFill } from 'containers/AnswerSessionPage/actions';
+import {
+  setTestRunFill,
+  verifyPatientDataRequest,
+  verifyPatientDataSuccess,
+} from 'containers/AnswerSessionPage/actions';
 
 const userSessionResponse = {
   data: {
@@ -129,5 +134,44 @@ describe('AnswerSessionPage saga — test-link token forwarding', () => {
 
     it('reports no failure when no link was sent', async () =>
       runWithMeta(saga, false).put(setTestRunFill(false, false)).run());
+  });
+});
+
+describe('AnswerSessionPage saga — EHR patient verification', () => {
+  const state = {
+    AnswerSessionPage: {
+      userSession: { id: 'us-1', sessionId: 's-1' },
+      currentQuestion: {
+        id: 'q-1',
+        type: 'Question::HenryFordInitial',
+        settings: { required: true },
+      },
+    },
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('posts the verify call to the site-neutral /v1/ehr/verify path', async () => {
+    const postSpy = jest.spyOn(axios, 'post').mockResolvedValue({
+      data: {
+        data: { id: 'pd-1', type: 'hfhs_patient_detail', attributes: {} },
+      },
+    });
+
+    await expectSaga(
+      verifyPatientData,
+      verifyPatientDataRequest({ firstName: 'Jane' }),
+    )
+      .withState(state)
+      .put(verifyPatientDataSuccess())
+      .run();
+
+    expect(postSpy).toHaveBeenCalledTimes(1);
+    expect(postSpy).toHaveBeenCalledWith('/v1/ehr/verify', {
+      hfhs_patient_data: { first_name: 'Jane' },
+      session_id: 's-1',
+    });
   });
 });

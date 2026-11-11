@@ -12,7 +12,7 @@ import { ThirdPartyToolsAccessFormValues } from '../types';
 describe('<HfHsAccessModalUI />', () => {
   const originalSiteName = process.env.EHR_SITE_NAME;
   const values: ThirdPartyToolsAccessFormValues = {
-    hfhsAccess: false,
+    ehrAccess: false,
     locationIds: [],
   };
 

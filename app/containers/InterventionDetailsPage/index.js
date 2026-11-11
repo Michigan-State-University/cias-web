@@ -166,7 +166,7 @@ export function InterventionDetailsPage({
     licenseType,
     type,
     userId,
-    hfhsAccess,
+    ehrAccess,
     hasCollaborators,
     sensitiveDataState,
     clearSensitiveDataScheduledAt,
@@ -264,7 +264,7 @@ export function InterventionDetailsPage({
     });
 
   const onShareExternally = () => {
-    if (hfhsAccess) {
+    if (ehrAccess) {
       openHenryFordBranchingInfoModal(
         InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY,
       );
@@ -274,7 +274,7 @@ export function InterventionDetailsPage({
   };
 
   const onDuplicateHere = () => {
-    if (hfhsAccess) {
+    if (ehrAccess) {
       openHenryFordBranchingInfoModal(
         InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE,
       );
@@ -356,7 +356,7 @@ export function InterventionDetailsPage({
       action: openAssignTagModal,
       color: colors.bluewood,
     },
-    ...(isAdmin || hfhsAccess
+    ...(isAdmin || ehrAccess
       ? [
           {
             icon: PadlockIcon,
@@ -511,7 +511,7 @@ export function InterventionDetailsPage({
                       }
                       editSession={editSession}
                       interventionType={type}
-                      hfhsAccess={hfhsAccess}
+                      ehrAccess={ehrAccess}
                     />
                   </Row>
                 ))}
@@ -553,7 +553,7 @@ export function InterventionDetailsPage({
                       }
                       editSession={editSession}
                       interventionType={type}
-                      hfhsAccess={hfhsAccess}
+                      ehrAccess={ehrAccess}
                     />
                   </Row>
                 ))}
@@ -600,7 +600,7 @@ export function InterventionDetailsPage({
                         editSession={editSession}
                         nextSessionName={nextSession ? nextSession.name : null}
                         interventionType={type}
-                        hfhsAccess={hfhsAccess}
+                        ehrAccess={ehrAccess}
                       />
                     </Row>
                   );

@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import isEqual from 'lodash/isEqual';
 import { useDispatch, useSelector } from 'react-redux';
@@ -29,6 +29,7 @@ import { HfHsAccessModalUI } from './HfHsAccessModalUI';
 import { ModalUIData, ThirdPartyToolsAccessFormValues } from './types';
 import {
   getTestsLeft,
+  mapFormValuesToIntervention,
   mapInterventionToModalData,
   mapModalDataToIntervention,
   schema,
@@ -55,8 +56,16 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
   );
 
   // actions
-  const editIntervention = (newValue: Partial<Intervention>) =>
-    dispatch(editInterventionRequest({ id: intervention.id, ...newValue }));
+  const editIntervention = (
+    newValue: Partial<Intervention>,
+    onSuccess: () => void,
+  ) =>
+    dispatch(
+      editInterventionRequest(
+        { id: intervention.id, ...newValue },
+        { onSuccess },
+      ),
+    );
 
   const initialData = useMemo(
     () => mapInterventionToModalData(intervention),
@@ -91,13 +100,33 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
     setModalData({ ...modalData, testNumber, testsLeft });
   };
 
+  // The EHR access value the API holds as far as this modal knows: as loaded
+  // when it opened, then as last saved from it. Today the page closes the modal
+  // on save (any page re-render remounts it), but if it stays open after a
+  // save, a later toggle is compared with what was saved, not with the value it
+  // opened with.
+  const savedEhrAccess = useRef<Nullable<boolean>>(intervention.ehrAccess);
+
+  // Both tabs share this form, so a save from either tab could carry the EHR
+  // access flag; mapFormValuesToIntervention sends it only when it changed.
   const onSubmit = (values: ThirdPartyToolsAccessFormValues): void => {
-    editIntervention({ ...mapModalDataToIntervention(modalData), ...values });
+    const formChanges = mapFormValuesToIntervention(
+      values,
+      savedEhrAccess.current,
+    );
+    editIntervention(
+      { ...mapModalDataToIntervention(modalData), ...formChanges },
+      () => {
+        if ('ehrAccess' in formChanges) {
+          savedEhrAccess.current = formChanges.ehrAccess;
+        }
+      },
+    );
   };
 
   const initialValues: ThirdPartyToolsAccessFormValues = useMemo(
     () => ({
-      hfhsAccess: intervention.hfhsAccess,
+      ehrAccess: intervention.ehrAccess,
       locationIds: intervention.clinicLocations.map(({ id }) => id),
     }),
     [intervention],

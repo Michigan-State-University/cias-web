@@ -17,10 +17,10 @@ export const PARTICIPANTS = ReportFor.participant;
 export const THIRD_PARTY = ReportFor.thirdParty;
 export const HENRY_FORD_HEALTH = ReportFor.henryFordHealth;
 
-export const filterOptions = (hfhsAccess) => [
+export const filterOptions = (ehrAccess) => [
   PARTICIPANTS,
   THIRD_PARTY,
-  ...(hfhsAccess ? [HENRY_FORD_HEALTH] : []),
+  ...(ehrAccess ? [HENRY_FORD_HEALTH] : []),
 ];
 
 export const SORT_BY_NEWEST = 'desc';

@@ -88,7 +88,7 @@ const ReportTemplateMainSettings = ({
     canEdit,
   } = useContext(ReportTemplatesContext);
 
-  const hfhsAccess = useSelector(makeSelectInterventionHfHsAccess());
+  const ehrAccess = useSelector(makeSelectInterventionHfHsAccess());
 
   const [openCollapsable, setOpenCollapsable] = useState(false);
   const toggleCollapsable = () => setOpenCollapsable(!openCollapsable);
@@ -250,7 +250,7 @@ const ReportTemplateMainSettings = ({
     singleReportTemplate.reportFor === ReportFor.henryFordHealth;
 
   const hfhRadioButtonDisabled =
-    !canEdit || (!hfhsAccess && isReportForHenryFord);
+    !canEdit || (!ehrAccess && isReportForHenryFord);
 
   const showCoverLetterCustomLogoInput =
     singleReportTemplate.coverLetterLogoType === CoverLetterLogoType.CUSTOM;
@@ -379,7 +379,7 @@ const ReportTemplateMainSettings = ({
                       </Radio>
                     </Row>
                   </Col>
-                  {(hfhsAccess || (hfhRadioButtonDisabled && canEdit)) && (
+                  {(ehrAccess || (hfhRadioButtonDisabled && canEdit)) && (
                     <Col>
                       <Row
                         align="center"
@@ -404,7 +404,7 @@ const ReportTemplateMainSettings = ({
                               { siteName: getEhrSiteName() },
                             )}
                             visible={
-                              !hfhsAccess && canEdit && isReportForHenryFord
+                              !ehrAccess && canEdit && isReportForHenryFord
                             }
                           >
                             <Text>

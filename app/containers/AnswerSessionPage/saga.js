@@ -417,8 +417,8 @@ function* fetchPreviousQuestion({
   }
 }
 
-function* verifyPatientData({ payload }) {
-  const requestUrl = '/v1/henry_ford/verify';
+export function* verifyPatientData({ payload }) {
+  const requestUrl = '/v1/ehr/verify';
 
   const question = yield select(makeSelectCurrentQuestion());
   const userSession = yield select(makeSelectUserSession());

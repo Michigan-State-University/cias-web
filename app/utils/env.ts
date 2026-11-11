@@ -2,8 +2,15 @@ export const isInterventionExportFeatureEnabled = Boolean(
   +process.env.INTERVENTION_EXPORT_FEATURE_ENABLED!,
 );
 
+// EHR_INTEGRATION_FEATURE_ENABLED is the site-neutral name of the flag; the old
+// HFHS_INTEGRATION_FEATURE_ENABLED is read when the new one is unset or blank
+// (kept for one release). Each name is written out in full so the build can
+// inline it.
 export const isHfhsIntegrationFeatureEnabled = Boolean(
-  +process.env.HFHS_INTEGRATION_FEATURE_ENABLED!,
+  +(
+    process.env.EHR_INTEGRATION_FEATURE_ENABLED?.trim() ||
+    process.env.HFHS_INTEGRATION_FEATURE_ENABLED!
+  ),
 );
 
 // Neutral name shown when a site doesn't set EHR_SITE_NAME; deliberately not

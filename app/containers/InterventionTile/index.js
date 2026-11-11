@@ -110,7 +110,7 @@ const InterventionTile = ({
     googleLanguageId,
     hasCollaborators,
     userId: interventionOwnerId,
-    hfhsAccess,
+    ehrAccess,
     sensitiveDataState,
     clearSensitiveDataScheduledAt,
     starred,
@@ -194,7 +194,7 @@ const InterventionTile = ({
   );
 
   const onShareExternally = () => {
-    if (hfhsAccess) {
+    if (ehrAccess) {
       openHenryFordBranchingInfoModal(
         InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY,
       );
@@ -204,7 +204,7 @@ const InterventionTile = ({
   };
 
   const onDuplicateHere = () => {
-    if (hfhsAccess) {
+    if (ehrAccess) {
       openHenryFordBranchingInfoModal(
         InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE,
       );

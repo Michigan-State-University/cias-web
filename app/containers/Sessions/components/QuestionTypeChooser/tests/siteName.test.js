@@ -15,7 +15,7 @@ describe('<QuestionTypeChooser /> EHR site name', () => {
 
   beforeAll(() => {
     store = createTestStore({
-      intervention: { intervention: { hfhsAccess: true } },
+      intervention: { intervention: { ehrAccess: true } },
       questions: { questions: [] },
     });
   });
