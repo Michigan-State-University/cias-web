@@ -5,6 +5,7 @@ import { useIntl } from 'react-intl';
 import globalMessages from 'global/i18n/globalMessages';
 
 import useDidUpdateEffect from 'utils/useDidUpdateEffect';
+import { getEhrSiteName } from 'utils/env';
 
 import { LabelPosition } from 'components/Switch';
 import Text from 'components/Text';
@@ -96,7 +97,9 @@ const Component = ({
         {canChangeAccess && (
           <FlexRow mt={56}>
             <Markup
-              content={formatMessage(messages.hfhsAccessNote)}
+              content={formatMessage(messages.hfhsAccessNote, {
+                siteName: getEhrSiteName(),
+              })}
               attributes={{
                 fontStyle: 'italic',
                 lineHeight: '23px',

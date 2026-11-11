@@ -18,6 +18,7 @@ import {
 import { makeSelectInterventionHfhsAccess } from 'global/reducers/intervention';
 
 import useOutsideClick from 'utils/useOutsideClick';
+import { getEhrSiteName } from 'utils/env';
 import {
   AddableToClassicSessionQuestionTypes,
   AddableToRaSessionQuestionTypes,
@@ -189,7 +190,9 @@ const QuestionTypeChooser = ({
                   key={id}
                   color={color}
                   handleClick={() => handleClick(id)}
-                  title={formatMessage(questionTypesMessages[id])}
+                  title={formatMessage(questionTypesMessages[id], {
+                    siteName: getEhrSiteName(),
+                  })}
                   conditionalAppearanceConfig={conditionalAppearanceConfigs[id]}
                   questionTypeId={id}
                 />

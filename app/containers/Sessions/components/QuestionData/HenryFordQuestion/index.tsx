@@ -14,6 +14,7 @@ import {
 } from 'global/reducers/questions';
 import globalMessages from 'global/i18n/globalMessages';
 import { hfhValueValidator, numericValidator } from 'utils/validators';
+import { getEhrSiteName } from 'utils/env';
 import { RootState } from 'global/reducers';
 import { HenryFordQuestionDTO } from 'models/Question';
 import { themeColors, colors } from 'theme';
@@ -196,7 +197,9 @@ const HenryFordQuestion = ({
                     />
                     <Tooltip
                       id={`hfhs-value-${index}`}
-                      text={formatMessage(messages.disabledHfhsValuesTooltip)}
+                      text={formatMessage(messages.disabledHfhsValuesTooltip, {
+                        siteName: getEhrSiteName(),
+                      })}
                       place="right"
                       tooltipProps={{
                         width: 216,
@@ -212,6 +215,7 @@ const HenryFordQuestion = ({
                         textAlign="center"
                         placeholder={formatMessage(
                           globalMessages.hfhValuePlaceholder,
+                          { siteName: getEhrSiteName() },
                         )}
                         value={item.hfh_value}
                         color={colors.kleinBlue}

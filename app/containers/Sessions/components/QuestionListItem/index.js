@@ -16,6 +16,7 @@ import Row from 'components/Row';
 import CopyModal from 'components/CopyModal';
 import questionTypesMessages from 'global/i18n/questionTypesMessages';
 import { colors, themeColors } from 'theme';
+import { getEhrSiteName } from 'utils/env';
 import { getNarratorPositionWhenQuestionIsChanged } from 'utils/getNarratorPosition';
 import { hasObjectProperty } from 'utils/hasObjectProperty';
 import { htmlToPlainText } from 'utils/htmlToPlainText';
@@ -252,6 +253,7 @@ const QuestionListItem = ({
               ? 'deleteHFInitialScreenModalContent'
               : 'deleteModalContent'
           ],
+          { siteName: getEhrSiteName() },
         )}
         confirmAction={handleDelete}
         confirmationButtonText={formatMessage(messages.confirmDeletingScreen)}
@@ -321,7 +323,9 @@ const QuestionListItem = ({
                     mr="5px"
                   />
                   <Comment fontWeight="bold">
-                    {formatMessage(questionTypesMessages[type])}
+                    {formatMessage(questionTypesMessages[type], {
+                      siteName: getEhrSiteName(),
+                    })}
                   </Comment>
                 </Box>
               </Row>

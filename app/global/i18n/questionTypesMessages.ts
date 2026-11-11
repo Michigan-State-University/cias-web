@@ -83,11 +83,11 @@ export default defineMessages<QuestionTypes>({
   },
   [QuestionTypes.HENRY_FORD_QUESTION]: {
     id: `${scope}.Question::HenryFord`,
-    defaultMessage: 'Henry Ford Question',
+    defaultMessage: '{siteName} Question',
   },
   [QuestionTypes.HENRY_FORD_INITIAL]: {
     id: `${scope}.Question::HenryFordInitial`,
-    defaultMessage: 'Henry Ford Initial Screen',
+    defaultMessage: '{siteName} Initial Screen',
   },
   [QuestionTypes.SMS_QUESTION]: {
     id: `${scope}.Question::Sms`,

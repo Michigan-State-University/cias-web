@@ -18,6 +18,6 @@ export default defineMessages({
   disabledHfhsValuesTooltip: {
     id: `${scope}.disabledHfhsValuesTooltip`,
     defaultMessage:
-      'The session <bold>doesn’t have an HF Initial Screen</bold>, so Henry Ford Variables are not sent to HF.',
+      'The session <bold>has no {siteName} Initial Screen</bold>, so {siteName} Variables are not sent to {siteName}.',
   },
 });

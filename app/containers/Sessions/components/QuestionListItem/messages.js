@@ -29,7 +29,7 @@ export default defineMessages({
   },
   deleteHFInitialScreenModalContent: {
     id: `${scope}.deleteHFInitialScreenModalContent`,
-    defaultMessage: `Deleting Henry Ford Initial Screen <bold>doesn’t affect HF Question screens</bold>. We don't delete them, but they won't be sent to HF. They will <bold>work as Single Answer screens</bold>.`,
+    defaultMessage: `Deleting {siteName} Initial Screen <bold>doesn’t affect {siteName} Question screens</bold>. We don't delete them, but they won't be sent to {siteName}. They will <bold>work as Single Answer screens</bold>.`,
   },
   confirmDeletingScreen: {
     id: `${scope}.confirmDeletingScreen`,

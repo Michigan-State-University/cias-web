@@ -30,7 +30,7 @@ export default defineMessages({
   },
   [HENRY_FORD_HEALTH]: {
     id: `${scope}.henry_ford_health`,
-    defaultMessage: 'Henry Ford',
+    defaultMessage: '{siteName}',
   },
   [SORT_BY_NEWEST]: {
     id: `${scope}.desc`,

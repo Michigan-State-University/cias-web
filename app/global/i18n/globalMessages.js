@@ -33,7 +33,7 @@ export default defineMessages({
   },
   hfhValuePlaceholder: {
     id: `${scope}.hfhValuePlaceholder`,
-    defaultMessage: 'Value to send to HFH',
+    defaultMessage: 'Value to send to {siteName}',
   },
   allInterventions: {
     id: `${scope}.allInterventions`,

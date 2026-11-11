@@ -24,6 +24,6 @@ export default defineMessages({
   },
   [reportFor.henryFordHealth]: {
     id: `${scope}.henry_ford_health`,
-    defaultMessage: "Henry Ford Health's Report",
+    defaultMessage: '{siteName} Report',
   },
 });

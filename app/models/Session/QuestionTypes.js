@@ -1,5 +1,7 @@
 import { colors } from 'theme';
 
+import { getEhrSiteName } from 'utils/env';
+
 import QuestionType from './QuestionType';
 
 export const questionType = 'Question::';
@@ -121,13 +123,13 @@ export const tlfbQuestion = new QuestionType(
 
 export const henryFordQuestion = new QuestionType(
   `${questionType}HenryFord`,
-  'Henry Ford Question',
+  `${getEhrSiteName()} Question`,
   colors.kleinBlue,
 );
 
 export const henryFordInitialScreen = new QuestionType(
   `${questionType}HenryFordInitial`,
-  'Henry Ford Initial Screen',
+  `${getEhrSiteName()} Initial Screen`,
   colors.kleinBlue,
 );
 

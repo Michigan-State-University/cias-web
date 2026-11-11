@@ -6,7 +6,7 @@ import { Formik } from 'formik';
 
 import { useRoleManager } from 'models/User/RolesManager';
 
-import { isHfhsIntegrationFeatureEnabled } from 'utils/env';
+import { getEhrSiteName, isHfhsIntegrationFeatureEnabled } from 'utils/env';
 
 import Tabs from 'components/Tabs';
 
@@ -140,7 +140,9 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
             </div>
             <div
               // @ts-ignore
-              label={formatMessage(messages.henryFordLabel)}
+              label={formatMessage(messages.henryFordLabel, {
+                siteName: getEhrSiteName(),
+              })}
               hidden={!isHfhsIntegrationFeatureEnabled}
             >
               <HfHsAccessModalUI

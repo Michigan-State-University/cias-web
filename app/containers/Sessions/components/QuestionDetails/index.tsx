@@ -22,6 +22,7 @@ import {
   makeSelectIntervention,
 } from 'global/reducers/intervention';
 import questionTypesMessages from 'global/i18n/questionTypesMessages';
+import { getEhrSiteName } from 'utils/env';
 import {
   makeSelectInterventionDynamicElementsDirection,
   makeSelectInterventionFixedElementsDirection,
@@ -195,7 +196,9 @@ const RenderQuestionDetails = ({
             )}
             {isTlfbGroup && (
               <Text fontWeight="medium">
-                {formatMessage(questionTypesMessages[type])}
+                {formatMessage(questionTypesMessages[type], {
+                  siteName: getEhrSiteName(),
+                })}
               </Text>
             )}
           </Row>

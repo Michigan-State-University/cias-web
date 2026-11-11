@@ -9,6 +9,8 @@ import { colors, themeColors } from 'theme';
 
 import globalMessages from 'global/i18n/globalMessages';
 
+import { getEhrSiteName } from 'utils/env';
+
 import { CoverLetterLogoType } from 'models/ReportTemplate';
 
 import {
@@ -399,6 +401,7 @@ const ReportTemplateMainSettings = ({
                             stretchContent
                             text={formatMessage(
                               messages.hfhReportTypeTooltipContent,
+                              { siteName: getEhrSiteName() },
                             )}
                             visible={
                               !hfhsAccess && canEdit && isReportForHenryFord
@@ -407,6 +410,7 @@ const ReportTemplateMainSettings = ({
                             <Text>
                               {formatMessage(
                                 messages.settingsReportForHenryFordHealth,
+                                { siteName: getEhrSiteName() },
                               )}
                             </Text>
                           </Tooltip>
