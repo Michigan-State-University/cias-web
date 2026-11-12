@@ -5,21 +5,12 @@ import ApprovableInput from 'components/Input/ApprovableInput';
 import Box from 'components/Box';
 import Row from 'components/Row';
 import { themeColors } from 'theme';
-
-// The DB contains two date formats:
-//   * "Mon May 11 2026" — historical (Date#toDateString), the format we write
-//   * "2026-05-11"      — written between 2026-04-10 and CIAS-4177 fix deploy
-const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
-
-const parseLocalDate = (raw) => {
-  if (!raw) return null;
-  const iso = raw.match(ISO_DATE);
-  if (iso) return new Date(+iso[1], +iso[2] - 1, +iso[3]);
-  const legacy = new Date(raw);
-  return Number.isNaN(legacy.getTime()) ? null : legacy;
-};
+import { parseLocalDate } from 'utils/dateUtils';
 
 const DateQuestionLayout = ({ onChange, answerBody, disabled }) => {
+  // The DB contains two date formats:
+  //   * "Mon May 11 2026" — historical (Date#toDateString), the format we write
+  //   * "2026-05-11"      — written between 2026-04-10 and CIAS-4177 fix deploy
   const value = parseLocalDate(answerBody?.value);
 
   return (

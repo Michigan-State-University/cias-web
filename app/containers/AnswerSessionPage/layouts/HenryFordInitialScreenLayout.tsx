@@ -30,7 +30,7 @@ import { ApiMessageError } from 'models/Api';
 import { QuestionTypes } from 'models/Question';
 
 import { nameValidationSchema } from 'utils/validators';
-import { getUTCDateString } from 'utils/dateUtils';
+import { formatLocalDate, parseLocalDate } from 'utils/dateUtils';
 
 import { makeSelectInterventionFixedElementsDirection } from 'global/reducers/globalState';
 
@@ -169,7 +169,7 @@ const HenryFordInitialScreenLayout = ({
 
     return {
       sexOption: sexSelectOptions.current.find(({ value }) => value === sex),
-      dobDate: dob ? new Date(dob) : null,
+      dobDate: parseLocalDate(dob),
       iso: {
         value: parsedPhone?.country ?? DEFAULT_COUNTRY_CODE,
         label: '',
@@ -193,7 +193,7 @@ const HenryFordInitialScreenLayout = ({
     onSubmitPatientData({
       ...restValues,
       sex: sexOption?.value,
-      dob: dobDate ? getUTCDateString(dobDate) : '',
+      dob: dobDate ? formatLocalDate(dobDate) : '',
       phoneNumber:
         iso && number
           ? formatPhoneNumberForHfhs({ iso: iso.value, number })
