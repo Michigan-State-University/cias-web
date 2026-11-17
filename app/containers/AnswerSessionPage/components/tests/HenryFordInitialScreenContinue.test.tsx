@@ -18,6 +18,7 @@ import {
 } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { DEFAULT_LOCALE } from 'i18n';
+import { useTestEnv } from 'utils/testUtils/env';
 
 import validatorsMessages from 'global/i18n/validatorsMessages';
 
@@ -147,6 +148,10 @@ const manualContinueButton = (container: HTMLElement) =>
   container.querySelector('[data-cy="continue-button"]') as HTMLButtonElement;
 
 describe('<HenryFordInitialScreen /> Continue', () => {
+  // The scan tab needs the feature flag and a code type (HF: 1 and AZTEC).
+  useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
+  useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
+
   it('lets a participant verified by QR code continue past the read-only form', async () => {
     const consoleError = jest
       .spyOn(console, 'error')

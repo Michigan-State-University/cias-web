@@ -10,6 +10,8 @@ import { useIntl } from 'react-intl';
 
 import { colors, themeColors } from 'theme';
 
+import { getEhrBarcodeFormats } from 'utils/env';
+
 import Button from 'components/Button';
 import Box from 'components/Box';
 import Text from 'components/Text';
@@ -84,7 +86,10 @@ const AztecQRScanner: React.FC<AztecQRScannerProps> = ({
   const getCodeReader = useCallback(() => {
     if (!codeReaderRef.current) {
       const hints = new Map();
-      hints.set(DecodeHintType.POSSIBLE_FORMATS, [BarcodeFormat.AZTEC]);
+      hints.set(
+        DecodeHintType.POSSIBLE_FORMATS,
+        getEhrBarcodeFormats().map((name) => BarcodeFormat[name]),
+      );
 
       const codeReader = new BrowserMultiFormatReader(
         hints,

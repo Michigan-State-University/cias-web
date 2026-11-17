@@ -14,6 +14,7 @@ import { expectSaga } from 'redux-saga-test-plan';
 import * as matchers from 'redux-saga-test-plan/matchers';
 import { throwError } from 'redux-saga-test-plan/providers';
 import { DEFAULT_LOCALE } from 'i18n';
+import { useTestEnv } from 'utils/testUtils/env';
 
 import AnswerSessionPageReducer, { initialState } from '../../reducer';
 import {
@@ -134,6 +135,10 @@ const clickConfirmContinue = () => {
 };
 
 describe('<HenryFordInitialScreen /> QR code path', () => {
+  // The scan tab needs the feature flag and a code type (HF: 1 and AZTEC).
+  useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
+  useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
+
   it('sends the scanned label for verification', () => {
     const { dispatched } = renderScreen();
 
@@ -341,7 +346,7 @@ describe('verifyQRCode saga', () => {
         [matchers.select.like({}), userSession],
         [matchers.call.fn(axios.post), response],
       ])
-      .call(axios.post, '/v1/henry_ford/verify_by_code', {
+      .call(axios.post, '/v1/ehr/verify_by_code', {
         hfhs_patient_data: { barcode: '<PtID>Z394</PtID>' },
         session_id: 'session-1',
       })

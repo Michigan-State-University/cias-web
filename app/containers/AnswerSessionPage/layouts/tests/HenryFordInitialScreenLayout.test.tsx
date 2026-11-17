@@ -11,11 +11,12 @@ import { DEFAULT_LOCALE } from 'i18n';
 import { HfhsPatientDetail } from 'models/HfhsPatient';
 import { createTestStore } from 'utils/testUtils/storeUtils';
 import { TEST_TIMEZONES, useTestTimezone } from 'utils/testUtils/timezone';
+import { useTestEnv } from 'utils/testUtils/env';
 
 import HenryFordInitialScreenLayout from '../HenryFordInitialScreenLayout';
+import messages from '../messages';
 
 const patientDetail: HfhsPatientDetail = {
-  patientId: 'patient-id',
   firstName: 'Eight',
   lastName: 'Child',
   dob: '2017-11-25',
@@ -80,6 +81,67 @@ describe('<HenryFordInitialScreenLayout />', () => {
       renderLayout({ hfhsPatientDetail: patientDetail, onSubmitPatientData });
 
       expect((await submit(onSubmitPatientData)).dob).toBe('2017-11-25');
+    });
+  });
+
+  describe('scan tab', () => {
+    const ENTER_MANUALLY = messages.enterManuallyTab.defaultMessage;
+    const SCAN_CODE = messages.scanQRCodeTab.defaultMessage;
+    const FIRST_NAME_PLACEHOLDER = messages.firstNamePlaceholder.defaultMessage;
+
+    const expectManualEntryOnly = () => {
+      expect(
+        screen.getByPlaceholderText(FIRST_NAME_PLACEHOLDER),
+      ).toBeInTheDocument();
+      expect(screen.queryByText(ENTER_MANUALLY)).not.toBeInTheDocument();
+      expect(screen.queryByText(SCAN_CODE)).not.toBeInTheDocument();
+    };
+
+    describe.each([
+      ['unset', undefined],
+      ['0', '0'],
+      ['true', 'true'],
+    ])('when the scan flag is %s', (_, flag) => {
+      useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', flag);
+      useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
+
+      it('shows manual entry only, even with a code type set', () => {
+        renderLayout({});
+
+        expectManualEntryOnly();
+      });
+    });
+
+    describe('when the scan flag is 1', () => {
+      useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
+
+      describe.each([
+        ['unset', undefined],
+        ['blank', '  '],
+        ['only unknown code types', 'FOO, MAXICODE'],
+      ])('and EHR_BARCODE_FORMATS is %s', (_, value) => {
+        useTestEnv('EHR_BARCODE_FORMATS', value);
+
+        it('shows manual entry only, without tabs', () => {
+          renderLayout({});
+
+          expectManualEntryOnly();
+        });
+      });
+
+      describe('and EHR_BARCODE_FORMATS is AZTEC', () => {
+        useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
+
+        it('offers manual entry and the scan tab', () => {
+          renderLayout({});
+
+          expect(
+            screen.getByPlaceholderText(FIRST_NAME_PLACEHOLDER),
+          ).toBeInTheDocument();
+          expect(screen.getByText(ENTER_MANUALLY)).toBeInTheDocument();
+          expect(screen.getByText(SCAN_CODE)).toBeInTheDocument();
+        });
+      });
     });
   });
 });

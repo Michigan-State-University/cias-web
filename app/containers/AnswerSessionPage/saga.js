@@ -457,7 +457,7 @@ export function* verifyPatientData({ payload }) {
 }
 
 export function* verifyQRCode({ payload: { decodedString } }) {
-  const requestUrl = `/v1/henry_ford/verify_by_code`;
+  const requestUrl = `/v1/ehr/verify_by_code`;
   const userSession = yield select(makeSelectUserSession());
 
   try {
