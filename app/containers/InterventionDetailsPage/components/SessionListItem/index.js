@@ -28,9 +28,9 @@ import Input from 'components/Input/StyledInput';
 import { Alert, AlertType } from 'components/Alert';
 import Icon from 'components/Icon';
 import {
-  useHenryFordBranchingInfoModal,
-  HenryFordBranchingInfoType,
-} from 'components/HenryFordBrachingInfoModal';
+  useEhrBranchingInfoModal,
+  EhrBranchingInfoType,
+} from 'components/EhrBranchingInfoModal';
 
 import globalMessages from 'global/i18n/globalMessages';
 import { RoutePath } from 'global/constants';
@@ -96,16 +96,14 @@ function SessionListItem({
     type,
   } = session || {};
 
-  const {
-    Modal: HenryFordBranchingInfoModal,
-    openModal: openHenryFordBranchingInfoModal,
-  } = useHenryFordBranchingInfoModal(HenryFordBranchingInfoType.SESSION, () =>
-    setCopyOpen(true),
-  );
+  const { Modal: EhrBranchingInfoModal, openModal: openEhrBranchingInfoModal } =
+    useEhrBranchingInfoModal(EhrBranchingInfoType.SESSION, () =>
+      setCopyOpen(true),
+    );
 
   const onDuplicateInternally = () => {
     if (ehrAccess) {
-      openHenryFordBranchingInfoModal();
+      openEhrBranchingInfoModal();
     } else {
       setCopyOpen(true);
     }
@@ -215,7 +213,7 @@ function SessionListItem({
             aria-label={formatMessage(messages.wcagDescription, { name })}
           >
             <Row pt={24} pb={16} px={24} align="center" justify="between">
-              <HenryFordBranchingInfoModal />
+              <EhrBranchingInfoModal />
               <CopyModal
                 visible={copyOpen}
                 onClose={closeCopyModal}

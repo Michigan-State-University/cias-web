@@ -35,7 +35,7 @@ import {
   tlfbQuestion,
   tlfbConfig,
   tlfbEvents,
-  henryFordInitialScreen,
+  ehrInitialScreen,
   smsInformationQuestion,
 } from './QuestionTypes';
 
@@ -134,7 +134,7 @@ export const getEditVariables = (questions, options) => {
       case finishQuestion.id:
       case tlfbConfig.id:
       case tlfbEvents.id:
-      case henryFordInitialScreen.id:
+      case ehrInitialScreen.id:
         questionVariables = [];
         break;
       case tlfbQuestion.id:
@@ -284,7 +284,7 @@ export const QUESTIONS_WITHOUT_VARIABLE = [
   ...NOT_ANSWERABLE_QUESTIONS,
   tlfbConfig.id,
   tlfbEvents.id,
-  henryFordInitialScreen.id,
+  ehrInitialScreen.id,
 ];
 
 export const DISABLED_NARRATOR_SETTINGS_BY_QUESTION_TYPE = {

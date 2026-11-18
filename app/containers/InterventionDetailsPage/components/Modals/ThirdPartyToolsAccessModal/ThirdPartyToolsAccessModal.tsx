@@ -6,7 +6,7 @@ import { Formik } from 'formik';
 
 import { useRoleManager } from 'models/User/RolesManager';
 
-import { getEhrSiteName, isHfhsIntegrationFeatureEnabled } from 'utils/env';
+import { getEhrSiteName, isEhrIntegrationFeatureEnabled } from 'utils/env';
 
 import Tabs from 'components/Tabs';
 
@@ -25,7 +25,7 @@ import { colors } from 'theme';
 
 import messages from './messages';
 import { CatMhAccessModalUI } from './CatMhAccessModalUI';
-import { HfHsAccessModalUI } from './HfHsAccessModalUI';
+import { EhrAccessModalUI } from './EhrAccessModalUI';
 import { ModalUIData, ThirdPartyToolsAccessFormValues } from './types';
 import {
   getTestsLeft,
@@ -172,9 +172,9 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
               label={formatMessage(messages.henryFordLabel, {
                 siteName: getEhrSiteName(),
               })}
-              hidden={!isHfhsIntegrationFeatureEnabled}
+              hidden={!isEhrIntegrationFeatureEnabled}
             >
-              <HfHsAccessModalUI
+              <EhrAccessModalUI
                 values={values}
                 onSave={handleSubmit}
                 canSave={canSave}

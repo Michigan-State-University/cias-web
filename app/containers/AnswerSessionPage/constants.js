@@ -98,11 +98,11 @@ export const VERIFY_PATIENT_DATA_SUCCESS =
 export const VERIFY_PATIENT_DATA_ERROR =
   'app/AnswerSessionPage/VERIFY_PATIENT_DATA_ERROR';
 
-export const SET_HFHS_PATIENT_DETAIL =
-  'app/AnswerSessionPage/SET_HFHS_PATIENT_DETAIL';
+export const SET_EHR_PATIENT_DETAIL =
+  'app/AnswerSessionPage/SET_EHR_PATIENT_DETAIL';
 
-export const SET_HFHS_PATIENT_DETAIL_ANONYMIZED =
-  'app/AnswerSessionPage/SET_HFHS_PATIENT_DETAIL_ANONYMIZED';
+export const SET_EHR_PATIENT_DETAIL_ANONYMIZED =
+  'app/AnswerSessionPage/SET_EHR_PATIENT_DETAIL_ANONYMIZED';
 
 export const VERIFY_QR_CODE_REQUEST =
   'app/AnswerSessionPage/VERIFY_QR_CODE_REQUEST';
@@ -131,7 +131,7 @@ export const NOT_SKIPPABLE_QUESTIONS = [
   QuestionTypes.EXTERNAL_LINK,
   QuestionTypes.TLFB_EVENTS,
   QuestionTypes.TLFB_QUESTION,
-  QuestionTypes.HENRY_FORD_INITIAL,
+  QuestionTypes.EHR_INITIAL,
 ];
 
 export const FULL_SIZE_QUESTIONS = [
@@ -146,7 +146,7 @@ export const CONFIRMABLE_QUESTIONS = [
 
 export const NO_CONTINUE_BUTTON_QUESTIONS = [
   QuestionTypes.FINISH,
-  QuestionTypes.HENRY_FORD_INITIAL,
+  QuestionTypes.EHR_INITIAL,
 ];
 
 export const SET_TEST_RUN_FILL = 'app/AnswerSessionPage/SET_TEST_RUN_FILL';

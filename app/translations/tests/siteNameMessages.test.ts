@@ -5,15 +5,15 @@
 import { MessageDescriptor } from 'react-intl';
 
 import { reportFor } from 'models/GeneratedReport';
-import { HENRY_FORD_HEALTH } from 'global/reducers/generatedReports/constants';
+import { EHR } from 'global/reducers/generatedReports/constants';
 import globalMessages from 'global/i18n/globalMessages';
 import questionTypesMessages from 'global/i18n/questionTypesMessages';
 import { QuestionTypes } from 'models/Question';
-import branchingInfoModalMessages from 'components/HenryFordBrachingInfoModal/messages';
+import branchingInfoModalMessages from 'components/EhrBranchingInfoModal/messages';
 import accessModalMessages from 'containers/InterventionDetailsPage/components/Modals/ThirdPartyToolsAccessModal/messages';
 import reportTileMessages from 'containers/Reports/components/ReportTile/messages';
 import reportsFilterMessages from 'containers/Reports/components/ReportsFilter/messages';
-import henryFordQuestionMessages from 'containers/Sessions/components/QuestionData/HenryFordQuestion/messages';
+import ehrQuestionMessages from 'containers/Sessions/components/QuestionData/EhrQuestion/messages';
 import questionListItemMessages from 'containers/Sessions/components/QuestionListItem/messages';
 import questionTypeChooserMessages from 'containers/Sessions/components/QuestionTypeChooser/messages';
 import reportTemplatesPageMessages from 'containers/Sessions/containers/ReportTemplatesPage/messages';
@@ -52,11 +52,11 @@ const SITE_NAME_MESSAGE_DESCRIPTORS: MessageDescriptor[] = [
   questionTypeChooserMessages.noHfhsAccess,
   reportTemplatesPageMessages.hfhReportTypeTooltipContent,
   reportTemplatesPageMessages.settingsReportForHenryFordHealth,
-  reportTileMessages[reportFor.henryFordHealth],
-  reportsFilterMessages[HENRY_FORD_HEALTH],
-  henryFordQuestionMessages.disabledHfhsValuesTooltip,
-  questionTypesMessages[QuestionTypes.HENRY_FORD_QUESTION],
-  questionTypesMessages[QuestionTypes.HENRY_FORD_INITIAL],
+  reportTileMessages[reportFor.ehr],
+  reportsFilterMessages[EHR],
+  ehrQuestionMessages.disabledHfhsValuesTooltip,
+  questionTypesMessages[QuestionTypes.EHR_QUESTION],
+  questionTypesMessages[QuestionTypes.EHR_INITIAL],
 ];
 
 describe('en.json EHR site-name wording', () => {

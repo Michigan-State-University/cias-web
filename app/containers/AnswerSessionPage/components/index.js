@@ -20,8 +20,8 @@ import {
   participantReport,
   tlfbEvents,
   tlfbQuestion,
-  henryFordQuestion,
-  henryFordInitialScreen,
+  ehrQuestion,
+  ehrInitialScreen,
 } from 'models/Session/QuestionTypes';
 
 import CurrencyQuestion from './CurrencyQuestion';
@@ -42,8 +42,8 @@ import NameQuestion from './NameQuestion';
 import ThirdPartyQuestion from './ThirdPartyQuestion';
 import TlfbEvents from './TlfbEvents';
 import TlfbQuestion from './TlfbQuestion';
-import HenryFordQuestion from './HenryFordQuestion';
-import HenryFordInitialScreen from './HenryFordInitialScreen';
+import EhrQuestion from './EhrQuestion';
+import EhrInitialScreen from './EhrInitialScreen';
 
 export const renderQuestionByType = (question, sharedProps) => {
   const { type } = question;
@@ -86,10 +86,10 @@ export const renderQuestionByType = (question, sharedProps) => {
       return <TlfbEvents question={question} {...sharedProps} />;
     case tlfbQuestion.id:
       return <TlfbQuestion question={question} {...sharedProps} />;
-    case henryFordQuestion.id:
-      return <HenryFordQuestion question={question} {...sharedProps} />;
-    case henryFordInitialScreen.id:
-      return <HenryFordInitialScreen question={question} {...sharedProps} />;
+    case ehrQuestion.id:
+      return <EhrQuestion question={question} {...sharedProps} />;
+    case ehrInitialScreen.id:
+      return <EhrInitialScreen question={question} {...sharedProps} />;
     default:
       return <ErrorAlert errorText={`CANNOT RENDER ${type}`} />;
   }

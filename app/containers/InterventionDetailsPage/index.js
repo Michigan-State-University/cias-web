@@ -90,10 +90,10 @@ import Spinner from 'components/Spinner';
 import AppContainer from 'components/Container';
 import Divider from 'components/Divider';
 import {
-  useHenryFordBranchingInfoModal,
-  HenryFordBranchingInfoType,
-  InterventionHenryFordBranchingInfoAction,
-} from 'components/HenryFordBrachingInfoModal';
+  useEhrBranchingInfoModal,
+  EhrBranchingInfoType,
+  InterventionEhrBranchingInfoAction,
+} from 'components/EhrBranchingInfoModal';
 import { useExportModal } from 'components/ExportModal';
 
 import { useCollaboratorsModal } from 'containers/CollaboratorsModal';
@@ -221,18 +221,14 @@ export function InterventionDetailsPage({
       userId,
     );
 
-  const {
-    Modal: HenryFordBranchingInfoModal,
-    openModal: openHenryFordBranchingInfoModal,
-  } = useHenryFordBranchingInfoModal(
-    HenryFordBranchingInfoType.INTERVENTION,
-    (action) => {
+  const { Modal: EhrBranchingInfoModal, openModal: openEhrBranchingInfoModal } =
+    useEhrBranchingInfoModal(EhrBranchingInfoType.INTERVENTION, (action) => {
       switch (action) {
-        case InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY: {
+        case InterventionEhrBranchingInfoAction.SHARE_EXTERNALLY: {
           openShareExternallyModal();
           break;
         }
-        case InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE: {
+        case InterventionEhrBranchingInfoAction.DUPLICATE_HERE: {
           handleCopyIntervention();
           break;
         }
@@ -240,8 +236,7 @@ export function InterventionDetailsPage({
           break;
         }
       }
-    },
-  );
+    });
 
   const { Modal: ExportCsvModal, openModal: openExportCsvModal } =
     useExportModal({
@@ -265,8 +260,8 @@ export function InterventionDetailsPage({
 
   const onShareExternally = () => {
     if (ehrAccess) {
-      openHenryFordBranchingInfoModal(
-        InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY,
+      openEhrBranchingInfoModal(
+        InterventionEhrBranchingInfoAction.SHARE_EXTERNALLY,
       );
     } else {
       openShareExternallyModal();
@@ -275,8 +270,8 @@ export function InterventionDetailsPage({
 
   const onDuplicateHere = () => {
     if (ehrAccess) {
-      openHenryFordBranchingInfoModal(
-        InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE,
+      openEhrBranchingInfoModal(
+        InterventionEhrBranchingInfoAction.DUPLICATE_HERE,
       );
     } else {
       handleCopyIntervention();
@@ -325,14 +320,14 @@ export function InterventionDetailsPage({
       color: colors.bluewood,
     },
     {
-      id: InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY,
+      id: InterventionEhrBranchingInfoAction.SHARE_EXTERNALLY,
       label: formatMessage(messages.shareExternally),
       icon: FileShareIcon,
       action: onShareExternally,
       color: colors.bluewood,
     },
     {
-      id: InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE,
+      id: InterventionEhrBranchingInfoAction.DUPLICATE_HERE,
       label: formatMessage(messages.duplicateHere),
       icon: CopyIcon,
       action: onDuplicateHere,
@@ -635,7 +630,7 @@ export function InterventionDetailsPage({
             width="100%"
           >
             <ThirdPartyToolsModal />
-            <HenryFordBranchingInfoModal />
+            <EhrBranchingInfoModal />
             <ConfirmationModal
               visible={!isNullOrUndefined(deleteConfirmationSessionId)}
               onClose={() => setDeleteConfirmationSessionId(null)}

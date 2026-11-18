@@ -10,7 +10,7 @@ import {
   PARTICIPANTS,
   SORT_BY_NEWEST,
   SORT_BY_LATEST,
-  HENRY_FORD_HEALTH,
+  EHR,
 } from 'global/reducers/generatedReports/constants';
 
 export const scope = 'app.containers.ReportsFilter';
@@ -28,7 +28,7 @@ export default defineMessages({
     id: `${scope}.participant`,
     defaultMessage: 'Participants',
   },
-  [HENRY_FORD_HEALTH]: {
+  [EHR]: {
     id: `${scope}.henry_ford_health`,
     defaultMessage: '{siteName}',
   },

@@ -1,3 +1,3 @@
-export * from './HfhsPatient';
+export * from './EhrPatient';
 export * from './Sex';
 export * from './PhoneType';

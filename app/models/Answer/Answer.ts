@@ -60,7 +60,7 @@ export interface GridAnswerData extends VariableAnswerData<string> {
   };
 }
 
-export interface HenryFordQuestionAnswerData extends IndexedVariableAnswerData<string> {
+export interface EhrQuestionAnswerData extends IndexedVariableAnswerData<string> {
   hfhValue: string;
 }
 
@@ -69,7 +69,7 @@ export type AnswerDataType =
   | IndexedVariableAnswerData
   | ThirdPartyReportAnswerData
   | GridAnswerData
-  | HenryFordQuestionAnswerData;
+  | EhrQuestionAnswerData;
 
 // answer body
 
@@ -165,10 +165,10 @@ export type PhoneAnswer = GenericAnswer<
   VariableAnswerData<PhoneAnswerValue | ''>
 >;
 
-export type HenryFordQuestionAnswer = GenericAnswer<
-  AnswerType.HENRY_FORD,
+export type EhrQuestionAnswer = GenericAnswer<
+  AnswerType.EHR,
   // value is an empty string if question is skipped
-  HenryFordQuestionAnswerData
+  EhrQuestionAnswerData
 >;
 
 export type Answer =
@@ -187,4 +187,4 @@ export type Answer =
   | ParticipantReportAnswer
   | ThirdPartyReportAnswer
   | PhoneAnswer
-  | HenryFordQuestionAnswer;
+  | EhrQuestionAnswer;

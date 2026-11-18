@@ -1,22 +1,19 @@
 import React, { useState, useEffect } from 'react';
 
-import { HenryFordQuestionAnswer } from 'models/Answer';
-import { HenryFordQuestionDTO } from 'models/Question';
+import { EhrQuestionAnswer } from 'models/Answer';
+import { EhrQuestionDTO } from 'models/Question';
 
 import SingleQuestionLayout from '../layouts/SingleQuestionLayout';
 import { SharedProps } from '../types';
 
-const HenryFordQuestion = ({
+const EhrQuestion = ({
   question,
   answerBody,
   selectAnswer,
   saveAnswer,
   disabled,
   dynamicElementsDirection,
-}: SharedProps<
-  HenryFordQuestionDTO,
-  HenryFordQuestionAnswer['decryptedBody']['data']
->) => {
+}: SharedProps<EhrQuestionDTO, EhrQuestionAnswer['decryptedBody']['data']>) => {
   const [selectedAnswerIndex, setSelectedAnswerIndex] =
     useState<Nullable<number>>(null);
   const {
@@ -60,4 +57,4 @@ const HenryFordQuestion = ({
   );
 };
 
-export default HenryFordQuestion;
+export default EhrQuestion;

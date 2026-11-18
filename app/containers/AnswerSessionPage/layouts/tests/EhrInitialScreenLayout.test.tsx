@@ -8,29 +8,27 @@ import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
 
 import { DEFAULT_LOCALE } from 'i18n';
-import { HfhsPatientDetail } from 'models/HfhsPatient';
+import { EhrPatientDetail } from 'models/EhrPatient';
 import { createTestStore } from 'utils/testUtils/storeUtils';
 import { TEST_TIMEZONES, useTestTimezone } from 'utils/testUtils/timezone';
 import { useTestEnv } from 'utils/testUtils/env';
 
-import HenryFordInitialScreenLayout from '../HenryFordInitialScreenLayout';
+import EhrInitialScreenLayout from '../EhrInitialScreenLayout';
 import messages from '../messages';
 
-const patientDetail: HfhsPatientDetail = {
+const patientDetail: EhrPatientDetail = {
   firstName: 'Eight',
   lastName: 'Child',
   dob: '2017-11-25',
   zipCode: '48229',
 };
 
-describe('<HenryFordInitialScreenLayout />', () => {
-  const renderLayout = (
-    props: ComponentProps<typeof HenryFordInitialScreenLayout>,
-  ) =>
+describe('<EhrInitialScreenLayout />', () => {
+  const renderLayout = (props: ComponentProps<typeof EhrInitialScreenLayout>) =>
     render(
       <Provider store={createTestStore({})}>
         <IntlProvider locale={DEFAULT_LOCALE}>
-          <HenryFordInitialScreenLayout {...props} />
+          <EhrInitialScreenLayout {...props} />
         </IntlProvider>
       </Provider>,
     );
@@ -46,7 +44,7 @@ describe('<HenryFordInitialScreenLayout />', () => {
 
   it('renders without console errors', () => {
     const spy = jest.spyOn(global.console, 'error');
-    renderLayout({ hfhsPatientDetail: patientDetail, disabled: true });
+    renderLayout({ ehrPatientDetail: patientDetail, disabled: true });
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -55,7 +53,7 @@ describe('<HenryFordInitialScreenLayout />', () => {
 
     it('shows the prefilled date of birth', () => {
       const { container } = renderLayout({
-        hfhsPatientDetail: patientDetail,
+        ehrPatientDetail: patientDetail,
         disabled: true,
       });
 
@@ -65,7 +63,7 @@ describe('<HenryFordInitialScreenLayout />', () => {
     it('sends a typed date of birth', async () => {
       const onSubmitPatientData = jest.fn();
       const { container } = renderLayout({
-        hfhsPatientDetail: { ...patientDetail, dob: undefined },
+        ehrPatientDetail: { ...patientDetail, dob: undefined },
         onSubmitPatientData,
       });
 
@@ -78,7 +76,7 @@ describe('<HenryFordInitialScreenLayout />', () => {
 
     it('sends the prefilled date of birth unchanged', async () => {
       const onSubmitPatientData = jest.fn();
-      renderLayout({ hfhsPatientDetail: patientDetail, onSubmitPatientData });
+      renderLayout({ ehrPatientDetail: patientDetail, onSubmitPatientData });
 
       expect((await submit(onSubmitPatientData)).dob).toBe('2017-11-25');
     });

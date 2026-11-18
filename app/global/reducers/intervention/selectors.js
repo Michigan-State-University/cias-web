@@ -31,7 +31,7 @@ export const makeSelectInterventionStatus = () =>
 export const makeSelectInterventionType = () =>
   createSelector(selectIntervention, (substate) => substate.intervention?.type);
 
-export const makeSelectInterventionHfHsAccess = () =>
+export const makeSelectInterventionEhrAccess = () =>
   createSelector(
     selectIntervention,
     (substate) => substate.intervention?.ehrAccess ?? false,
@@ -150,12 +150,6 @@ export const makeSelectCanCurrentUserAccessParticipantsData = () =>
     makeSelectCurrentUserCollaboratorData(),
     (isCurrentUserInterventionOwner, currentUserCollaboratorData) =>
       isCurrentUserInterventionOwner || currentUserCollaboratorData?.dataAccess,
-  );
-
-export const makeSelectInterventionHfhsAccess = () =>
-  createSelector(
-    selectIntervention,
-    (substate) => substate.intervention?.ehrAccess,
   );
 
 export const makeSelectInvitationsStates = () =>

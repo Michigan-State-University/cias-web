@@ -93,8 +93,8 @@ export interface TlfbEventsSettings extends StartAutofinishTimerSetting {}
 
 export interface TlfbQuestionSettings extends StartAutofinishTimerSetting {}
 
-export interface HenryFordQuestionSettings extends SingleQuestionSettings {}
-export interface HenryFordInitialScreenSettings extends QuestionBaseSettings {}
+export interface EhrQuestionSettings extends SingleQuestionSettings {}
+export interface EhrInitialScreenSettings extends QuestionBaseSettings {}
 
 export type QuestionSettings =
   | SingleQuestionSettings
@@ -116,5 +116,5 @@ export type QuestionSettings =
   | TlfbConfigSettings
   | TlfbEventsSettings
   | TlfbQuestionSettings
-  | HenryFordQuestionSettings
-  | HenryFordInitialScreenSettings;
+  | EhrQuestionSettings
+  | EhrInitialScreenSettings;

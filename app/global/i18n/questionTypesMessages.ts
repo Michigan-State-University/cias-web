@@ -81,11 +81,11 @@ export default defineMessages<QuestionTypes>({
     id: `${scope}.Question::TlfbQuestion`,
     defaultMessage: 'TLFB Questions',
   },
-  [QuestionTypes.HENRY_FORD_QUESTION]: {
+  [QuestionTypes.EHR_QUESTION]: {
     id: `${scope}.Question::HenryFord`,
     defaultMessage: '{siteName} Question',
   },
-  [QuestionTypes.HENRY_FORD_INITIAL]: {
+  [QuestionTypes.EHR_INITIAL]: {
     id: `${scope}.Question::HenryFordInitial`,
     defaultMessage: '{siteName} Initial Screen',
   },

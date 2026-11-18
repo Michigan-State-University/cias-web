@@ -10,13 +10,13 @@ import bin from 'assets/svg/bin-red.svg';
 import {
   makeSelectSelectedQuestion,
   updateQuestionData,
-  makeSelectHenryFordInitialScreenExists,
+  makeSelectEhrInitialScreenExists,
 } from 'global/reducers/questions';
 import globalMessages from 'global/i18n/globalMessages';
 import { hfhValueValidator, numericValidator } from 'utils/validators';
 import { getEhrSiteName } from 'utils/env';
 import { RootState } from 'global/reducers';
-import { HenryFordQuestionDTO } from 'models/Question';
+import { EhrQuestionDTO } from 'models/Question';
 import { themeColors, colors } from 'theme';
 
 import FlexibleWidthApprovableInput from 'components/Input/FlexibleWidthApprovableInput';
@@ -42,19 +42,19 @@ const INPUT_PADDING = 15;
 
 type Props = CommonQuestionProps;
 
-const HenryFordQuestion = ({
+const EhrQuestion = ({
   isNarratorTab,
   editingPossible,
   dynamicElementsDirection,
 }: Props) => {
   const { formatMessage } = useIntl();
 
-  const selectedQuestion = useSelector<RootState, HenryFordQuestionDTO>(
+  const selectedQuestion = useSelector<RootState, EhrQuestionDTO>(
     makeSelectSelectedQuestion(),
   );
 
-  const henryFordInitialScreenExists = useSelector(
-    makeSelectHenryFordInitialScreenExists(),
+  const ehrInitialScreenExists = useSelector(
+    makeSelectEhrInitialScreenExists(),
   );
 
   const dispatch = useDispatch();
@@ -91,7 +91,7 @@ const HenryFordQuestion = ({
 
   const onDragEnd = (
     _: DragEndEvent,
-    items: HenryFordQuestionDTO['body']['data'],
+    items: EhrQuestionDTO['body']['data'],
     hasChanged: boolean,
   ) => {
     if (!hasChanged) return;
@@ -104,7 +104,7 @@ const HenryFordQuestion = ({
       <DndSortable onDragEnd={onDragEnd} items={data} selector={null}>
         {({ item, index, dragHandleProps }) => {
           const onUpdateAnswer = (
-            updateValue: Partial<HenryFordQuestionDTO['body']['data'][0]>,
+            updateValue: Partial<EhrQuestionDTO['body']['data'][0]>,
           ) => updateAnswer(index, { ...item, ...updateValue });
           return (
             <Row dir={dynamicElementsDirection}>
@@ -204,12 +204,10 @@ const HenryFordQuestion = ({
                       tooltipProps={{
                         width: 216,
                       }}
-                      visible={!henryFordInitialScreenExists}
+                      visible={!ehrInitialScreenExists}
                     >
                       <BadgeInput
-                        disabled={
-                          !editingPossible || !henryFordInitialScreenExists
-                        }
+                        disabled={!editingPossible || !ehrInitialScreenExists}
                         paddingInline={0}
                         paddingBlock={12}
                         textAlign="center"
@@ -250,4 +248,4 @@ const HenryFordQuestion = ({
   );
 };
 
-export default HenryFordQuestion;
+export default EhrQuestion;

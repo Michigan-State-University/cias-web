@@ -16,7 +16,7 @@ import {
   tlfbConfig,
   tlfbEvents,
   tlfbQuestion,
-  henryFordQuestion,
+  ehrQuestion,
   smsQuestion,
 } from 'models/Session/QuestionTypes';
 
@@ -37,7 +37,7 @@ import participantReportQuestionReducer from './ParticipantReportQuestion/reduce
 import tlfbConfigReducer from './TlfbConfig/reducer';
 import tlfbEventsReducer from './TlfbEvents/reducer';
 import tlfbQuestionsReducer from './TlfbQuestion/reducer';
-import henryFordQuestionReducer from './HenryFordQuestion/reducer';
+import ehrQuestionReducer from './EhrQuestion/reducer';
 
 /* eslint-disable default-case, no-param-reassign, default-param-last */
 const questionDataReducer = (question, data) => {
@@ -77,8 +77,8 @@ const questionDataReducer = (question, data) => {
       return tlfbEventsReducer(question, data);
     case tlfbQuestion.id:
       return tlfbQuestionsReducer(question, data);
-    case henryFordQuestion.id:
-      return henryFordQuestionReducer(question, data);
+    case ehrQuestion.id:
+      return ehrQuestionReducer(question, data);
     default:
       return question;
   }

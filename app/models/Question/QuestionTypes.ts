@@ -18,8 +18,8 @@ export enum QuestionTypes {
   TLFB_CONFIG = 'Question::TlfbConfig',
   TLFB_EVENTS = 'Question::TlfbEvents',
   TLFB_QUESTION = 'Question::TlfbQuestion',
-  HENRY_FORD_QUESTION = 'Question::HenryFord',
-  HENRY_FORD_INITIAL = 'Question::HenryFordInitial',
+  EHR_QUESTION = 'Question::HenryFord',
+  EHR_INITIAL = 'Question::HenryFordInitial',
   SMS_QUESTION = 'Question::Sms',
   SMS_INFORMATION_QUESTION = 'Question::SmsInformation',
 }

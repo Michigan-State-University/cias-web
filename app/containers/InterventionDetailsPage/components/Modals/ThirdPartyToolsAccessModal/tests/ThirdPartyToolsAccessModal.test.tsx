@@ -26,7 +26,7 @@ import { ThirdPartyToolsAccessModal } from '../ThirdPartyToolsAccessModal';
 // constant. Everything else in utils/env stays real, getEhrSiteName included.
 jest.mock('utils/env', () => ({
   ...jest.requireActual('utils/env'),
-  isHfhsIntegrationFeatureEnabled: true,
+  isEhrIntegrationFeatureEnabled: true,
 }));
 
 // The saga is plain JS, so expectSaga gets its argument type from this alias.

@@ -40,8 +40,8 @@ import {
   VERIFY_PATIENT_DATA_REQUEST,
   VERIFY_PATIENT_DATA_SUCCESS,
   VERIFY_PATIENT_DATA_ERROR,
-  SET_HFHS_PATIENT_DETAIL,
-  SET_HFHS_PATIENT_DETAIL_ANONYMIZED,
+  SET_EHR_PATIENT_DETAIL,
+  SET_EHR_PATIENT_DETAIL_ANONYMIZED,
   SELECT_VIDEO_STATS,
   VERIFY_QR_CODE_REQUEST,
   VERIFY_QR_CODE_SUCCESS,
@@ -90,8 +90,8 @@ export const initialState = {
   fetchPreviousQuestionError: null,
   verifyPatientDataLoading: false,
   verifyPatientDataError: null,
-  hfhsPatientDetail: null,
-  hfhsPatientDetailAnonymized: null,
+  ehrPatientDetail: null,
+  ehrPatientDetailAnonymized: null,
   verifyQRCodeLoading: false,
   verifyQRCodeError: null,
   verifyPidLoading: false,
@@ -319,13 +319,13 @@ const AnswerSessionPageReducer = (state = initialState, { payload, type }) =>
         break;
       }
 
-      case SET_HFHS_PATIENT_DETAIL: {
-        draft.hfhsPatientDetail = payload.hfhsPatientDetail;
+      case SET_EHR_PATIENT_DETAIL: {
+        draft.ehrPatientDetail = payload.ehrPatientDetail;
         break;
       }
 
-      case SET_HFHS_PATIENT_DETAIL_ANONYMIZED: {
-        draft.hfhsPatientDetailAnonymized = payload.hfhsPatientDetailAnonymized;
+      case SET_EHR_PATIENT_DETAIL_ANONYMIZED: {
+        draft.ehrPatientDetailAnonymized = payload.ehrPatientDetailAnonymized;
         draft.verifyQRCodeError = null;
         break;
       }

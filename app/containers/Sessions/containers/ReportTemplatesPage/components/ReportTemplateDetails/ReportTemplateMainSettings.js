@@ -25,7 +25,7 @@ import {
   uploadReportTemplateLogoRequest,
   uploadCoverLetterCustomLogoRequest,
 } from 'global/reducers/reportTemplates';
-import { makeSelectInterventionHfHsAccess } from 'global/reducers/intervention';
+import { makeSelectInterventionEhrAccess } from 'global/reducers/intervention';
 
 import arrowDown from 'assets/svg/arrow-down-black.svg';
 import arrowUp from 'assets/svg/arrow-up-black.svg';
@@ -88,7 +88,7 @@ const ReportTemplateMainSettings = ({
     canEdit,
   } = useContext(ReportTemplatesContext);
 
-  const ehrAccess = useSelector(makeSelectInterventionHfHsAccess());
+  const ehrAccess = useSelector(makeSelectInterventionEhrAccess());
 
   const [openCollapsable, setOpenCollapsable] = useState(false);
   const toggleCollapsable = () => setOpenCollapsable(!openCollapsable);
@@ -246,11 +246,9 @@ const ReportTemplateMainSettings = ({
     );
   };
 
-  const isReportForHenryFord =
-    singleReportTemplate.reportFor === ReportFor.henryFordHealth;
+  const isReportForEhr = singleReportTemplate.reportFor === ReportFor.ehr;
 
-  const hfhRadioButtonDisabled =
-    !canEdit || (!ehrAccess && isReportForHenryFord);
+  const ehrRadioButtonDisabled = !canEdit || (!ehrAccess && isReportForEhr);
 
   const showCoverLetterCustomLogoInput =
     singleReportTemplate.coverLetterLogoType === CoverLetterLogoType.CUSTOM;
@@ -379,20 +377,19 @@ const ReportTemplateMainSettings = ({
                       </Radio>
                     </Row>
                   </Col>
-                  {(ehrAccess || (hfhRadioButtonDisabled && canEdit)) && (
+                  {(ehrAccess || (ehrRadioButtonDisabled && canEdit)) && (
                     <Col>
                       <Row
                         align="center"
                         cursor={canEdit ? 'pointer' : 'initial'}
                       >
                         <Radio
-                          id={`report-for-toggle-${ReportFor.henryFordHealth}`}
+                          id={`report-for-toggle-${ReportFor.ehr}`}
                           mr={10}
-                          disabled={hfhRadioButtonDisabled}
-                          checked={isReportForHenryFord}
+                          disabled={ehrRadioButtonDisabled}
+                          checked={isReportForEhr}
                           onChange={() =>
-                            canEdit &&
-                            onReportForChange(ReportFor.henryFordHealth)
+                            canEdit && onReportForChange(ReportFor.ehr)
                           }
                         >
                           <Tooltip
@@ -403,9 +400,7 @@ const ReportTemplateMainSettings = ({
                               messages.hfhReportTypeTooltipContent,
                               { siteName: getEhrSiteName() },
                             )}
-                            visible={
-                              !ehrAccess && canEdit && isReportForHenryFord
-                            }
+                            visible={!ehrAccess && canEdit && isReportForEhr}
                           >
                             <Text>
                               {formatMessage(

@@ -13,7 +13,6 @@ import { Provider } from 'react-redux';
 
 import { initialState } from 'global/reducers/globalState';
 import { createTestStore } from 'utils/testUtils/storeUtils';
-import { reportFor } from 'models/GeneratedReport';
 
 import { ReportTile } from '../index';
 
@@ -67,7 +66,8 @@ describe('<ReportTile />', () => {
       id: 'ehr-report',
       name: 'Report',
       createdAt: '2026-11-11T10:00:00Z',
-      reportFor: reportFor.henryFordHealth,
+      // The API's stored `report_for` value; the constant's key is `ehr`.
+      reportFor: 'henry_ford_health',
       downloaded: true,
     };
 

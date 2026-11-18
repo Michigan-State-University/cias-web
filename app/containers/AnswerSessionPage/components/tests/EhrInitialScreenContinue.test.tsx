@@ -1,5 +1,5 @@
 /**
- * Continue paths of HenryFordInitialScreen:
+ * Continue paths of EhrInitialScreen:
  * - a participant already verified by QR code (every provided_* value is null)
  *   can continue past the read-only manual form, with no null input values;
  * - an earlier verify error is not shown while a new confirm Continue is in flight;
@@ -24,15 +24,15 @@ import validatorsMessages from 'global/i18n/validatorsMessages';
 
 import AnswerSessionPageReducer from 'containers/AnswerSessionPage/reducer';
 import {
-  setHfhsPatientDetail,
-  setHfhsPatientDetailAnonymized,
+  setEhrPatientDetail,
+  setEhrPatientDetailAnonymized,
   verifyPatientDataError,
   verifyQRCodeSuccess,
 } from 'containers/AnswerSessionPage/actions';
 import { VERIFY_PATIENT_DATA_REQUEST } from 'containers/AnswerSessionPage/constants';
 import answerSessionPageMessages from 'containers/AnswerSessionPage/messages';
 import layoutMessages from 'containers/AnswerSessionPage/layouts/messages';
-import HenryFordInitialScreen from 'containers/AnswerSessionPage/components/HenryFordInitialScreen';
+import EhrInitialScreen from 'containers/AnswerSessionPage/components/EhrInitialScreen';
 
 jest.mock('components/AztecQRScanner/Loadable', () => {
   // eslint-disable-next-line global-require
@@ -104,7 +104,7 @@ const renderScreen = (
   const utils = render(
     <Provider store={store}>
       <IntlProvider locale={DEFAULT_LOCALE}>
-        <HenryFordInitialScreen
+        <EhrInitialScreen
           {...({
             isMobilePreview: false,
             isPreview: false,
@@ -131,7 +131,7 @@ const openTab = (label: string) => fireEvent.click(screen.getByText(label));
 const scanAndConfirmScreen = (dispatchToStore: (action: any) => void) => {
   openTab(SCAN_QR_CODE);
   fireEvent.click(screen.getByTestId('mock-scan'));
-  dispatchToStore(setHfhsPatientDetailAnonymized(anonymizedPatient));
+  dispatchToStore(setEhrPatientDetailAnonymized(anonymizedPatient));
   dispatchToStore(verifyQRCodeSuccess());
 };
 
@@ -147,7 +147,7 @@ const confirmContinueButton = () => {
 const manualContinueButton = (container: HTMLElement) =>
   container.querySelector('[data-cy="continue-button"]') as HTMLButtonElement;
 
-describe('<HenryFordInitialScreen /> Continue', () => {
+describe('<EhrInitialScreen /> Continue', () => {
   // The scan tab needs the feature flag and a code type (HF: 1 and AZTEC).
   useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
   useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
@@ -158,7 +158,7 @@ describe('<HenryFordInitialScreen /> Continue', () => {
       .mockImplementation(() => {});
     try {
       const { container, saveAnswer, dispatched } = renderScreen({}, [
-        setHfhsPatientDetail(qrVerifiedPatientDetail),
+        setEhrPatientDetail(qrVerifiedPatientDetail),
       ]);
 
       fireEvent.click(manualContinueButton(container));

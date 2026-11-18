@@ -1,6 +1,6 @@
 import { defineMessages } from 'react-intl';
 
-import { Sex } from 'models/HfhsPatient';
+import { Sex } from 'models/EhrPatient';
 
 export const scope = 'app.global.Sex';
 

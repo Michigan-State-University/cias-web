@@ -67,8 +67,8 @@ import {
   verifyPatientDataError,
   verifyPatientDataSuccess,
   submitAnswer,
-  setHfhsPatientDetail,
-  setHfhsPatientDetailAnonymized,
+  setEhrPatientDetail,
+  setEhrPatientDetailAnonymized,
   verifyQRCodeSuccess,
   verifyQRCodeError,
   verifyPidSuccess,
@@ -173,7 +173,7 @@ function* nextQuestion({ payload: { userSessionId, questionId } }) {
         // eslint-disable-next-line camelcase
         next_session_id,
         answer: answerData,
-        hfhs_patient_detail: hfhsPatientDetail,
+        hfhs_patient_detail: ehrPatientDetail,
       },
     } = yield axios.get(requestUrl);
 
@@ -183,8 +183,8 @@ function* nextQuestion({ payload: { userSessionId, questionId } }) {
         formatMessage(messages[warning] ?? messages.unknownWarning),
       );
 
-    if (hfhsPatientDetail) {
-      yield put(setHfhsPatientDetail(objectToCamelCase(hfhsPatientDetail)));
+    if (ehrPatientDetail) {
+      yield put(setEhrPatientDetail(objectToCamelCase(ehrPatientDetail)));
     }
 
     if (newUserSessionId) {
@@ -397,7 +397,7 @@ function* fetchPreviousQuestion({
       data: {
         data: questionData,
         answer: answerData,
-        hfhs_patient_detail: hfhsPatientDetail,
+        hfhs_patient_detail: ehrPatientDetail,
       },
     } = yield axios.get(`${requestUrl}?${searchParams}`);
 
@@ -405,8 +405,8 @@ function* fetchPreviousQuestion({
       throw Error(formatMessage(messages.previousScreenNotFound));
     }
 
-    if (hfhsPatientDetail) {
-      yield put(setHfhsPatientDetail(objectToCamelCase(hfhsPatientDetail)));
+    if (ehrPatientDetail) {
+      yield put(setEhrPatientDetail(objectToCamelCase(ehrPatientDetail)));
     }
 
     const question = mapQuestionToStateObject(questionData);
@@ -437,8 +437,8 @@ export function* verifyPatientData({ payload }) {
       session_id: sessionId,
     });
 
-    const hfhsPatientDetail = jsonApiToObject(data, 'hfhsPatientDetail');
-    yield put(setHfhsPatientDetail(hfhsPatientDetail));
+    const ehrPatientDetail = jsonApiToObject(data, 'hfhsPatientDetail');
+    yield put(setEhrPatientDetail(ehrPatientDetail));
     yield put(verifyPatientDataSuccess());
 
     yield put(
@@ -466,12 +466,12 @@ export function* verifyQRCode({ payload: { decodedString } }) {
       session_id: userSession?.sessionId,
     });
 
-    const hfhsPatientDetailAnonymized = jsonApiToObject(
+    const ehrPatientDetailAnonymized = jsonApiToObject(
       data,
       'hfhsPatientDetailAnonymized',
     );
 
-    yield put(setHfhsPatientDetailAnonymized(hfhsPatientDetailAnonymized));
+    yield put(setEhrPatientDetailAnonymized(ehrPatientDetailAnonymized));
     yield put(verifyQRCodeSuccess());
   } catch (error) {
     yield put(verifyQRCodeError(error));

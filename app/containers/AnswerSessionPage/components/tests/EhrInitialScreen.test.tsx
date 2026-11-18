@@ -1,6 +1,6 @@
 /**
  *
- * Tests for HenryFordInitialScreen (QR code path, CIAS-4006/4007/4008)
+ * Tests for EhrInitialScreen (QR code path, CIAS-4006/4007/4008)
  *
  */
 
@@ -18,7 +18,7 @@ import { useTestEnv } from 'utils/testUtils/env';
 
 import AnswerSessionPageReducer, { initialState } from '../../reducer';
 import {
-  setHfhsPatientDetailAnonymized,
+  setEhrPatientDetailAnonymized,
   verifyPatientDataError,
   verifyPatientDataRequest,
   verifyQRCodeError,
@@ -32,7 +32,7 @@ import {
 import { verifyQRCode } from '../../saga';
 import answerSessionPageMessages from '../../messages';
 import layoutMessages from '../../layouts/messages';
-import HenryFordInitialScreen from '../HenryFordInitialScreen';
+import EhrInitialScreen from '../EhrInitialScreen';
 
 jest.mock('components/AztecQRScanner/Loadable', () => {
   // eslint-disable-next-line global-require
@@ -92,7 +92,7 @@ const renderScreen = (props: Record<string, any> = {}) => {
   const utils = render(
     <Provider store={store}>
       <IntlProvider locale={DEFAULT_LOCALE}>
-        <HenryFordInitialScreen
+        <EhrInitialScreen
           {...({
             isMobilePreview: false,
             isPreview: false,
@@ -119,7 +119,7 @@ const openTab = (label: string) => fireEvent.click(screen.getByText(label));
 const scanAndConfirmScreen = (dispatchToStore: (action: any) => void): void => {
   openTab(SCAN_QR_CODE);
   fireEvent.click(screen.getByTestId('mock-scan'));
-  dispatchToStore(setHfhsPatientDetailAnonymized(anonymizedPatient));
+  dispatchToStore(setEhrPatientDetailAnonymized(anonymizedPatient));
   dispatchToStore(verifyQRCodeSuccess());
 };
 
@@ -134,7 +134,7 @@ const clickConfirmContinue = () => {
   fireEvent.click(continueButton);
 };
 
-describe('<HenryFordInitialScreen /> QR code path', () => {
+describe('<EhrInitialScreen /> QR code path', () => {
   // The scan tab needs the feature flag and a code type (HF: 1 and AZTEC).
   useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
   useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
@@ -280,7 +280,7 @@ describe('<HenryFordInitialScreen /> QR code path', () => {
     unmount();
 
     expect(
-      (store.getState() as any).AnswerSessionPage.hfhsPatientDetailAnonymized,
+      (store.getState() as any).AnswerSessionPage.ehrPatientDetailAnonymized,
     ).toBeNull();
   });
 
@@ -311,10 +311,10 @@ describe('AnswerSessionPage reducer – QR code', () => {
 
     const cleared = AnswerSessionPageReducer(
       withError,
-      setHfhsPatientDetailAnonymized(null),
+      setEhrPatientDetailAnonymized(null),
     );
     expect(cleared.verifyQRCodeError).toBeNull();
-    expect(cleared.hfhsPatientDetailAnonymized).toBeNull();
+    expect(cleared.ehrPatientDetailAnonymized).toBeNull();
   });
 });
 
@@ -350,7 +350,7 @@ describe('verifyQRCode saga', () => {
         hfhs_patient_data: { barcode: '<PtID>Z394</PtID>' },
         session_id: 'session-1',
       })
-      .put(setHfhsPatientDetailAnonymized(anonymizedPatient))
+      .put(setEhrPatientDetailAnonymized(anonymizedPatient))
       .put(verifyQRCodeSuccess())
       .run();
   });

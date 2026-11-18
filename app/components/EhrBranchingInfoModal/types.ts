@@ -1,9 +1,9 @@
-export enum HenryFordBranchingInfoType {
+export enum EhrBranchingInfoType {
   INTERVENTION = 'intervention',
   SESSION = 'session',
 }
 
-export enum InterventionHenryFordBranchingInfoAction {
+export enum InterventionEhrBranchingInfoAction {
   SHARE_EXTERNALLY = 'shareExternally',
   DUPLICATE_HERE = 'duplicateHere',
 }

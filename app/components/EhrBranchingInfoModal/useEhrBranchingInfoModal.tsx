@@ -6,10 +6,10 @@ import { Props as ConfirmationModalProps } from 'components/Modal/ConfirmationMo
 import { getEhrSiteName } from 'utils/env';
 
 import messages from './messages';
-import { HenryFordBranchingInfoType } from './types';
+import { EhrBranchingInfoType } from './types';
 
-export const useHenryFordBranchingInfoModal = (
-  type: HenryFordBranchingInfoType,
+export const useEhrBranchingInfoModal = (
+  type: EhrBranchingInfoType,
   confirmAction: ConfirmationModalProps['confirmAction'],
 ) => {
   const { formatMessage } = useIntl();

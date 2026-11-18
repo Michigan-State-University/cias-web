@@ -126,4 +126,4 @@ const Component = ({
   );
 };
 
-export const HfHsAccessModalUI = memo(Component);
+export const EhrAccessModalUI = memo(Component);

@@ -15,12 +15,12 @@ export const MARK_REPORT_DOWNLOADED_ERROR =
 
 export const PARTICIPANTS = ReportFor.participant;
 export const THIRD_PARTY = ReportFor.thirdParty;
-export const HENRY_FORD_HEALTH = ReportFor.henryFordHealth;
+export const EHR = ReportFor.ehr;
 
 export const filterOptions = (ehrAccess) => [
   PARTICIPANTS,
   THIRD_PARTY,
-  ...(ehrAccess ? [HENRY_FORD_HEALTH] : []),
+  ...(ehrAccess ? [EHR] : []),
 ];
 
 export const SORT_BY_NEWEST = 'desc';

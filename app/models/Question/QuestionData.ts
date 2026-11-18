@@ -89,10 +89,10 @@ export interface TlfbEventsData extends QuestionPayloadData<TlfbEventsPayload> {
 
 export interface TlfbQuestionData extends QuestionPayloadData<TlfbQuestionPayload> {}
 
-export interface HenryFordQuestionData extends SingleQuestionData {
+export interface EhrQuestionData extends SingleQuestionData {
   hfhValue: string;
 }
-export type HenryFordInitialScreenData = never;
+export type EhrInitialScreenData = never;
 
 export type QuestionData =
   | SingleQuestionData
@@ -114,5 +114,5 @@ export type QuestionData =
   | TlfbConfigData
   | TlfbEventsData
   | TlfbQuestionData
-  | HenryFordQuestionData
-  | HenryFordInitialScreenData;
+  | EhrQuestionData
+  | EhrInitialScreenData;

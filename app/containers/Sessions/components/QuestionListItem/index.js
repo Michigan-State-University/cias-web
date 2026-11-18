@@ -100,7 +100,7 @@ const QuestionListItem = ({
   const { type, subtitle, id, body, question_group_id: groupId } = question;
   const isSelected = selectedQuestionIndex === id;
 
-  const isHFInitialScreen = type === QuestionTypesEnum.HENRY_FORD_INITIAL;
+  const isEhrInitialScreen = type === QuestionTypesEnum.EHR_INITIAL;
 
   const isManageableScreen = useMemo(
     () => !NON_MANAGEABLE_SCREENS.includes(type),
@@ -249,7 +249,7 @@ const QuestionListItem = ({
         description={formatMessage(messages.deleteModalTitle)}
         content={formatMessage(
           messages[
-            isHFInitialScreen
+            isEhrInitialScreen
               ? 'deleteHFInitialScreenModalContent'
               : 'deleteModalContent'
           ],

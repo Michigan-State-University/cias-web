@@ -36,7 +36,7 @@ import {
   generatedReportsReducerKey,
   generatedReportsSagasKey,
 } from 'global/reducers/generatedReports';
-import { makeSelectInterventionHfHsAccess } from 'global/reducers/intervention';
+import { makeSelectInterventionEhrAccess } from 'global/reducers/intervention';
 
 import PaginationHandler from 'containers/UserList/Components/PaginationHelper';
 
@@ -63,7 +63,7 @@ const ReportsList = ({ sessionId, disableFilter }) => {
   const currentPage = useSelector(makeSelectCurrentPage());
   const currentSortOption = useSelector(makeSelectCurrentSortOption());
   const currentFilterOption = useSelector(makeSelectCurrentFilterOption());
-  const ehrAccess = useSelector(makeSelectInterventionHfHsAccess());
+  const ehrAccess = useSelector(makeSelectInterventionEhrAccess());
 
   const sortOptions = useMemo(
     () =>

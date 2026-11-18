@@ -27,12 +27,12 @@ import { zipCodeRegex } from 'global/constants';
 import sexMessages from 'global/i18n/sexMessages';
 
 import {
-  HfhsPatientData,
-  HfhsPatientDetail,
-  HfhsPatientDetailAnonymized,
+  EhrPatientData,
+  EhrPatientDetail,
+  EhrPatientDetailAnonymized,
   PhoneType,
   Sex,
-} from 'models/HfhsPatient';
+} from 'models/EhrPatient';
 import { ApiMessageError } from 'models/Api';
 import { QuestionTypes } from 'models/Question';
 
@@ -61,7 +61,7 @@ import {
 import Tabs from 'components/Tabs';
 import AztecQRScanner from 'components/AztecQRScanner/Loadable';
 
-import { formatPhoneNumberForHfhs, parsePhoneNumberFromHfhs } from '../utils';
+import { formatPhoneNumberForEhr, parsePhoneNumberFromEhr } from '../utils';
 import { ActionButtons } from '../components/ActionButtons';
 import { ApiErrorMessage } from '../components/ApiErrorMessage';
 import answerSessionPageMessages from '../messages';
@@ -81,7 +81,7 @@ const selectStyles = {
 };
 
 export type PatientDataFormValues = Pick<
-  HfhsPatientData,
+  EhrPatientData,
   'firstName' | 'lastName' | 'zipCode' | 'mrn'
 > & {
   sexOption: Nullable<SelectOption<Sex>>;
@@ -143,12 +143,12 @@ const emptyInitialValues: PatientDataFormValues = {
 export type Props = {
   forceMobile?: boolean;
   disabled?: boolean;
-  onSubmitPatientData?: (patientData: HfhsPatientData) => void;
+  onSubmitPatientData?: (patientData: EhrPatientData) => void;
   onQRCodeScan?: (decodedString: string) => void;
   verifying?: boolean;
   verifyingError?: Nullable<ApiMessageError>;
-  hfhsPatientDetail?: Nullable<HfhsPatientDetail>;
-  hfhsPatientDetailAnonymized?: Nullable<HfhsPatientDetailAnonymized>;
+  ehrPatientDetail?: Nullable<EhrPatientDetail>;
+  ehrPatientDetailAnonymized?: Nullable<EhrPatientDetailAnonymized>;
   previewMedicalNumberInput?: boolean;
   continueButtonDisabled?: boolean;
   qrVerifying?: boolean;
@@ -157,15 +157,15 @@ export type Props = {
   showPatientDataDisplay?: boolean;
 };
 
-const HenryFordInitialScreenLayout = ({
+const EhrInitialScreenLayout = ({
   forceMobile,
   disabled,
   onSubmitPatientData,
   onQRCodeScan,
   verifying = false,
   verifyingError,
-  hfhsPatientDetail,
-  hfhsPatientDetailAnonymized,
+  ehrPatientDetail,
+  ehrPatientDetailAnonymized,
   previewMedicalNumberInput,
   continueButtonDisabled,
   qrVerifying = false,
@@ -200,7 +200,7 @@ const HenryFordInitialScreenLayout = ({
   const manualDraftRef = useRef<Nullable<PatientDataFormValues>>(null);
 
   const isConfirmScreenShown = Boolean(
-    showPatientDataDisplay && hfhsPatientDetailAnonymized,
+    showPatientDataDisplay && ehrPatientDetailAnonymized,
   );
   const confirmHeadingRef = useRef<HTMLElement>(null);
 
@@ -230,7 +230,7 @@ const HenryFordInitialScreenLayout = ({
     );
 
   const detailInitialValues: Nullable<PatientDataFormValues> = useMemo(() => {
-    if (!hfhsPatientDetail) return null;
+    if (!ehrPatientDetail) return null;
     const {
       sex,
       dob,
@@ -240,10 +240,10 @@ const HenryFordInitialScreenLayout = ({
       lastName,
       zipCode,
       ...restValues
-    } = hfhsPatientDetail;
+    } = ehrPatientDetail;
 
     const parsedPhone = phoneNumber
-      ? parsePhoneNumberFromHfhs(phoneNumber)
+      ? parsePhoneNumberFromEhr(phoneNumber)
       : undefined;
 
     return {
@@ -264,7 +264,7 @@ const HenryFordInitialScreenLayout = ({
       lastName: lastName ?? '',
       zipCode: zipCode ?? '',
     };
-  }, [hfhsPatientDetail]);
+  }, [ehrPatientDetail]);
 
   // Not memoized: a remounted pane must pick up the kept draft.
   const initialValues: PatientDataFormValues =
@@ -284,7 +284,7 @@ const HenryFordInitialScreenLayout = ({
       dob: dobDate ? formatLocalDate(dobDate) : '',
       phoneNumber:
         iso && number
-          ? formatPhoneNumberForHfhs({ iso: iso.value, number })
+          ? formatPhoneNumberForEhr({ iso: iso.value, number })
           : '',
       phoneType: phoneTypeOption?.value,
     });
@@ -335,7 +335,7 @@ const HenryFordInitialScreenLayout = ({
   const manualEntry = (
     <Formik
       // A verified participant only confirms a read-only form.
-      validationSchema={hfhsPatientDetail ? undefined : schema(formatMessage)}
+      validationSchema={ehrPatientDetail ? undefined : schema(formatMessage)}
       initialValues={initialValues}
       onSubmit={onSubmit}
       innerRef={formRef}
@@ -482,7 +482,7 @@ const HenryFordInitialScreenLayout = ({
             <Box dir={fixedElementsDirection}>
               <ActionButtons
                 questionRequired
-                questionType={QuestionTypes.HENRY_FORD_INITIAL}
+                questionType={QuestionTypes.EHR_INITIAL}
                 isCatMhSession={false}
                 renderContinueButton
                 continueButtonDisabled={
@@ -522,7 +522,7 @@ const HenryFordInitialScreenLayout = ({
         </div>
         {/* @ts-ignore - Tabs component expects children with label prop */}
         <div label={formatMessage(messages.scanQRCodeTab)}>
-          {isConfirmScreenShown && hfhsPatientDetailAnonymized ? (
+          {isConfirmScreenShown && ehrPatientDetailAnonymized ? (
             <Box data-private>
               <Container fluid style={{ padding: 0 }}>
                 <Row gutterWidth={24} style={{ rowGap: '24px' }}>
@@ -543,7 +543,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.firstName)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.firstName}
+                      {ehrPatientDetailAnonymized.firstName}
                     </Text>
                   </Col>
 
@@ -552,7 +552,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.lastName)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.lastName}
+                      {ehrPatientDetailAnonymized.lastName}
                     </Text>
                   </Col>
 
@@ -561,7 +561,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.phoneNumber)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.phoneNumber}
+                      {ehrPatientDetailAnonymized.phoneNumber}
                     </Text>
                   </Col>
 
@@ -570,7 +570,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.yearOfBirth)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.dob}
+                      {ehrPatientDetailAnonymized.dob}
                     </Text>
                   </Col>
 
@@ -579,7 +579,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.medicalRecordNumber)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.mrn}
+                      {ehrPatientDetailAnonymized.mrn}
                     </Text>
                   </Col>
                 </Row>
@@ -590,19 +590,16 @@ const HenryFordInitialScreenLayout = ({
                   <Col xs={12} sm={forceMobile ? 12 : 6}>
                     <Button
                       onClick={() => {
-                        if (
-                          onSubmitPatientData &&
-                          hfhsPatientDetailAnonymized
-                        ) {
+                        if (onSubmitPatientData && ehrPatientDetailAnonymized) {
                           setQrContinueSubmitted(true);
                           onSubmitPatientData({
-                            id: hfhsPatientDetailAnonymized.id,
+                            id: ehrPatientDetailAnonymized.id,
                           });
                         }
                       }}
                       loading={verifying}
                       disabled={
-                        !hfhsPatientDetailAnonymized ||
+                        !ehrPatientDetailAnonymized ||
                         continueButtonDisabled ||
                         isVerifying
                       }
@@ -669,4 +666,4 @@ const HenryFordInitialScreenLayout = ({
     </Box>
   );
 };
-export default HenryFordInitialScreenLayout;
+export default EhrInitialScreenLayout;

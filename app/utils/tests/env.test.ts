@@ -44,7 +44,7 @@ describe('getEhrSiteName', () => {
   );
 });
 
-describe('isHfhsIntegrationFeatureEnabled', () => {
+describe('isEhrIntegrationFeatureEnabled', () => {
   const NEW_NAME = 'EHR_INTEGRATION_FEATURE_ENABLED';
   const OLD_NAME = 'HFHS_INTEGRATION_FEATURE_ENABLED';
   const originalValues = {
@@ -70,8 +70,8 @@ describe('isHfhsIntegrationFeatureEnabled', () => {
     Object.assign(process.env, env);
 
     jest.resetModules();
-    const { isHfhsIntegrationFeatureEnabled } = await import('utils/env');
-    return isHfhsIntegrationFeatureEnabled;
+    const { isEhrIntegrationFeatureEnabled } = await import('utils/env');
+    return isEhrIntegrationFeatureEnabled;
   };
 
   it('is on with only the new name set', async () => {

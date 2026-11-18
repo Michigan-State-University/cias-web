@@ -6,10 +6,10 @@ import { Formik } from 'formik';
 import { DEFAULT_LOCALE } from 'i18n';
 import { intlProviderConfig } from 'containers/AppLanguageProvider';
 
-import { HfHsAccessModalUI } from '../HfHsAccessModalUI';
+import { EhrAccessModalUI } from '../EhrAccessModalUI';
 import { ThirdPartyToolsAccessFormValues } from '../types';
 
-describe('<HfHsAccessModalUI />', () => {
+describe('<EhrAccessModalUI />', () => {
   const originalSiteName = process.env.EHR_SITE_NAME;
   const values: ThirdPartyToolsAccessFormValues = {
     ehrAccess: false,
@@ -26,7 +26,7 @@ describe('<HfHsAccessModalUI />', () => {
     render(
       <IntlProvider locale={DEFAULT_LOCALE} {...intlProviderConfig}>
         <Formik initialValues={values} onSubmit={jest.fn()}>
-          <HfHsAccessModalUI
+          <EhrAccessModalUI
             values={values}
             canSave={false}
             isSaving={false}

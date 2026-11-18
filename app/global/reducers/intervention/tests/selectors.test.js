@@ -1,19 +1,20 @@
-import {
-  makeSelectInterventionHfHsAccess,
-  makeSelectInterventionHfhsAccess,
-} from '../selectors';
+import { makeSelectInterventionEhrAccess } from '../selectors';
 
-// Both selectors keep their old names but read the site-neutral ehrAccess
-// field; the reports filter, the report template radio and the question type
-// chooser depend on them.
-describe('EHR access selectors', () => {
+// The reports filter, the report template radio and the question type chooser
+// depend on it.
+describe('makeSelectInterventionEhrAccess', () => {
   const stateWith = (intervention) => ({ intervention: { intervention } });
 
-  it.each([
-    ['makeSelectInterventionHfHsAccess', makeSelectInterventionHfHsAccess],
-    ['makeSelectInterventionHfhsAccess', makeSelectInterventionHfhsAccess],
-  ])('%s reads ehrAccess, not hfhsAccess', (_name, makeSelector) => {
-    expect(makeSelector()(stateWith({ ehrAccess: true }))).toBe(true);
-    expect(makeSelector()(stateWith({ hfhsAccess: true }))).toBeFalsy();
+  it('reads ehrAccess, not hfhsAccess', () => {
+    expect(
+      makeSelectInterventionEhrAccess()(stateWith({ ehrAccess: true })),
+    ).toBe(true);
+    expect(
+      makeSelectInterventionEhrAccess()(stateWith({ hfhsAccess: true })),
+    ).toBe(false);
+  });
+
+  it('returns false, not undefined, when there is no intervention', () => {
+    expect(makeSelectInterventionEhrAccess()(stateWith(undefined))).toBe(false);
   });
 });

@@ -62,10 +62,10 @@ import Badge from 'components/Badge';
 import Loader from 'components/Loader';
 import Box from 'components/Box';
 import {
-  useHenryFordBranchingInfoModal,
-  HenryFordBranchingInfoType,
-  InterventionHenryFordBranchingInfoAction,
-} from 'components/HenryFordBrachingInfoModal';
+  useEhrBranchingInfoModal,
+  EhrBranchingInfoType,
+  InterventionEhrBranchingInfoAction,
+} from 'components/EhrBranchingInfoModal';
 import { CollaboratingIndicator } from 'components/CollaboratingIndicator';
 import { TileContainer } from 'components/TileContainer';
 import Column from 'components/Column';
@@ -171,18 +171,14 @@ const InterventionTile = ({
 
   const canEditCollaborators = isAdmin || isCurrentUserInterventionOwner;
 
-  const {
-    Modal: HenryFordBranchingInfoModal,
-    openModal: openHenryFordBranchingInfoModal,
-  } = useHenryFordBranchingInfoModal(
-    HenryFordBranchingInfoType.INTERVENTION,
-    (action) => {
+  const { Modal: EhrBranchingInfoModal, openModal: openEhrBranchingInfoModal } =
+    useEhrBranchingInfoModal(EhrBranchingInfoType.INTERVENTION, (action) => {
       switch (action) {
-        case InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY: {
+        case InterventionEhrBranchingInfoAction.SHARE_EXTERNALLY: {
           openShareExternallyModal();
           break;
         }
-        case InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE: {
+        case InterventionEhrBranchingInfoAction.DUPLICATE_HERE: {
           handleClone();
           break;
         }
@@ -190,13 +186,12 @@ const InterventionTile = ({
           break;
         }
       }
-    },
-  );
+    });
 
   const onShareExternally = () => {
     if (ehrAccess) {
-      openHenryFordBranchingInfoModal(
-        InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY,
+      openEhrBranchingInfoModal(
+        InterventionEhrBranchingInfoAction.SHARE_EXTERNALLY,
       );
     } else {
       openShareExternallyModal();
@@ -205,8 +200,8 @@ const InterventionTile = ({
 
   const onDuplicateHere = () => {
     if (ehrAccess) {
-      openHenryFordBranchingInfoModal(
-        InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE,
+      openEhrBranchingInfoModal(
+        InterventionEhrBranchingInfoAction.DUPLICATE_HERE,
       );
     } else {
       handleClone();
@@ -242,10 +237,10 @@ const InterventionTile = ({
       icon: FileShareIcon,
       action: onShareExternally,
       label: formatMessage(messages.shareExternally),
-      id: InterventionHenryFordBranchingInfoAction.SHARE_EXTERNALLY,
+      id: InterventionEhrBranchingInfoAction.SHARE_EXTERNALLY,
     },
     {
-      id: InterventionHenryFordBranchingInfoAction.DUPLICATE_HERE,
+      id: InterventionEhrBranchingInfoAction.DUPLICATE_HERE,
       label: formatMessage(messages.duplicateHere),
       icon: CopyIcon,
       action: onDuplicateHere,
@@ -293,7 +288,7 @@ const InterventionTile = ({
 
   return (
     <>
-      <HenryFordBranchingInfoModal />
+      <EhrBranchingInfoModal />
       <ShareExternallyModal />
       <Modal onClose={closeTranslateModal} visible={translateModalVisible}>
         <TranslateInterventionModal

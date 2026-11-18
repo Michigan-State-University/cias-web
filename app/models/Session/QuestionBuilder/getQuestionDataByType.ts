@@ -114,12 +114,12 @@ export const getQuestionDataByType = (
         data: [{ payload: { screen_title: '', screen_question: '' } }],
       };
 
-    case QuestionTypes.HENRY_FORD_INITIAL:
+    case QuestionTypes.EHR_INITIAL:
       return {
         data: [],
       };
 
-    case QuestionTypes.HENRY_FORD_QUESTION:
+    case QuestionTypes.EHR_QUESTION:
       return {
         variable: { name: '' },
         data: [{ payload: '', value: '1', hfh_value: '' }],

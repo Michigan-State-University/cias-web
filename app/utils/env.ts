@@ -9,7 +9,7 @@ export const isInterventionExportFeatureEnabled = Boolean(
 // HFHS_INTEGRATION_FEATURE_ENABLED is read when the new one is unset or blank
 // (kept for one release). Each name is written out in full so the build can
 // inline it.
-export const isHfhsIntegrationFeatureEnabled = Boolean(
+export const isEhrIntegrationFeatureEnabled = Boolean(
   +(
     process.env.EHR_INTEGRATION_FEATURE_ENABLED?.trim() ||
     process.env.HFHS_INTEGRATION_FEATURE_ENABLED!
