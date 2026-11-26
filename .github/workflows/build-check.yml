@@ -53,7 +53,6 @@ jobs:
             SENTRY_DSN=
             SENTRY_ENV=build-check
             INTERVENTION_EXPORT_FEATURE_ENABLED=0
-            HFHS_INTEGRATION_FEATURE_ENABLED=0
             EHR_SITE_NAME=Build Check Site
             EHR_INTEGRATION_FEATURE_ENABLED=0
             EHR_BARCODE_SCAN_FEATURE_ENABLED=0

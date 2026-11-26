@@ -49,8 +49,8 @@ required_build_vars=(API_URL WEBSOCKET_URL WEB_URL APP_STAGE SENTRY_ENV
 # ADDITIONAL_ORIGIN_SECURE_TOKEN is deliberately never passed: whatever it held
 # would be published in the bundle.
 optional_build_vars=(LOGROCKET_ENV SENTRY_DSN INTERVENTION_EXPORT_FEATURE_ENABLED
-  HFHS_INTEGRATION_FEATURE_ENABLED EHR_SITE_NAME EHR_INTEGRATION_FEATURE_ENABLED
-  EHR_BARCODE_SCAN_FEATURE_ENABLED EHR_BARCODE_FORMATS ALLOWED_USERS_FOR_SMS_CAMPAIGNS)
+  EHR_SITE_NAME EHR_INTEGRATION_FEATURE_ENABLED EHR_BARCODE_SCAN_FEATURE_ENABLED
+  EHR_BARCODE_FORMATS ALLOWED_USERS_FOR_SMS_CAMPAIGNS)
 # SENTRY_AUTH_TOKEN (optional) uploads source maps to Sentry during the build.
 # It is passed as a BuildKit secret, so it never lands in the image.
 
@@ -87,8 +87,8 @@ done
   die "DISABLED_SMS_CAMPAIGN must be true or false"
 # app/utils/env.ts turns these on only at 1, so "true" would silently ship a
 # feature off.
-for flag in INTERVENTION_EXPORT_FEATURE_ENABLED HFHS_INTEGRATION_FEATURE_ENABLED \
-  EHR_INTEGRATION_FEATURE_ENABLED EHR_BARCODE_SCAN_FEATURE_ENABLED; do
+for flag in INTERVENTION_EXPORT_FEATURE_ENABLED EHR_INTEGRATION_FEATURE_ENABLED \
+  EHR_BARCODE_SCAN_FEATURE_ENABLED; do
   [[ -z "${!flag:-}" || "${!flag}" == 0 || "${!flag}" == 1 ]] ||
     die "$flag must be 0, 1 or empty"
 done
