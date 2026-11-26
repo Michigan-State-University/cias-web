@@ -14,8 +14,6 @@ import {
 } from '@zxing/library';
 import { DEFAULT_LOCALE } from 'i18n';
 
-import { useTestEnv } from 'utils/testUtils/env';
-
 import AztecQRScanner from '../index';
 import messages from '../messages';
 
@@ -38,7 +36,7 @@ jest.mock('@zxing/library', () => ({
     timeBetweenDecodingAttempts: 0,
   })),
   DecodeHintType: { POSSIBLE_FORMATS: 'POSSIBLE_FORMATS' },
-  BarcodeFormat: { AZTEC: 'AZTEC', QR_CODE: 'QR_CODE' },
+  BarcodeFormat: { AZTEC: 'AZTEC' },
   Result: class {},
 }));
 
@@ -302,22 +300,17 @@ describe('<AztecQRScanner />', () => {
     ).toHaveAttribute('role', 'alert');
   });
 
-  describe('code types', () => {
-    useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC, qr_code, FOO');
+  it('looks only for Aztec codes', () => {
+    const { getByText, getByTestId } = renderScanner();
 
-    it('looks only for the configured code types', () => {
-      const { getByText, getByTestId } = renderScanner();
+    startCamera(getByText);
+    emitStreamReady(getByTestId);
 
-      startCamera(getByText);
-      emitStreamReady(getByTestId);
-
-      expect(BrowserMultiFormatReader).toHaveBeenCalledTimes(1);
-      const [hints] = (BrowserMultiFormatReader as jest.Mock).mock.calls[0];
-      expect(hints.get(DecodeHintType.POSSIBLE_FORMATS)).toEqual([
-        BarcodeFormat.AZTEC,
-        BarcodeFormat.QR_CODE,
-      ]);
-    });
+    expect(BrowserMultiFormatReader).toHaveBeenCalledTimes(1);
+    const [hints] = (BrowserMultiFormatReader as jest.Mock).mock.calls[0];
+    expect(hints.get(DecodeHintType.POSSIBLE_FORMATS)).toEqual([
+      BarcodeFormat.AZTEC,
+    ]);
   });
 
   it('cannot be started while disabled', () => {

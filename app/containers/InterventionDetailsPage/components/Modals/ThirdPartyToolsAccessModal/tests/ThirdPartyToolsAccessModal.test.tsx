@@ -22,8 +22,7 @@ import { editIntervention } from 'global/reducers/intervention/sagas/editInterve
 
 import { ThirdPartyToolsAccessModal } from '../ThirdPartyToolsAccessModal';
 
-// The site tab renders only with the integration flag on, a build-time module
-// constant. Everything else in utils/env stays real, getEhrSiteName included.
+// The flag is a build-time constant; the rest of utils/env stays real.
 jest.mock('utils/env', () => ({
   ...jest.requireActual('utils/env'),
   isEhrIntegrationFeatureEnabled: true,
@@ -115,9 +114,7 @@ describe('<ThirdPartyToolsAccessModal />', () => {
     return edits()[nth - 1];
   };
 
-  // The body the editIntervention saga PATCHes, as the wire sees it
-  // (JSON drops keys whose value is undefined). The saga runs for real, so the
-  // modal's onSuccess callback fires unless the PATCH fails.
+  // The PATCH body as sent (JSON drops undefined keys).
   const patchBodyFor = async (action: AnyAction, { fails = false } = {}) => {
     let body: unknown;
     await expectSaga(editInterventionSaga, action)
@@ -210,9 +207,6 @@ describe('<ThirdPartyToolsAccessModal />', () => {
       expect(wire.intervention).not.toHaveProperty('hfhs_access');
     });
 
-    // Rendered directly (as here) the modal stays open after a save; in the page
-    // it is closed on save today. If it stays open, a later toggle is compared
-    // with what was saved, not with the value the modal opened with.
     it.each([true, false])(
       'sends a toggle made after an earlier save in the same modal (loaded %p)',
       async (loadedEhrAccess) => {
@@ -251,10 +245,6 @@ describe('<ThirdPartyToolsAccessModal />', () => {
     });
   });
 
-  // Saving the CAT-MH tab submits the same form as the site tab. A falsy access
-  // flag makes the API delete the EHR Initial Screens, so a flag the admin
-  // didn't change is left out: a stale page (another admin changed access since
-  // it loaded) can't turn access off, or back on.
   describe('saving from the CAT-MH tab', () => {
     const saveFromCatMhTab = async (loadedEhrAccess: unknown) => {
       const { dispatchSpy } = renderModal(buildIntervention(loadedEhrAccess));
@@ -298,9 +288,7 @@ describe('<ThirdPartyToolsAccessModal />', () => {
       },
     );
 
-    // A null flag fails the form's Yup.boolean() check (unchanged by this
-    // change), so the save never reaches the API; the mapper's own spec covers
-    // null being left out.
+    // Yup.boolean() stops a null flag before the API; utils.test covers the mapper.
     it('sends nothing when the loaded value is null', async () => {
       const { dispatchSpy } = renderModal(buildIntervention(null));
 

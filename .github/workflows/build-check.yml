@@ -56,7 +56,6 @@ jobs:
             EHR_SITE_NAME=Build Check Site
             EHR_INTEGRATION_FEATURE_ENABLED=0
             EHR_BARCODE_SCAN_FEATURE_ENABLED=0
-            EHR_BARCODE_FORMATS=
             DISABLED_SMS_CAMPAIGN=
             ALLOWED_USERS_FOR_SMS_CAMPAIGNS=
           tags: cias-web:build-check

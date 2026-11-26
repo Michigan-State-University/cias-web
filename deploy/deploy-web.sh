@@ -50,7 +50,7 @@ required_build_vars=(API_URL WEBSOCKET_URL WEB_URL APP_STAGE SENTRY_ENV
 # would be published in the bundle.
 optional_build_vars=(LOGROCKET_ENV SENTRY_DSN INTERVENTION_EXPORT_FEATURE_ENABLED
   EHR_SITE_NAME EHR_INTEGRATION_FEATURE_ENABLED EHR_BARCODE_SCAN_FEATURE_ENABLED
-  EHR_BARCODE_FORMATS ALLOWED_USERS_FOR_SMS_CAMPAIGNS)
+  ALLOWED_USERS_FOR_SMS_CAMPAIGNS)
 # SENTRY_AUTH_TOKEN (optional) uploads source maps to Sentry during the build.
 # It is passed as a BuildKit secret, so it never lands in the image.
 

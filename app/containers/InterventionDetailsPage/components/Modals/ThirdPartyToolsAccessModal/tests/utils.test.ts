@@ -16,8 +16,6 @@ describe('mapFormValuesToIntervention', () => {
     },
   );
 
-  // An unchanged flag is left out, so a stale page can't overwrite another
-  // admin's change (a falsy save deletes the EHR Initial Screens).
   it.each([true, false])(
     'leaves ehrAccess out when it equals the saved value (%p)',
     (ehrAccess) => {
@@ -31,8 +29,6 @@ describe('mapFormValuesToIntervention', () => {
     },
   );
 
-  // A falsy access flag makes the API delete the EHR Initial Screens, so a
-  // value that isn't a boolean is dropped rather than sent or coerced.
   it.each([
     ['null', null],
     ['blank', ''],

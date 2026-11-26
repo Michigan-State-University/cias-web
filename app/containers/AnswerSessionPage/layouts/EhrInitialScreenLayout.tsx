@@ -38,10 +38,7 @@ import { QuestionTypes } from 'models/Question';
 
 import { nameValidationSchema } from 'utils/validators';
 import { formatLocalDate, parseLocalDate } from 'utils/dateUtils';
-import {
-  getEhrBarcodeFormats,
-  isEhrBarcodeScanFeatureEnabled,
-} from 'utils/env';
+import { isEhrBarcodeScanFeatureEnabled } from 'utils/env';
 
 import { makeSelectInterventionFixedElementsDirection } from 'global/reducers/globalState';
 
@@ -185,8 +182,7 @@ const EhrInitialScreenLayout = ({
 
   const isVerifying = verifying || qrVerifying;
 
-  const isBarcodeScanAvailable =
-    isEhrBarcodeScanFeatureEnabled() && getEhrBarcodeFormats().length > 0;
+  const isBarcodeScanAvailable = isEhrBarcodeScanFeatureEnabled();
 
   const isManualInputDisabled = disabled;
 

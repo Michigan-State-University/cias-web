@@ -1,11 +1,4 @@
-import { BarcodeFormat } from '@zxing/library';
-
-import {
-  getEhrBarcodeFormats,
-  getEhrSiteName,
-  isEhrBarcodeScanFeatureEnabled,
-  SUPPORTED_EHR_BARCODE_FORMATS,
-} from 'utils/env';
+import { getEhrSiteName, isEhrBarcodeScanFeatureEnabled } from 'utils/env';
 import { useTestEnv } from 'utils/testUtils/env';
 
 describe('getEhrSiteName', () => {
@@ -73,35 +66,6 @@ describe('isEhrIntegrationFeatureEnabled', () => {
     ['true', false],
   ])('reads %p as %p', async (value, expected) => {
     expect(await loadFlag(value)).toBe(expected);
-  });
-});
-
-describe('getEhrBarcodeFormats', () => {
-  describe.each([
-    ['unset', undefined, []],
-    ['blank', ' ', []],
-    ['AZTEC', 'AZTEC', ['AZTEC']],
-    ['a list', 'QR_CODE,DATA_MATRIX', ['DATA_MATRIX', 'QR_CODE']],
-    ['padded lower case', ' aztec , qr_code ', ['AZTEC', 'QR_CODE']],
-    ['unknown names', 'AZTEC,FOO,,QR', ['AZTEC']],
-    [
-      'types ZXing cannot decode on their own',
-      'MAXICODE,UPC_EAN_EXTENSION',
-      [],
-    ],
-    ['a repeated name', 'AZTEC,AZTEC', ['AZTEC']],
-  ])('when EHR_BARCODE_FORMATS is %s', (_, value, expected) => {
-    useTestEnv('EHR_BARCODE_FORMATS', value);
-
-    it(`returns ${JSON.stringify(expected)}`, () => {
-      expect(getEhrBarcodeFormats()).toEqual(expected);
-    });
-  });
-
-  it('lists only real ZXing format names', () => {
-    SUPPORTED_EHR_BARCODE_FORMATS.forEach((name) => {
-      expect(typeof BarcodeFormat[name]).toBe('number');
-    });
   });
 });
 

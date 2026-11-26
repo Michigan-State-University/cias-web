@@ -101,9 +101,8 @@ describe('<EhrInitialScreenLayout />', () => {
       ['true', 'true'],
     ])('when the scan flag is %s', (_, flag) => {
       useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', flag);
-      useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
 
-      it('shows manual entry only, even with a code type set', () => {
+      it('shows manual entry only', () => {
         renderLayout({});
 
         expectManualEntryOnly();
@@ -113,32 +112,14 @@ describe('<EhrInitialScreenLayout />', () => {
     describe('when the scan flag is 1', () => {
       useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
 
-      describe.each([
-        ['unset', undefined],
-        ['blank', '  '],
-        ['only unknown code types', 'FOO, MAXICODE'],
-      ])('and EHR_BARCODE_FORMATS is %s', (_, value) => {
-        useTestEnv('EHR_BARCODE_FORMATS', value);
+      it('offers manual entry and the scan tab', () => {
+        renderLayout({});
 
-        it('shows manual entry only, without tabs', () => {
-          renderLayout({});
-
-          expectManualEntryOnly();
-        });
-      });
-
-      describe('and EHR_BARCODE_FORMATS is AZTEC', () => {
-        useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
-
-        it('offers manual entry and the scan tab', () => {
-          renderLayout({});
-
-          expect(
-            screen.getByPlaceholderText(FIRST_NAME_PLACEHOLDER),
-          ).toBeInTheDocument();
-          expect(screen.getByText(ENTER_MANUALLY)).toBeInTheDocument();
-          expect(screen.getByText(SCAN_CODE)).toBeInTheDocument();
-        });
+        expect(
+          screen.getByPlaceholderText(FIRST_NAME_PLACEHOLDER),
+        ).toBeInTheDocument();
+        expect(screen.getByText(ENTER_MANUALLY)).toBeInTheDocument();
+        expect(screen.getByText(SCAN_CODE)).toBeInTheDocument();
       });
     });
   });

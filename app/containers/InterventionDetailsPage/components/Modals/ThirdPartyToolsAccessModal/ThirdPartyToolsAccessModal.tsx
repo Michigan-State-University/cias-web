@@ -100,15 +100,9 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
     setModalData({ ...modalData, testNumber, testsLeft });
   };
 
-  // The EHR access value the API holds as far as this modal knows: as loaded
-  // when it opened, then as last saved from it. Today the page closes the modal
-  // on save (any page re-render remounts it), but if it stays open after a
-  // save, a later toggle is compared with what was saved, not with the value it
-  // opened with.
+  // As loaded, then as last saved: what the API holds as far as this modal knows.
   const savedEhrAccess = useRef<Nullable<boolean>>(intervention.ehrAccess);
 
-  // Both tabs share this form, so a save from either tab could carry the EHR
-  // access flag; mapFormValuesToIntervention sends it only when it changed.
   const onSubmit = (values: ThirdPartyToolsAccessFormValues): void => {
     const formChanges = mapFormValuesToIntervention(
       values,

@@ -148,9 +148,7 @@ const manualContinueButton = (container: HTMLElement) =>
   container.querySelector('[data-cy="continue-button"]') as HTMLButtonElement;
 
 describe('<EhrInitialScreen /> Continue', () => {
-  // The scan tab needs the feature flag and a code type (HF: 1 and AZTEC).
   useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
-  useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
 
   it('lets a participant verified by QR code continue past the read-only form', async () => {
     const consoleError = jest

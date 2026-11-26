@@ -135,9 +135,7 @@ const clickConfirmContinue = () => {
 };
 
 describe('<EhrInitialScreen /> QR code path', () => {
-  // The scan tab needs the feature flag and a code type (HF: 1 and AZTEC).
   useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
-  useTestEnv('EHR_BARCODE_FORMATS', 'AZTEC');
 
   it('sends the scanned label for verification', () => {
     const { dispatched } = renderScreen();
