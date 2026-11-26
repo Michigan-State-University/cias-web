@@ -44,11 +44,13 @@ ROLLOUT_TIMEOUT_SECONDS="${ROLLOUT_TIMEOUT_SECONDS:-1200}"
 required_build_vars=(API_URL WEBSOCKET_URL WEB_URL APP_STAGE SENTRY_ENV
   DISABLED_SMS_CAMPAIGN)
 # Optional, but empty is not neutral: it disables LogRocket, Sentry and the
-# feature flags. Carry each environment's values over.
+# feature flags, and an empty EHR_SITE_NAME shows "EHR" instead of the site's
+# name. Carry each environment's values over.
 # ADDITIONAL_ORIGIN_SECURE_TOKEN is deliberately never passed: whatever it held
 # would be published in the bundle.
 optional_build_vars=(LOGROCKET_ENV SENTRY_DSN INTERVENTION_EXPORT_FEATURE_ENABLED
-  HFHS_INTEGRATION_FEATURE_ENABLED ALLOWED_USERS_FOR_SMS_CAMPAIGNS)
+  HFHS_INTEGRATION_FEATURE_ENABLED EHR_SITE_NAME EHR_INTEGRATION_FEATURE_ENABLED
+  EHR_BARCODE_SCAN_FEATURE_ENABLED EHR_BARCODE_FORMATS ALLOWED_USERS_FOR_SMS_CAMPAIGNS)
 # SENTRY_AUTH_TOKEN (optional) uploads source maps to Sentry during the build.
 # It is passed as a BuildKit secret, so it never lands in the image.
 
@@ -83,11 +85,12 @@ done
 # SessionCreateButton treats only the exact string "true" as disabled.
 [[ "$DISABLED_SMS_CAMPAIGN" == true || "$DISABLED_SMS_CAMPAIGN" == false ]] ||
   die "DISABLED_SMS_CAMPAIGN must be true or false"
-# app/utils/env.ts reads these as Boolean(+value): only 1 turns a feature on, so
-# "true" would silently ship it off.
-for flag in INTERVENTION_EXPORT_FEATURE_ENABLED HFHS_INTEGRATION_FEATURE_ENABLED; do
+# app/utils/env.ts turns these on only at 1, so "true" would silently ship a
+# feature off.
+for flag in INTERVENTION_EXPORT_FEATURE_ENABLED HFHS_INTEGRATION_FEATURE_ENABLED \
+  EHR_INTEGRATION_FEATURE_ENABLED EHR_BARCODE_SCAN_FEATURE_ENABLED; do
   [[ -z "${!flag:-}" || "${!flag}" == 0 || "${!flag}" == 1 ]] ||
-    die "$flag must be 0 or 1 (or empty, which turns it off)"
+    die "$flag must be 0, 1 or empty"
 done
 [[ "$API_URL" == https://* && "$WEB_URL" == https://* ]] ||
   die "API_URL and WEB_URL must start with https://"
