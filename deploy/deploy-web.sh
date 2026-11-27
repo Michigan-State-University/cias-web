@@ -39,13 +39,8 @@ VERIFY_WEB_URL="${VERIFY_WEB_URL:-true}"
 # How long to wait for the service to roll out the new revision.
 ROLLOUT_TIMEOUT_SECONDS="${ROLLOUT_TIMEOUT_SECONDS:-1200}"
 
-# Build configuration baked into the bundle; the checks below enforce the
-# formats.
 required_build_vars=(API_URL WEBSOCKET_URL WEB_URL APP_STAGE SENTRY_ENV
   DISABLED_SMS_CAMPAIGN)
-# Optional, but empty is not neutral: it disables LogRocket, Sentry and the
-# feature flags, and an empty EHR_SITE_NAME shows "EHR" instead of the site's
-# name. Carry each environment's values over.
 # ADDITIONAL_ORIGIN_SECURE_TOKEN is deliberately never passed: whatever it held
 # would be published in the bundle.
 optional_build_vars=(LOGROCKET_ENV SENTRY_DSN INTERVENTION_EXPORT_FEATURE_ENABLED
@@ -85,8 +80,6 @@ done
 # SessionCreateButton treats only the exact string "true" as disabled.
 [[ "$DISABLED_SMS_CAMPAIGN" == true || "$DISABLED_SMS_CAMPAIGN" == false ]] ||
   die "DISABLED_SMS_CAMPAIGN must be true or false"
-# app/utils/env.ts turns these on only at 1, so "true" would silently ship a
-# feature off.
 for flag in INTERVENTION_EXPORT_FEATURE_ENABLED EHR_INTEGRATION_FEATURE_ENABLED \
   EHR_BARCODE_SCAN_FEATURE_ENABLED; do
   [[ -z "${!flag:-}" || "${!flag}" == 0 || "${!flag}" == 1 ]] ||

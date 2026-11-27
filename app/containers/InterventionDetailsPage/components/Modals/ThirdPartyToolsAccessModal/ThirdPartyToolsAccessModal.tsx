@@ -163,7 +163,7 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
             </div>
             <div
               // @ts-ignore
-              label={formatMessage(messages.henryFordLabel, {
+              label={formatMessage(messages.ehrLabel, {
                 siteName: getEhrSiteName(),
               })}
               hidden={!isEhrIntegrationFeatureEnabled}

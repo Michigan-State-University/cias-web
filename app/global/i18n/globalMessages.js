@@ -31,8 +31,8 @@ export default defineMessages({
     id: `${scope}.emptyVariable`,
     defaultMessage: 'No assigned variable',
   },
-  hfhValuePlaceholder: {
-    id: `${scope}.hfhValuePlaceholder`,
+  ehrValuePlaceholder: {
+    id: `${scope}.ehrValuePlaceholder`,
     defaultMessage: 'Value to send to {siteName}',
   },
   allInterventions: {

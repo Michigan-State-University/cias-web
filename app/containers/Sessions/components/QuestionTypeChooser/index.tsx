@@ -132,7 +132,7 @@ const QuestionTypeChooser = ({
       [ehrQuestion.id]: {
         hidden: !hasEhrAccess,
         disabled: !ehrInitialScreenExists,
-        disabledMessage: messages.hfhsInitialScreenRequired,
+        disabledMessage: messages.ehrInitialScreenRequired,
       },
     }),
     [

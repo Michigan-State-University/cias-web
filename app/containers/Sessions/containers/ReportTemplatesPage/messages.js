@@ -64,8 +64,8 @@ export default defineMessages({
     id: `${scope}.settingsReportFor3rdParty`,
     defaultMessage: '3rd Party',
   },
-  settingsReportForHenryFordHealth: {
-    id: `${scope}.settingsReportForHenryFordHealth`,
+  settingsReportForEhr: {
+    id: `${scope}.settingsReportForEhr`,
     defaultMessage: '{siteName}',
   },
   settingsLogo: {
@@ -247,8 +247,8 @@ export default defineMessages({
     defaultMessage:
       'You are duplicating this report template to another session. Make sure all variables are valid in the duplicated template.',
   },
-  hfhReportTypeTooltipContent: {
-    id: `${scope}.hfhReportTypeTooltipContent`,
+  ehrReportTypeTooltipContent: {
+    id: `${scope}.ehrReportTypeTooltipContent`,
     defaultMessage:
       "This report was set up for {siteName}, but the owner of the intervention turned off {siteName} access, so you have to change the report's destination because for now the report won't be sent to anyone. If the owner turns on the {siteName} access then you will be able to send the report to {siteName} again.",
   },

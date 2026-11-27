@@ -59,7 +59,7 @@ const Component = ({
         {canChangeAccess && (
           <FlexRow align="center" width="100%">
             <Text mr={8} fontSize="15px">
-              {formatMessage(messages.hfhsRevokeAccess)}
+              {formatMessage(messages.ehrRevokeAccess)}
             </Text>
             <FormikSwitchInput
               formikKey="ehrAccess"
@@ -70,7 +70,7 @@ const Component = ({
               disabled={disabled}
             >
               <Text fontSize="15px" fontWeight={ehrAccess ? 'bold' : 'normal'}>
-                {formatMessage(messages.hfhsGiveAccess)}
+                {formatMessage(messages.ehrGiveAccess)}
               </Text>
             </FormikSwitchInput>
           </FlexRow>
@@ -97,7 +97,7 @@ const Component = ({
         {canChangeAccess && (
           <FlexRow mt={56}>
             <Markup
-              content={formatMessage(messages.hfhsAccessNote, {
+              content={formatMessage(messages.ehrAccessNote, {
                 siteName: getEhrSiteName(),
               })}
               attributes={{

@@ -393,20 +393,19 @@ const ReportTemplateMainSettings = ({
                           }
                         >
                           <Tooltip
-                            id="hfhs-access-revoked-template-type"
+                            id="ehr-access-revoked-template-type"
                             place="top"
                             stretchContent
                             text={formatMessage(
-                              messages.hfhReportTypeTooltipContent,
+                              messages.ehrReportTypeTooltipContent,
                               { siteName: getEhrSiteName() },
                             )}
                             visible={!ehrAccess && canEdit && isReportForEhr}
                           >
                             <Text>
-                              {formatMessage(
-                                messages.settingsReportForHenryFordHealth,
-                                { siteName: getEhrSiteName() },
-                              )}
+                              {formatMessage(messages.settingsReportForEhr, {
+                                siteName: getEhrSiteName(),
+                              })}
                             </Text>
                           </Tooltip>
                         </Radio>

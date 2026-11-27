@@ -27,8 +27,8 @@ export default defineMessages({
     id: `${scope}.deleteModalContent`,
     defaultMessage: 'This operation is irreversible!',
   },
-  deleteHFInitialScreenModalContent: {
-    id: `${scope}.deleteHFInitialScreenModalContent`,
+  deleteEhrInitialScreenModalContent: {
+    id: `${scope}.deleteEhrInitialScreenModalContent`,
     defaultMessage: `Deleting {siteName} Initial Screen <bold>doesn’t affect {siteName} Question screens</bold>. We don't delete them, but they won't be sent to {siteName}. They will <bold>work as Single Answer screens</bold>.`,
   },
   confirmDeletingScreen: {

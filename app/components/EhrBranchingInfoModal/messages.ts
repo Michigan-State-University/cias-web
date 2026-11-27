@@ -1,6 +1,6 @@
 import { defineMessages } from 'react-intl';
 
-export const scope = 'app.components.HenryFordBranchingInfoModal';
+export const scope = 'app.components.EhrBranchingInfoModal';
 
 export default defineMessages({
   description: {

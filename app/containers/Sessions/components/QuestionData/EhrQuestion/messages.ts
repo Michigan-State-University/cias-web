@@ -15,8 +15,8 @@ export default defineMessages({
     id: `${scope}.reorderIconAlt`,
     defaultMessage: 'Reorder icon {index}',
   },
-  disabledHfhsValuesTooltip: {
-    id: `${scope}.disabledHfhsValuesTooltip`,
+  disabledEhrValuesTooltip: {
+    id: `${scope}.disabledEhrValuesTooltip`,
     defaultMessage:
       'The session <bold>has no {siteName} Initial Screen</bold>, so {siteName} Variables are not sent to {siteName}.',
   },

@@ -196,8 +196,8 @@ const EhrQuestion = ({
                       onBlur={(value: string) => onUpdateAnswer({ value })}
                     />
                     <Tooltip
-                      id={`hfhs-value-${index}`}
-                      text={formatMessage(messages.disabledHfhsValuesTooltip, {
+                      id={`ehr-value-${index}`}
+                      text={formatMessage(messages.disabledEhrValuesTooltip, {
                         siteName: getEhrSiteName(),
                       })}
                       place="right"
@@ -212,7 +212,7 @@ const EhrQuestion = ({
                         paddingBlock={12}
                         textAlign="center"
                         placeholder={formatMessage(
-                          globalMessages.hfhValuePlaceholder,
+                          globalMessages.ehrValuePlaceholder,
                           { siteName: getEhrSiteName() },
                         )}
                         value={item.hfh_value}

@@ -250,7 +250,7 @@ const QuestionListItem = ({
         content={formatMessage(
           messages[
             isEhrInitialScreen
-              ? 'deleteHFInitialScreenModalContent'
+              ? 'deleteEhrInitialScreenModalContent'
               : 'deleteModalContent'
           ],
           { siteName: getEhrSiteName() },
