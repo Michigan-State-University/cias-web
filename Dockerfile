@@ -9,7 +9,7 @@
 # image names built from ARGs.
 
 # ---------- builder ----------
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS builder
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS builder
 
 # sentry-cli's source-map upload (in `npm run build`) verifies TLS against the
 # system CA bundle, which node:*-slim doesn't ship.
@@ -69,7 +69,7 @@ RUN --mount=type=secret,id=sentry_auth_token \
 RUN npm prune --omit=dev
 
 # ---------- runtime ----------
-FROM node:22-bookworm-slim@sha256:e9f565d32859f0cbfb52125eafe8be39390f24dac302dc3cdf566e8ba3ab21ee AS runtime
+FROM node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb AS runtime
 
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
