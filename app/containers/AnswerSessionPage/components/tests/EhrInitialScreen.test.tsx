@@ -345,7 +345,7 @@ describe('verifyQRCode saga', () => {
         [matchers.call.fn(axios.post), response],
       ])
       .call(axios.post, '/v1/ehr/verify_by_code', {
-        hfhs_patient_data: { barcode: '<PtID>Z394</PtID>' },
+        ehr_patient_data: { barcode: '<PtID>Z394</PtID>' },
         session_id: 'session-1',
       })
       .put(setEhrPatientDetailAnonymized(anonymizedPatient))

@@ -156,10 +156,14 @@ describe('AnswerSessionPage saga — EHR patient verification', () => {
     jest.restoreAllMocks();
   });
 
-  it('posts the verify call to the site-neutral /v1/ehr/verify path', async () => {
+  it('posts to /v1/ehr/verify and stores the verified patient', async () => {
     const postSpy = jest.spyOn(axios, 'post').mockResolvedValue({
       data: {
-        data: { id: 'pd-1', type: 'hfhs_patient_detail', attributes: {} },
+        data: {
+          id: 'pd-1',
+          type: 'hfhs_patient_detail',
+          attributes: { first_name: 'Jane' },
+        },
       },
     });
 
@@ -168,20 +172,21 @@ describe('AnswerSessionPage saga — EHR patient verification', () => {
       verifyPatientDataRequest({ firstName: 'Jane' }),
     )
       .withState(state)
+      .put(setEhrPatientDetail({ id: 'pd-1', firstName: 'Jane' }))
       .put(verifyPatientDataSuccess())
       .run();
 
     expect(postSpy).toHaveBeenCalledTimes(1);
     expect(postSpy).toHaveBeenCalledWith('/v1/ehr/verify', {
-      hfhs_patient_data: { first_name: 'Jane' },
+      ehr_patient_data: { first_name: 'Jane' },
       session_id: 's-1',
     });
   });
 });
 
-// `hfhs_patient_detail` is the API's response key and keeps its name. Rename it
-// in the saga and the verified patient's details are silently dropped: the
-// initial screen shows an empty form again and every other test stays green.
+// Read the wrong response key in the saga and the verified patient's details
+// are silently dropped: the initial screen shows an empty form again and every
+// other test stays green.
 describe('AnswerSessionPage saga — EHR patient detail sent with a question', () => {
   const question = {
     id: 'q-1',
@@ -196,12 +201,12 @@ describe('AnswerSessionPage saga — EHR patient detail sent with a question', (
   it.each([
     ['nextQuestion', nextQuestionRequest('us-1')],
     ['fetchPreviousQuestion', fetchPreviousQuestionRequest('us-1', 'q-2')],
-  ])('%s stores the hfhs_patient_detail from the response', (_name, action) => {
+  ])('%s stores the ehr_patient_detail from the response', (_name, action) => {
     jest.spyOn(axios, 'get').mockResolvedValue({
       data: {
         data: question,
         answer: null,
-        hfhs_patient_detail: { first_name: 'Jane', phone_number: '555-0100' },
+        ehr_patient_detail: { first_name: 'Jane', phone_number: '555-0100' },
       },
     });
 

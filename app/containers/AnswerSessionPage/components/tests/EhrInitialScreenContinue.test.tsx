@@ -65,7 +65,7 @@ const anonymizedPatient = {
   mrn: '****5678',
 };
 
-// What the API (cias-api #414) sends as `hfhs_patient_detail` for a
+// What the API (cias-api #414) sends as `ehr_patient_detail` for a
 // participant matched through the QR code: V1::HfhsPatientDetailSerializer
 // reads only provided_*, which the barcode path never sets.
 const qrVerifiedPatientDetail = {

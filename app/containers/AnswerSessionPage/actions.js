@@ -170,8 +170,8 @@ export const fetchPreviousQuestionSuccess = (question, answer) =>
 export const fetchPreviousQuestionError = (error) =>
   actionBuilder(FETCH_PREVIOUS_QUESTION_ERROR, { error });
 
-export const verifyPatientDataRequest = (hfhsPatientData) =>
-  actionBuilder(VERIFY_PATIENT_DATA_REQUEST, { hfhsPatientData });
+export const verifyPatientDataRequest = (ehrPatientData) =>
+  actionBuilder(VERIFY_PATIENT_DATA_REQUEST, { ehrPatientData });
 export const verifyPatientDataSuccess = () =>
   actionBuilder(VERIFY_PATIENT_DATA_SUCCESS, {});
 export const verifyPatientDataError = (error) =>

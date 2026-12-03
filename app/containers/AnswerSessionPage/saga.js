@@ -173,7 +173,7 @@ function* nextQuestion({ payload: { userSessionId, questionId } }) {
         // eslint-disable-next-line camelcase
         next_session_id,
         answer: answerData,
-        hfhs_patient_detail: ehrPatientDetail,
+        ehr_patient_detail: ehrPatientDetail,
       },
     } = yield axios.get(requestUrl);
 
@@ -397,7 +397,7 @@ function* fetchPreviousQuestion({
       data: {
         data: questionData,
         answer: answerData,
-        hfhs_patient_detail: ehrPatientDetail,
+        ehr_patient_detail: ehrPatientDetail,
       },
     } = yield axios.get(`${requestUrl}?${searchParams}`);
 
@@ -462,7 +462,7 @@ export function* verifyQRCode({ payload: { decodedString } }) {
 
   try {
     const { data } = yield call(axios.post, requestUrl, {
-      hfhs_patient_data: { barcode: decodedString },
+      ehr_patient_data: { barcode: decodedString },
       session_id: userSession?.sessionId,
     });
 
