@@ -1,0 +1,450 @@
+import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useIntl } from 'react-intl';
+import { useInjectReducer, useInjectSaga } from 'redux-injectors';
+import { toast } from 'react-toastify';
+
+import {
+  canFolderAcceptFolder,
+  canFolderAcceptIntervention,
+  canFolderMoveToRoot,
+  canUnfileIntervention,
+  DragItemType,
+  flattenFolderTree,
+  Folder,
+  FolderScope,
+  getAncestorIds,
+  getOrganizationSections,
+  groupFoldersByOrganization,
+  isInterventionInFolder,
+} from 'models/Folder';
+
+import {
+  createFolderRequest,
+  deleteFolderRequest,
+  fetchFoldersRequest,
+  makeSelectFolderOrganizations,
+  makeSelectFolders,
+  makeSelectFoldersError,
+  makeSelectFoldersLoader,
+  makeSelectOrganizationFolders,
+  makeSelectPersonalFolders,
+  renameFolderRequest,
+  withAllFoldersSagas,
+  withFoldersReducer,
+} from 'global/reducers/folders';
+
+import Box from 'components/Box';
+import Loader from 'components/Loader';
+import Text from 'components/Text';
+import { TextButton } from 'components/Button';
+import {
+  ModalContentRendererProps,
+  ModalType,
+  useModal,
+} from 'components/Modal';
+
+import { colors } from 'theme';
+
+import FolderIcon from 'components/FolderIcon';
+import FolderNameModalContent, {
+  FolderNameModalState,
+} from './FolderNameModalContent';
+
+import DroppableRow from './DroppableRow';
+import FolderRow from './FolderRow';
+import ScopeHeader from './ScopeHeader';
+import messages from './messages';
+import { selectOnEnterOrSpace } from './rowKeyboard';
+import { FolderName, FolderRowContainer, PanelContainer } from './styled';
+import {
+  ALL_INTERVENTIONS_VIEW,
+  EMPTY_DRAG_STATE,
+  FolderPanelDragState,
+  FolderView,
+  UNFILED_VIEW,
+} from './types';
+
+type Props = {
+  view: FolderView;
+  onChangeView: (view: FolderView) => void;
+  // What is being dragged right now. Passed down instead of read from
+  // `useDndContext`, which changes identity on every pointer move.
+  dragState?: FolderPanelDragState;
+};
+
+export const FoldersPanel: FC<Props> = ({
+  view,
+  onChangeView,
+  dragState = EMPTY_DRAG_STATE,
+}) => {
+  const { formatMessage } = useIntl();
+  const dispatch = useDispatch();
+
+  useInjectReducer(withFoldersReducer);
+  useInjectSaga(withAllFoldersSagas);
+
+  // `makeSelect*` selectors that derive a NEW array must be instantiated once
+  // per component - a fresh instance per render would return a new reference
+  // every time and re-render the panel on every store action.
+  const selectPersonalFolders = useMemo(makeSelectPersonalFolders, []);
+  const selectOrganizationFolders = useMemo(makeSelectOrganizationFolders, []);
+
+  const folders = useSelector(makeSelectFolders());
+  const personalFolders = useSelector(selectPersonalFolders);
+  const organizationFolders = useSelector(selectOrganizationFolders);
+  const organizations = useSelector(makeSelectFolderOrganizations());
+  const foldersLoading = useSelector(makeSelectFoldersLoader('fetchFolders'));
+  const foldersError = useSelector(makeSelectFoldersError('fetchFolders'));
+
+  const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(
+    () => new Set<string>(),
+  );
+
+  useEffect(() => {
+    dispatch(fetchFoldersRequest());
+  }, []);
+
+  const toggleExpanded = useCallback((folderId: string) => {
+    setExpandedIds((current) => {
+      const next = new Set(current);
+
+      if (next.has(folderId)) next.delete(folderId);
+      else next.add(folderId);
+
+      return next;
+    });
+  }, []);
+
+  // The chain to the selected folder, as a value that only changes when the
+  // chain itself does. `folders` is a NEW array on every store change (immer),
+  // so depending on it re-ran the effect after each rename and re-expanded a
+  // subtree the user had just collapsed.
+  const ancestorKey = useMemo(
+    () => getAncestorIds(folders, view.folderId).join('|'),
+    [folders, view.folderId],
+  );
+
+  // The selected folder must be reachable: a deep link, or a folder picked in
+  // the move modal, can sit several levels down inside collapsed parents.
+  useEffect(() => {
+    const ancestors = getAncestorIds(folders, view.folderId);
+
+    if (!ancestors.length) return;
+
+    setExpandedIds((current) => {
+      if (ancestors.every((id) => current.has(id))) return current;
+
+      const next = new Set(current);
+      ancestors.forEach((id) => next.add(id));
+
+      return next;
+    });
+  }, [ancestorKey]);
+
+  // A folder can disappear while being viewed (deleted here or by another
+  // member of the organization), and a stale deep link can point at one that
+  // never existed. The API answers such a `folder_id` with an empty list and
+  // 200 - never a 404 - so the only way to tell the difference is the folder
+  // list itself.
+  // A failed fetch leaves the list empty too, and that must NOT be read as
+  // "the folder is gone" - it would add a second, contradictory toast on top
+  // of the saga's error one and silently drop the `?folder=` deep link.
+  useEffect(() => {
+    if (foldersLoading || foldersError || !view.folderId) return;
+
+    const folderExists = folders.some(({ id }) => id === view.folderId);
+
+    if (!folderExists) {
+      toast.info(formatMessage(messages.folderNoLongerExists));
+      onChangeView(ALL_INTERVENTIONS_VIEW);
+    }
+  }, [folders, foldersLoading, foldersError, view.folderId]);
+
+  // Shared with the "Move to folder" modal, so the two can never group the
+  // same folders differently.
+  const foldersByOrganization = useMemo(
+    () => groupFoldersByOrganization(organizationFolders),
+    [organizationFolders],
+  );
+
+  const organizationSections = useMemo(
+    () => getOrganizationSections(organizations, foldersByOrganization),
+    [organizations, foldersByOrganization],
+  );
+
+  const handleNameSubmit = useCallback(
+    (
+      { folderId, organizationId, parentId }: FolderNameModalState,
+      name: string,
+    ) => {
+      if (folderId) dispatch(renameFolderRequest(folderId, name));
+      else dispatch(createFolderRequest(name, organizationId, parentId));
+    },
+    [],
+  );
+
+  const nameModalContentRenderer = useCallback(
+    (props: ModalContentRendererProps<FolderNameModalState>) => (
+      <FolderNameModalContent {...props} onSubmit={handleNameSubmit} />
+    ),
+    [handleNameSubmit],
+  );
+
+  // The title cannot be derived from the modal state: `nameModalProps` is an
+  // INPUT to `useModal`, which is the only thing that produces `modalState`.
+  // It is tracked separately and set in the same handler that opens the modal.
+  const [modalTitleKey, setModalTitleKey] = useState<
+    'createFolderTitle' | 'createSubfolderTitle' | 'renameFolderTitle'
+  >('createFolderTitle');
+
+  // `useModal` requires a memoized props object - otherwise the modal content
+  // remounts on every render of this panel. It still changes identity when the
+  // title flips, but that only happens as the modal is being opened, where the
+  // content mounts anyway.
+  const nameModalProps = useMemo(
+    () => ({
+      title: formatMessage(messages[modalTitleKey]),
+      width: 480,
+    }),
+    [formatMessage, modalTitleKey],
+  );
+
+  const deleteModalProps = useMemo(
+    () => ({
+      description: formatMessage(messages.deleteFolderTitle),
+      content: formatMessage(messages.deleteFolderDescription),
+      confirmAction: (folder: Nullable<Folder | boolean>) => {
+        const folderToDelete =
+          folder && typeof folder !== 'boolean' ? folder : null;
+        if (!folderToDelete) return;
+
+        // Leaving a deleted folder is handled on DELETE_FOLDER_SUCCESS, in
+        // the interventions reducer: a 403/422 must NOT throw the user out of
+        // a folder that is still there.
+        dispatch(deleteFolderRequest(folderToDelete.id));
+      },
+    }),
+    [formatMessage, dispatch],
+  );
+
+  const { openModal: openNameModal, Modal: NameModal } = useModal<
+    FolderNameModalState,
+    FolderNameModalState
+  >({
+    type: ModalType.Modal,
+    modalContentRenderer: nameModalContentRenderer,
+    props: nameModalProps,
+  });
+
+  const { openModal: openDeleteModal, Modal: DeleteModal } = useModal<Folder>({
+    type: ModalType.ConfirmationModal,
+    props: deleteModalProps,
+  });
+
+  const openCreateModal = (organizationId: Nullable<string>) => {
+    setModalTitleKey('createFolderTitle');
+    openNameModal({
+      folderId: null,
+      organizationId,
+      parentId: null,
+      parentName: null,
+      initialName: '',
+    });
+  };
+
+  const openSubfolderModal = useCallback((parent: Folder) => {
+    setModalTitleKey('createSubfolderTitle');
+    openNameModal({
+      folderId: null,
+      organizationId: parent.organizationId,
+      parentId: parent.id,
+      parentName: parent.name,
+      initialName: '',
+    });
+  }, []);
+
+  const openRenameModal = useCallback((folder: Folder) => {
+    setModalTitleKey('renameFolderTitle');
+    openNameModal({
+      folderId: folder.id,
+      organizationId: folder.organizationId,
+      parentId: folder.parentId,
+      parentName: null,
+      initialName: folder.name,
+    });
+  }, []);
+
+  const selectFolder = useCallback(
+    (folderId: string) => onChangeView({ folderId, unfiled: false }),
+    [onChangeView],
+  );
+
+  const selectAll = useCallback(
+    () => onChangeView(ALL_INTERVENTIONS_VIEW),
+    [onChangeView],
+  );
+
+  const isAllActive = !view.folderId && !view.unfiled;
+
+  const isDraggingFolder = dragState.type === DragItemType.FOLDER;
+  const isDraggingIntervention = dragState.type === DragItemType.INTERVENTION;
+
+  // While something is being dragged, rows that cannot accept it are not valid
+  // targets - the API would answer 422, so they must not look droppable.
+  const isFolderDropDisabled = (folder: Folder) => {
+    if (isDraggingFolder) {
+      return (
+        !dragState.folder ||
+        !canFolderAcceptFolder(
+          folder,
+          dragState.folder,
+          dragState.folderDescendantIds,
+        )
+      );
+    }
+
+    if (isDraggingIntervention) {
+      // A folder the intervention is already in is rejected by the drop
+      // handler without a word, so it must not look droppable either.
+      return (
+        isInterventionInFolder(dragState.interventionFolders, folder.id) ||
+        !canFolderAcceptIntervention(
+          folder,
+          dragState.interventionOrganizationId,
+        )
+      );
+    }
+
+    return false;
+  };
+
+  // A folder leaves its parent by being dropped on its own scope header.
+  const isRootDropDisabled = (
+    scope: FolderScope,
+    organizationId: Nullable<string>,
+  ) =>
+    !isDraggingFolder ||
+    !dragState.folder ||
+    !canFolderMoveToRoot(dragState.folder, scope, organizationId);
+
+  // "Unfiled" is a derived view, not a container: a drop only removes the
+  // personal membership, so it reaches "Unfiled" only when that is the
+  // intervention's sole membership. Dimmed otherwise, like any folder that
+  // cannot accept the tile - the drop handler rejects the same cases. A
+  // folder is never unfiled, so it cannot be dropped there at all.
+  const isUnfiledDropDisabled =
+    isDraggingFolder ||
+    (isDraggingIntervention &&
+      !canUnfileIntervention(dragState.interventionFolders));
+
+  const renderFolders = (folderList: Folder[]) =>
+    flattenFolderTree(folderList, expandedIds).map(
+      ({ folder, depth, hasChildren }) => (
+        <FolderRow
+          key={folder.id}
+          folder={folder}
+          depth={depth}
+          hasChildren={hasChildren}
+          isExpanded={expandedIds.has(folder.id)}
+          isActive={view.folderId === folder.id}
+          isDropDisabled={isFolderDropDisabled(folder)}
+          onToggleExpanded={toggleExpanded}
+          onSelect={selectFolder}
+          onRename={openRenameModal}
+          onCreateSubfolder={openSubfolderModal}
+          onDelete={openDeleteModal}
+        />
+      ),
+    );
+
+  return (
+    <PanelContainer
+      role="region"
+      aria-label={formatMessage(messages.panelLabel)}
+    >
+      <NameModal />
+      <DeleteModal />
+
+      <Box display="flex" justify="start" mb={4}>
+        <TextButton
+          onClick={() => openCreateModal(null)}
+          buttonProps={{ 'data-cy': 'create-personal-folder-button' }}
+        >
+          {`+ ${formatMessage(messages.newFolder)}`}
+        </TextButton>
+      </Box>
+
+      <FolderRowContainer
+        isActive={isAllActive}
+        role="button"
+        tabIndex={0}
+        aria-current={isAllActive}
+        data-cy="folder-view-all"
+        onClick={selectAll}
+        onKeyDown={selectOnEnterOrSpace(selectAll)}
+      >
+        <FolderIcon variant="all" />
+        <FolderName>{formatMessage(messages.allInterventions)}</FolderName>
+      </FolderRowContainer>
+
+      <DroppableRow
+        id="unfiled"
+        data={{ unfiled: true }}
+        isActive={view.unfiled}
+        isDropDisabled={isUnfiledDropDisabled}
+        dataCy="folder-view-unfiled"
+        onSelect={() => onChangeView(UNFILED_VIEW)}
+      >
+        <FolderIcon variant="unfiled" />
+        <FolderName>{formatMessage(messages.unfiled)}</FolderName>
+      </DroppableRow>
+
+      {foldersLoading && <Loader type="inline" />}
+
+      <ScopeHeader
+        id="personal"
+        scope={FolderScope.PERSONAL}
+        organizationId={null}
+        isDropDisabled={isRootDropDisabled(FolderScope.PERSONAL, null)}
+      >
+        {formatMessage(messages.myFolders)}
+      </ScopeHeader>
+
+      {renderFolders(personalFolders)}
+
+      {!foldersLoading && personalFolders.length === 0 && (
+        <Text color={colors.manatee} fontSize={13}>
+          {formatMessage(messages.noFolders)}
+        </Text>
+      )}
+
+      {organizationSections.map(({ id, name }) => {
+        const groupFolders = foldersByOrganization.get(id)?.folders ?? [];
+
+        return (
+          <Box key={id}>
+            <ScopeHeader
+              id={id}
+              scope={FolderScope.ORGANIZATION}
+              organizationId={id}
+              isDropDisabled={isRootDropDisabled(FolderScope.ORGANIZATION, id)}
+            >
+              {name}
+            </ScopeHeader>
+
+            {renderFolders(groupFolders)}
+
+            {groupFolders.length === 0 && (
+              <Text color={colors.manatee} fontSize={13}>
+                {formatMessage(messages.noFolders)}
+              </Text>
+            )}
+          </Box>
+        );
+      })}
+    </PanelContainer>
+  );
+};
+
+export default FoldersPanel;

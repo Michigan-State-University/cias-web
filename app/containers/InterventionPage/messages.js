@@ -36,6 +36,22 @@ export default defineMessages({
     id: `${scope}.noFilterResults`,
     defaultMessage: `There are no interventions with this criteria`,
   },
+  emptyFolder: {
+    id: `${scope}.emptyFolder`,
+    defaultMessage: `This folder is empty. Move an intervention here from its menu, or drag it onto the folder.`,
+  },
+  emptyUnfiled: {
+    id: `${scope}.emptyUnfiled`,
+    defaultMessage: `Every intervention is in a folder.`,
+  },
+  dragUnfiledStaysInOrganizationFolder: {
+    id: `${scope}.dragUnfiledStaysInOrganizationFolder`,
+    defaultMessage: `This intervention is also in an organization folder, so it cannot become Unfiled. Use the intervention menu to take it out of a specific folder.`,
+  },
+  dragUnfiledNoPersonalFolder: {
+    id: `${scope}.dragUnfiledNoPersonalFolder`,
+    defaultMessage: `This intervention is not in any of your folders. To take it out of an organization folder, use the intervention menu.`,
+  },
   showArchived: {
     id: `${scope}.showArchived`,
     defaultMessage: `Show Archived`,

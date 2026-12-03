@@ -1,0 +1,120 @@
+import styled, { css } from 'styled-components';
+
+import { colors, themeColors, borders, fontSizes } from 'theme';
+
+export const PanelContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 8px;
+`;
+
+export const SectionHeader = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 16px 0 4px;
+  padding: 4px 10px;
+  border-radius: ${borders.borderRadius};
+  color: ${colors.manatee};
+  font-size: ${fontSizes.small};
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+
+  /* The header is where a subfolder is dropped to leave its parent. */
+  ${({ isDropTarget }) =>
+    isDropTarget &&
+    css`
+      box-shadow: inset 0 0 0 2px ${themeColors.secondary};
+    `}
+`;
+
+export const ExpandToggle = styled.button`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: ${colors.manatee};
+  cursor: pointer;
+  flex-shrink: 0;
+
+  &:focus-visible {
+    outline: 2px solid ${themeColors.secondary};
+    outline-offset: 1px;
+  }
+`;
+
+export const ExpandPlaceholder = styled.span`
+  display: inline-block;
+  width: 16px;
+  flex-shrink: 0;
+`;
+
+export const FolderRowContainer = styled.div`
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  padding-left: ${({ depth = 0 }) => 10 + depth * 16}px;
+  border-radius: ${borders.borderRadius};
+  cursor: pointer;
+  background-color: ${({ isActive }) =>
+    isActive ? colors.lightDivider : 'transparent'};
+  color: ${({ isActive }) =>
+    isActive ? themeColors.secondary : colors.bluewood};
+  font-weight: ${({ isActive }) => (isActive ? 'bold' : 'normal')};
+
+  &:hover {
+    background-color: ${colors.lightDivider};
+  }
+
+  &:focus-visible {
+    outline: 2px solid ${themeColors.secondary};
+    outline-offset: 2px;
+  }
+
+  ${({ isDropTarget }) =>
+    isDropTarget &&
+    css`
+      box-shadow: inset 0 0 0 2px ${themeColors.secondary};
+    `}
+
+  /* The row currently being dragged. */
+  ${({ isGhost }) =>
+    isGhost &&
+    css`
+      opacity: 0.4;
+    `}
+
+  /* A folder that cannot accept the tile currently being dragged is dimmed
+     while the drag lasts - the answer arrives before the drop, not after. */
+  ${({ isDropBlocked }) =>
+    isDropBlocked &&
+    css`
+      opacity: 0.4;
+      cursor: not-allowed;
+    `}
+`;
+
+export const FolderName = styled.span`
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+`;
+
+export const FolderCount = styled.span`
+  color: ${colors.manatee};
+  font-size: ${fontSizes.small};
+  font-weight: normal;
+`;
