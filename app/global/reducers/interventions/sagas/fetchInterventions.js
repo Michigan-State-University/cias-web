@@ -6,6 +6,8 @@ import { formatMessage } from 'utils/intlOutsideReact';
 import objectToSnakeCase from 'utils/objectToSnakeCase';
 import { jsonApiToArray } from 'utils/jsonApiMapper';
 
+import { parseInterventionFolders } from 'global/reducers/folders/utils';
+
 import { fetchInterventionsSuccess, fetchInterventionsError } from '../actions';
 import { FETCH_INTERVENTIONS_REQUEST } from '../constants';
 
@@ -17,7 +19,8 @@ export function* fetchInterventionsWorker({
   const requestURL = `v1/interventions`;
 
   const { startIndex, endIndex } = paginationData ?? {};
-  const { sharing, starred, ...restFilters } = filterData ?? {};
+  const { sharing, starred, folderId, unfiled, ...restFilters } =
+    filterData ?? {};
 
   const requestParams = {
     startIndex,
@@ -34,6 +37,15 @@ export function* fetchInterventionsWorker({
     requestParams.starred = true;
   }
 
+  // Both params must be omitted entirely in the "All" view: sending
+  // `folder_id: null` would be read as a filter and return an empty list,
+  // and sending both at once is a 422.
+  if (folderId) {
+    requestParams.folderId = folderId;
+  } else if (unfiled) {
+    requestParams.unfiled = true;
+  }
+
   try {
     const { data } = yield call(axios.get, requestURL, {
       params: objectToSnakeCase(requestParams),
@@ -41,11 +53,13 @@ export function* fetchInterventionsWorker({
 
     const { interventions_size: interventionsSize } = data;
     const interventions = jsonApiToArray(data, 'simpleIntervention');
+    const interventionFolders = parseInterventionFolders(data);
 
     yield put(
       fetchInterventionsSuccess(interventions, {
         paginationData,
         interventionsSize,
+        interventionFolders,
       }),
     );
   } catch (error) {

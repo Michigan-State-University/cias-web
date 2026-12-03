@@ -13,6 +13,11 @@ export const MAIN_DASHBOARD_FILTER_DATA_INITIAL_VALUE = {
   sharing: null,
   starred: false,
   tagIds: [],
+  // Folder view: `folderId` selects a single folder, `unfiled` selects the
+  // interventions outside of every folder. Both unset = the "All" view.
+  // They are mutually exclusive - the API answers 422 when both are sent.
+  folderId: null,
+  unfiled: false,
 };
 
 export const FETCH_INTERVENTIONS_REQUEST =

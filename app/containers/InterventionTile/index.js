@@ -4,7 +4,8 @@
  *
  */
 
-import React, { memo, useState } from 'react';
+import React, { memo, useCallback, useMemo, useState } from 'react';
+import { useDraggable } from '@dnd-kit/core';
 import PropTypes from 'prop-types';
 import { FormattedMessage, injectIntl } from 'react-intl';
 import { createStructuredSelector } from 'reselect';
@@ -18,6 +19,9 @@ import CopyIcon from 'assets/svg/copy.svg';
 import AddAppIcon from 'assets/svg/app-add.svg';
 import TranslateIcon from 'assets/svg/translate.svg';
 import CollaborateIcon from 'assets/svg/collaborate-icon.svg';
+import FolderIcon from 'assets/svg/folder.svg';
+
+import { DragItemType } from 'models/Folder';
 
 import { colors } from 'theme';
 
@@ -56,10 +60,11 @@ import EllipsisText from 'components/Text/EllipsisText';
 import Text from 'components/Text';
 import Tooltip from 'components/Tooltip';
 import Dropdown from 'components/Dropdown';
-import Modal from 'components/Modal';
+import Modal, { ModalType, useModal } from 'components/Modal';
 import Row from 'components/Row';
 import Badge from 'components/Badge';
 import Loader from 'components/Loader';
+import { DRAGGING_ITEM_OPACITY } from 'components/DragAndDrop/constants';
 import Box from 'components/Box';
 import {
   useHenryFordBranchingInfoModal,
@@ -78,6 +83,7 @@ import {
   useShareExternallyModal,
 } from 'containers/ShareExternallyModal';
 
+import MoveToFolderModalContent from './MoveToFolderModalContent';
 import InterventionDetails from './InterventionDetails';
 import messages from './messages';
 import { StyledLink, Heading, StatusIndicator, TileInfo } from './styled';
@@ -97,6 +103,7 @@ const InterventionTile = ({
   userOrganizableId,
   starIntervention,
   unstarIntervention,
+  foldersEnabled,
 }) => {
   const {
     name,
@@ -223,6 +230,52 @@ const InterventionTile = ({
       clearSensitiveDataScheduledAt,
     );
 
+  // `useModal` requires a memoized props object and renderer - otherwise the
+  // modal content remounts on every render of the tile, and the tile is
+  // rendered once per cell of the virtualized grid.
+  const moveToFolderModalContentRenderer = useCallback(
+    (props) => (
+      <MoveToFolderModalContent
+        {...props}
+        interventionId={id}
+        interventionOrganizationId={organizationId}
+      />
+    ),
+    [id, organizationId],
+  );
+
+  const moveToFolderModalProps = useMemo(
+    () => ({ title: formatMessage(messages.moveToFolder), width: 480 }),
+    [formatMessage],
+  );
+
+  const { openModal: openMoveToFolderModal, Modal: MoveToFolderModal } =
+    useModal({
+      type: ModalType.Modal,
+      modalContentRenderer: moveToFolderModalContentRenderer,
+      props: moveToFolderModalProps,
+    });
+
+  // Dragging a tile onto a folder. The grid is virtualized, so the tile is
+  // only the drag SOURCE - every drop target lives in the folders panel.
+  // `attributes` are deliberately NOT spread onto the tile: they would put
+  // role="button" on an anchor, and no keyboard sensor is registered. The
+  // keyboard path to filing an intervention is the tile menu.
+  const {
+    listeners: dragListeners,
+    setNodeRef: setDragNodeRef,
+    isDragging,
+  } = useDraggable({
+    id,
+    data: {
+      type: DragItemType.INTERVENTION,
+      interventionId: id,
+      organizationId,
+      name,
+    },
+    disabled: !foldersEnabled,
+  });
+
   const onStarClick = (newStarred) => {
     if (newStarred) {
       starIntervention(id);
@@ -275,12 +328,24 @@ const InterventionTile = ({
         ]
       : []),
     ...(isCurrentUserInterventionOwner ? [ClearInterventionDataOption] : []),
+    ...(foldersEnabled
+      ? [
+          {
+            id: 'moveToFolder',
+            label: formatMessage(messages.moveToFolder),
+            icon: FolderIcon,
+            action: openMoveToFolderModal,
+          },
+        ]
+      : []),
   ];
 
   const preventDefault = (e) => {
     e.stopPropagation();
     e.preventDefault();
   };
+
+  const stopPropagation = (e) => e.stopPropagation();
 
   const dataCleared = sensitiveDataState === SensitiveDataState.REMOVED;
 
@@ -319,8 +384,19 @@ const InterventionTile = ({
       <CollaboratorsModal />
       <ClearInterventionDataModal />
       <ExportInterventionModal />
+      {foldersEnabled && <MoveToFolderModal />}
 
-      <StyledLink to={link} data-cy={`intervention-tile-${id}`}>
+      <StyledLink
+        to={link}
+        data-cy={`intervention-tile-${id}`}
+        ref={foldersEnabled ? setDragNodeRef : undefined}
+        style={
+          foldersEnabled && isDragging
+            ? { opacity: DRAGGING_ITEM_OPACITY }
+            : undefined
+        }
+        {...(foldersEnabled ? dragListeners : {})}
+      >
         <TileContainer gap={8}>
           <Column>
             <Heading>
@@ -341,15 +417,21 @@ const InterventionTile = ({
               </Row>
               {!participantView && (
                 <Row align="center">
-                  <StarButton
-                    starred={starred}
-                    onClick={onStarClick}
-                    loading={
-                      starInterventionLoading || unstarInterventionLoading
-                    }
-                    interventionId={id}
-                  />
-                  <div onClick={preventDefault}>
+                  <div onPointerDown={stopPropagation} role="presentation">
+                    <StarButton
+                      starred={starred}
+                      onClick={onStarClick}
+                      loading={
+                        starInterventionLoading || unstarInterventionLoading
+                      }
+                      interventionId={id}
+                    />
+                  </div>
+                  <div
+                    onClick={preventDefault}
+                    onPointerDown={stopPropagation}
+                    role="presentation"
+                  >
                     <Dropdown
                       id={`intervention-list-item-options-${id}`}
                       options={options}
@@ -444,6 +526,7 @@ InterventionTile.propTypes = {
   unstarIntervention: PropTypes.func,
   userOrganizableId: PropTypes.string,
   isCurrentUserInterventionOwner: PropTypes.bool,
+  foldersEnabled: PropTypes.bool,
 };
 
 const mapStateToProps = createStructuredSelector({

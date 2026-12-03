@@ -125,4 +125,32 @@ export default defineMessages({
     id: `${scope}.note`,
     defaultMessage: 'Note',
   },
+  moveToFolder: {
+    id: `${scope}.moveToFolder`,
+    defaultMessage: 'Move to folder',
+  },
+  currentFoldersLabel: {
+    id: `${scope}.currentFoldersLabel`,
+    defaultMessage: 'Currently in',
+  },
+  selectFolderLabel: {
+    id: `${scope}.selectFolderLabel`,
+    defaultMessage: 'Move to',
+  },
+  removeFromFolder: {
+    id: `${scope}.removeFromFolder`,
+    defaultMessage: 'Remove from folder',
+  },
+  noFoldersAvailable: {
+    id: `${scope}.noFoldersAvailable`,
+    defaultMessage: 'No folders available for this intervention',
+  },
+  myFoldersLabel: {
+    id: `${scope}.myFoldersLabel`,
+    defaultMessage: 'My folders',
+  },
+  closeMoveToFolderModal: {
+    id: `${scope}.closeMoveToFolderModal`,
+    defaultMessage: 'Close',
+  },
 });
