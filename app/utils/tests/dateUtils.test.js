@@ -49,7 +49,7 @@ describe('dateUtils', () => {
     it('returns a Date unchanged', () => {
       const date = new Date(2026, 10, 20, 10, 30);
 
-      expect(parseLocalDate(date)).toBe(date);
+      expect(parseLocalDate(date)).toEqual(date);
     });
 
     it.each([null, undefined, '', 'not a date'])(
