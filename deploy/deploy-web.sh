@@ -83,7 +83,7 @@ done
 for flag in INTERVENTION_EXPORT_FEATURE_ENABLED EHR_INTEGRATION_FEATURE_ENABLED \
   EHR_BARCODE_SCAN_FEATURE_ENABLED; do
   [[ -z "${!flag:-}" || "${!flag}" == 0 || "${!flag}" == 1 ]] ||
-    die "$flag must be 0, 1 or empty"
+    die "$flag must be 0 or 1 (or empty, which turns it off)"
 done
 [[ "$API_URL" == https://* && "$WEB_URL" == https://* ]] ||
   die "API_URL and WEB_URL must start with https://"
