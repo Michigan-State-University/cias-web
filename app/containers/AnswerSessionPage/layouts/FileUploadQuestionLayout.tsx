@@ -1,4 +1,4 @@
-import React, { FC, useMemo, useState } from 'react';
+import React, { FC, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 
 import { colors, themeColors } from 'theme';
@@ -57,6 +57,44 @@ const FileUploadQuestionLayout: FC<Props> = ({
   const { formatMessage } = useIntl();
 
   const [description, setDescription] = useState('');
+
+  // Upload and Remove both unmount the control that was clicked, which drops
+  // focus to <body>. Put it back on the next sensible control once the
+  // request settles, but only if the participant was still inside this
+  // question.
+  const containerRef = useRef<HTMLDivElement>(null);
+  const wasUploading = useRef(uploading);
+  const wasRemoving = useRef(removingId);
+
+  useEffect(() => {
+    const uploadSettled = wasUploading.current && !uploading;
+    const removeSettled = !!wasRemoving.current && !removingId;
+    wasUploading.current = uploading;
+    wasRemoving.current = removingId;
+
+    if (!uploadSettled && !removeSettled) return;
+
+    const container = containerRef.current;
+    if (!container) return;
+
+    const active = document.activeElement;
+    if (active && active !== document.body && !container.contains(active))
+      return;
+
+    const removeButtons = container.querySelectorAll<HTMLElement>(
+      '[data-cy="participant-upload-remove"]',
+    );
+    const lastRemoveButton = removeButtons[removeButtons.length - 1];
+    const uploadButton = container.querySelector<HTMLElement>(
+      '[data-cy="participant-upload-dropzone"] button',
+    );
+
+    const target = uploadSettled
+      ? (lastRemoveButton ?? uploadButton)
+      : (uploadButton ?? lastRemoveButton);
+
+    target?.focus();
+  }, [uploading, removingId]);
 
   const acceptedFormats = useMemo(
     () =>
@@ -155,7 +193,11 @@ const FileUploadQuestionLayout: FC<Props> = ({
           <TextButton
             onClick={() => onRemove(upload.id)}
             disabled={disabled}
-            buttonProps={{ color: themeColors.warning, showFocus: true }}
+            buttonProps={{
+              color: themeColors.warning,
+              showFocus: true,
+              'data-cy': 'participant-upload-remove',
+            }}
           >
             {formatMessage(messages.removeFile)}
           </TextButton>
@@ -165,7 +207,7 @@ const FileUploadQuestionLayout: FC<Props> = ({
   };
 
   return (
-    <Box width="100%" padding={15}>
+    <Box width="100%" padding={15} ref={containerRef}>
       <Column gap={16}>
         <HiddenText role="status" aria-live="polite" aria-atomic="true">
           {statusAnnouncement}

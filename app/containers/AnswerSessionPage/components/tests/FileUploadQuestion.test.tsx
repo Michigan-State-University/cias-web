@@ -1,6 +1,7 @@
 import React from 'react';
 import { IntlProvider } from 'react-intl';
 import { act, render, screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { DEFAULT_LOCALE } from 'i18n';
 
 import {
@@ -229,5 +230,89 @@ describe('FileUploadQuestion', () => {
     expect(document.body.textContent).not.toContain('Drugs');
     expect(document.body.textContent).not.toContain('92.4');
     expect(byCy('participant-upload-moderation')).toBeNull();
+  });
+  it('moves focus to Remove once an upload settles, instead of dropping it to the body', async () => {
+    participantUploads.uploadParticipantFile.mockResolvedValue(
+      upload({ scanStatus: ParticipantUploadScanStatus.CLEAN }),
+    );
+
+    renderScreen();
+
+    await waitFor(() =>
+      expect(byCy('participant-upload-dropzone')).toBeTruthy(),
+    );
+
+    const input = document.querySelector(
+      '[data-cy="participant-upload-dropzone"] input[type="file"]',
+    ) as HTMLInputElement;
+
+    await userEvent.upload(
+      input,
+      new File(['pdf'], 'scan.pdf', { type: 'application/pdf' }),
+    );
+
+    await waitFor(() => expect(byCy('participant-upload-remove')).toBeTruthy());
+
+    await waitFor(() =>
+      expect(document.activeElement).toBe(byCy('participant-upload-remove')),
+    );
+  });
+
+  it('moves focus back to Upload once a removal settles', async () => {
+    participantUploads.fetchParticipantUploads.mockResolvedValue([
+      upload({ scanStatus: ParticipantUploadScanStatus.CLEAN }),
+    ]);
+    participantUploads.deleteParticipantUpload.mockResolvedValue(undefined);
+
+    renderScreen();
+
+    await waitFor(() => expect(byCy('participant-upload-clean')).toBeTruthy());
+
+    await userEvent.click(byCy('participant-upload-remove') as HTMLElement);
+
+    await waitFor(() =>
+      expect(byCy('participant-upload-dropzone')).toBeTruthy(),
+    );
+
+    const uploadButton = document.querySelector(
+      '[data-cy="participant-upload-dropzone"] button',
+    );
+
+    await waitFor(() => expect(document.activeElement).toBe(uploadButton));
+  });
+
+  it('tells the participant when a removal fails, even at the file limit', async () => {
+    participantUploads.fetchParticipantUploads.mockResolvedValue([
+      upload({ scanStatus: ParticipantUploadScanStatus.CLEAN }),
+    ]);
+    participantUploads.deleteParticipantUpload.mockRejectedValue(
+      new Error('network'),
+    );
+
+    renderScreen();
+
+    await waitFor(() => expect(byCy('participant-upload-clean')).toBeTruthy());
+
+    await userEvent.click(byCy('participant-upload-remove') as HTMLElement);
+
+    await waitFor(() =>
+      expect(byCy('participant-upload-remove-error')).toBeTruthy(),
+    );
+
+    expect(byCy('participant-upload-remove-error')?.textContent).toContain(
+      'could not be removed',
+    );
+  });
+
+  it('says the screen did not load when the config request fails', async () => {
+    participantUploads.fetchParticipantUploadConfig.mockRejectedValue(
+      new Error('network'),
+    );
+
+    renderScreen();
+
+    await waitFor(() =>
+      expect(byCy('participant-upload-load-failed')).toBeTruthy(),
+    );
   });
 });
