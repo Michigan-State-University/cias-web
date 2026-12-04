@@ -8,9 +8,7 @@ import { themeColors } from 'theme';
 import { parseLocalDate } from 'utils/dateUtils';
 
 const DateQuestionLayout = ({ onChange, answerBody, disabled }) => {
-  // The DB contains two date formats:
-  //   * "Mon May 11 2026" — historical (Date#toDateString), the format we write
-  //   * "2026-05-11"      — written between 2026-04-10 and CIAS-4177 fix deploy
+  // Saved answers are "Mon May 11 2026" (what we write) or, from a past bug, "2026-05-11".
   const value = parseLocalDate(answerBody?.value);
 
   return (

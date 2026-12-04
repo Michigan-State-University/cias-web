@@ -70,8 +70,7 @@ export const clinicLocationsOptionsFormatter = ({
   label: name,
 });
 
-// A falsy flag makes the API delete the EHR Initial Screens, so only a boolean the
-// admin changed is sent: a stale page can't flip another admin's change.
+// Only a flag the admin changed is sent: a false one makes the API delete the EHR Initial Screens.
 export const mapFormValuesToIntervention = (
   { ehrAccess, ...otherValues }: ThirdPartyToolsAccessFormValues,
   savedEhrAccess: Nullable<boolean>,
