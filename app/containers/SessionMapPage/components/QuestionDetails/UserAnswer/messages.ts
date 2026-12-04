@@ -66,4 +66,9 @@ export default defineMessages({
     id: `${scope}.phoneNumber`,
     defaultMessage: 'Phone number: {number}',
   },
+  uploadedFileCount: {
+    id: `${scope}.uploadedFileCount`,
+    defaultMessage:
+      '{fileCount, plural, =0 {No file uploaded} one {# file uploaded} other {# files uploaded}}',
+  },
 });
