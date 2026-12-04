@@ -249,7 +249,7 @@ export const FileUpload = ({
           <input {...getInputProps()} aria-hidden="true" />
         </Box>
       </Dropzone>
-      <div role="alert">
+      <div role="alert" aria-atomic="true">
         <AnimatePresence initial={false}>
           {inputError && (
             <motion.div exit={{ opacity: 0 }} key="file-upload-error-box">

@@ -234,7 +234,12 @@ const FileUploadQuestionLayout: FC<Props> = ({
   return (
     <Box width="100%" padding={15} ref={containerRef}>
       <Column gap={16}>
-        <HiddenText role="status" aria-live="polite" aria-atomic="true">
+        <HiddenText
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+          data-private
+        >
           {statusAnnouncement}
         </HiddenText>
 
