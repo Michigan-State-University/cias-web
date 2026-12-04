@@ -156,32 +156,31 @@ describe('AnswerSessionPage saga — EHR patient verification', () => {
     jest.restoreAllMocks();
   });
 
-  it('posts to /v1/ehr/verify and stores the verified patient', async () => {
-    const postSpy = jest.spyOn(axios, 'post').mockResolvedValue({
-      data: {
+  it.each(['hfhs_patient_detail', 'ehr_patient_detail'])(
+    'posts to /v1/ehr/verify and stores a %s response',
+    async (type) => {
+      const postSpy = jest.spyOn(axios, 'post').mockResolvedValue({
         data: {
-          id: 'pd-1',
-          type: 'hfhs_patient_detail',
-          attributes: { first_name: 'Jane' },
+          data: { id: 'pd-1', type, attributes: { first_name: 'Jane' } },
         },
-      },
-    });
+      });
 
-    await expectSaga(
-      verifyPatientData,
-      verifyPatientDataRequest({ firstName: 'Jane' }),
-    )
-      .withState(state)
-      .put(setEhrPatientDetail({ id: 'pd-1', firstName: 'Jane' }))
-      .put(verifyPatientDataSuccess())
-      .run();
+      await expectSaga(
+        verifyPatientData,
+        verifyPatientDataRequest({ firstName: 'Jane' }),
+      )
+        .withState(state)
+        .put(setEhrPatientDetail({ id: 'pd-1', firstName: 'Jane' }))
+        .put(verifyPatientDataSuccess())
+        .run();
 
-    expect(postSpy).toHaveBeenCalledTimes(1);
-    expect(postSpy).toHaveBeenCalledWith('/v1/ehr/verify', {
-      ehr_patient_data: { first_name: 'Jane' },
-      session_id: 's-1',
-    });
-  });
+      expect(postSpy).toHaveBeenCalledTimes(1);
+      expect(postSpy).toHaveBeenCalledWith('/v1/ehr/verify', {
+        ehr_patient_data: { first_name: 'Jane' },
+        session_id: 's-1',
+      });
+    },
+  );
 });
 
 // Read the wrong response key in the saga and the verified patient's details

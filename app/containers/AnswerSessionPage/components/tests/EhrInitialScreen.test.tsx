@@ -322,36 +322,39 @@ describe('verifyQRCode saga', () => {
   const saga = verifyQRCode as (...args: any[]) => any;
   const userSession = { id: 'user-session-1', sessionId: 'session-1' };
 
-  it('posts the label and stores the anonymized record', () => {
-    const response = {
-      data: {
+  it.each(['hfhs_patient_detail_anonymized', 'ehr_patient_detail_anonymized'])(
+    'posts the label and stores a %s record',
+    (type) => {
+      const response = {
         data: {
-          id: anonymizedPatient.id,
-          type: 'hfhs_patient_detail_anonymized',
-          attributes: {
-            first_name: 'Jo**',
-            last_name: 'Do**',
-            dob: '1980',
-            phone_number: '***-***-1234',
-            mrn: '****5678',
+          data: {
+            id: anonymizedPatient.id,
+            type,
+            attributes: {
+              first_name: 'Jo**',
+              last_name: 'Do**',
+              dob: '1980',
+              phone_number: '***-***-1234',
+              mrn: '****5678',
+            },
           },
         },
-      },
-    };
+      };
 
-    return expectSaga(saga, action)
-      .provide([
-        [matchers.select.like({}), userSession],
-        [matchers.call.fn(axios.post), response],
-      ])
-      .call(axios.post, '/v1/ehr/verify_by_code', {
-        ehr_patient_data: { barcode: '<PtID>Z394</PtID>' },
-        session_id: 'session-1',
-      })
-      .put(setEhrPatientDetailAnonymized(anonymizedPatient))
-      .put(verifyQRCodeSuccess())
-      .run();
-  });
+      return expectSaga(saga, action)
+        .provide([
+          [matchers.select.like({}), userSession],
+          [matchers.call.fn(axios.post), response],
+        ])
+        .call(axios.post, '/v1/ehr/verify_by_code', {
+          ehr_patient_data: { barcode: '<PtID>Z394</PtID>' },
+          session_id: 'session-1',
+        })
+        .put(setEhrPatientDetailAnonymized(anonymizedPatient))
+        .put(verifyQRCodeSuccess())
+        .run();
+    },
+  );
 
   it('reports a failed verification', () => {
     const error = new Error('422');

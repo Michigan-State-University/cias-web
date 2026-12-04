@@ -421,6 +421,12 @@ function* fetchPreviousQuestion({
   }
 }
 
+// The API switches from the hfhs_ to the ehr_ record types in its next release; then this can go.
+const patientDetailType = (data, ehrType) =>
+  data.data?.type?.startsWith('hfhs_')
+    ? ehrType.replace('ehr', 'hfhs')
+    : ehrType;
+
 export function* verifyPatientData({ payload }) {
   const requestUrl = '/v1/ehr/verify';
 
@@ -437,7 +443,10 @@ export function* verifyPatientData({ payload }) {
       session_id: sessionId,
     });
 
-    const ehrPatientDetail = jsonApiToObject(data, 'hfhsPatientDetail');
+    const ehrPatientDetail = jsonApiToObject(
+      data,
+      patientDetailType(data, 'ehrPatientDetail'),
+    );
     yield put(setEhrPatientDetail(ehrPatientDetail));
     yield put(verifyPatientDataSuccess());
 
@@ -468,7 +477,7 @@ export function* verifyQRCode({ payload: { decodedString } }) {
 
     const ehrPatientDetailAnonymized = jsonApiToObject(
       data,
-      'hfhsPatientDetailAnonymized',
+      patientDetailType(data, 'ehrPatientDetailAnonymized'),
     );
 
     yield put(setEhrPatientDetailAnonymized(ehrPatientDetailAnonymized));
