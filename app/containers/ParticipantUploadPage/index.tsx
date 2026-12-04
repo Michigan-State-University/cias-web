@@ -53,7 +53,7 @@ const ParticipantUploadPage = () => {
   const { formatMessage } = useIntl();
   const { uploadId } = useParams<{ uploadId: string }>();
 
-  const config = useParticipantUploadConfig();
+  const { config } = useParticipantUploadConfig();
 
   const loadErrorAlert = (
     <Alert
@@ -110,7 +110,10 @@ const ParticipantUploadPage = () => {
     const loadBytes = async () => {
       try {
         const blob = await fetchParticipantUploadFileBlob(uploadId);
-        if (!cancelled) setPreviewBlob(blob);
+        if (!cancelled) {
+          setPreviewBlob(blob);
+          setFileFailed(false);
+        }
       } catch {
         if (!cancelled) setFileFailed(true);
       }
@@ -149,6 +152,7 @@ const ParticipantUploadPage = () => {
     try {
       const blob =
         previewBlob ?? (await fetchParticipantUploadFileBlob(uploadId));
+      if (previewable && !previewBlob) setPreviewBlob(blob);
 
       fileDownload(
         blob,
@@ -175,7 +179,7 @@ const ParticipantUploadPage = () => {
     }
 
     if (!objectUrl) {
-      return loadingRow;
+      return fileFailed ? null : loadingRow;
     }
 
     if (upload?.contentTypeDetected === PDF_CONTENT_TYPE) {
@@ -216,7 +220,7 @@ const ParticipantUploadPage = () => {
 
     if (isUploadRemoved(loadedUpload)) {
       return (
-        <Column gap={8} data-cy="participant-upload-removed">
+        <Column gap={8} data-cy="participant-upload-removed" data-private>
           <Alert
             type={AlertType.WARNING}
             content={`${formatMessage(
@@ -227,7 +231,12 @@ const ParticipantUploadPage = () => {
               deletionReasonMessages[getUploadDeletionReason(loadedUpload)],
             )}`}
           />
-          <Text fontSize={13} lineHeight={1.3} textOpacity={0.6}>
+          <Text
+            fontSize={13}
+            lineHeight={1.3}
+            textOpacity={0.6}
+            wordBreak="break-word"
+          >
             {loadedUpload.originalFilename}
           </Text>
         </Column>
@@ -239,16 +248,16 @@ const ParticipantUploadPage = () => {
     }
 
     return (
-      <Column gap={16} data-cy="participant-upload-file">
-        <Text fontSize={15} fontWeight="bold">
+      <Column gap={16} data-cy="participant-upload-file" data-private>
+        <Text fontSize={15} fontWeight="bold" wordBreak="break-word">
           {loadedUpload.originalFilename}
         </Text>
         {!!loadedUpload.description && (
-          <Text fontSize={14} lineHeight={1.3}>
+          <Text fontSize={14} lineHeight={1.3} wordBreak="break-word">
             {loadedUpload.description}
           </Text>
         )}
-        {fileFailed && loadErrorAlert}
+        {fileFailed && <div role="alert">{loadErrorAlert}</div>}
         <Row>
           <Button
             width="auto"

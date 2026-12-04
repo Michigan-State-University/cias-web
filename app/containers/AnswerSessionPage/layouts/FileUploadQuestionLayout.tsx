@@ -21,7 +21,7 @@ import { FileUpload } from 'components/FileUpload';
 import Input from 'components/Input';
 import Loader from 'components/Loader';
 import Row from 'components/Row';
-import Text from 'components/Text';
+import Text, { HiddenText } from 'components/Text';
 import { TextButton } from 'components/Button';
 
 import messages, { fileUploadErrorMessages } from './fileUploadMessages';
@@ -37,6 +37,7 @@ export type Props = {
   errorCode: Nullable<ParticipantUploadFailure>;
 
   scanTakingLong: boolean;
+  loadFailed?: boolean;
   disabled?: boolean;
 };
 
@@ -50,6 +51,7 @@ const FileUploadQuestionLayout: FC<Props> = ({
   removingId,
   errorCode,
   scanTakingLong,
+  loadFailed,
   disabled,
 }) => {
   const { formatMessage } = useIntl();
@@ -57,16 +59,25 @@ const FileUploadQuestionLayout: FC<Props> = ({
   const [description, setDescription] = useState('');
 
   const acceptedFormats = useMemo(
-    () => [
-      ...(config?.allowedContentTypes ?? []),
-      ...(config?.acceptedExtensions ?? []).map((extension) => `.${extension}`),
-    ],
+    () =>
+      (config?.acceptedExtensions ?? []).map((extension) => `.${extension}`),
     [config],
   );
 
   const countedUploads = uploads.filter((upload) => !isUploadRemoved(upload));
   const limitReached =
     !!config && countedUploads.length >= config.maxFilesPerQuestion;
+
+  const getStatusMessage = (upload: ParticipantUpload) => {
+    if (!isUploadPending(upload)) return messages.scanClean;
+    return scanTakingLong ? messages.scanTakingLong : messages.scanInProgress;
+  };
+
+  const latestCountedUpload = countedUploads[countedUploads.length - 1];
+  let statusAnnouncement = '';
+  if (uploading) statusAnnouncement = formatMessage(messages.uploading);
+  else if (latestCountedUpload)
+    statusAnnouncement = formatMessage(getStatusMessage(latestCountedUpload));
 
   const handleUpload = (file: File) => {
     onUpload(file, description);
@@ -79,7 +90,10 @@ const FileUploadQuestionLayout: FC<Props> = ({
         <Alert
           key={upload.id}
           type={AlertType.WARNING}
+          role="alert"
+          data-private
           data-cy="participant-upload-rejected"
+          contentProps={{ wordBreak: 'break-word' }}
           content={formatMessage(
             fileUploadErrorMessages[getUploadDeletionReason(upload)],
             { filename: upload.originalFilename },
@@ -89,13 +103,7 @@ const FileUploadQuestionLayout: FC<Props> = ({
     }
 
     const pending = isUploadPending(upload);
-
-    let statusMessage = messages.scanClean;
-    if (pending) {
-      statusMessage = scanTakingLong
-        ? messages.scanTakingLong
-        : messages.scanInProgress;
-    }
+    const statusMessage = getStatusMessage(upload);
 
     return (
       <Row
@@ -112,11 +120,22 @@ const FileUploadQuestionLayout: FC<Props> = ({
         }
       >
         <Column gap={4}>
-          <Text fontWeight="bold" fontSize={14} lineHeight={1.3} data-private>
+          <Text
+            fontWeight="bold"
+            fontSize={14}
+            lineHeight={1.3}
+            wordBreak="break-word"
+            data-private
+          >
             {upload.originalFilename}
           </Text>
           {!!upload.description && (
-            <Text fontSize={13} lineHeight={1.3} data-private>
+            <Text
+              fontSize={13}
+              lineHeight={1.3}
+              wordBreak="break-word"
+              data-private
+            >
               {upload.description}
             </Text>
           )}
@@ -136,7 +155,7 @@ const FileUploadQuestionLayout: FC<Props> = ({
           <TextButton
             onClick={() => onRemove(upload.id)}
             disabled={disabled}
-            buttonProps={{ color: themeColors.warning }}
+            buttonProps={{ color: themeColors.warning, showFocus: true }}
           >
             {formatMessage(messages.removeFile)}
           </TextButton>
@@ -148,16 +167,35 @@ const FileUploadQuestionLayout: FC<Props> = ({
   return (
     <Box width="100%" padding={15}>
       <Column gap={16}>
+        <HiddenText role="status" aria-live="polite" aria-atomic="true">
+          {statusAnnouncement}
+        </HiddenText>
+
+        {loadFailed && (
+          <Alert
+            type={AlertType.WARNING}
+            role="alert"
+            data-cy="participant-upload-load-failed"
+            content={formatMessage(messages.loadFailed)}
+          />
+        )}
+
         {uploads.map(renderUpload)}
 
         {!limitReached && (
           <>
             {showFileDescription && (
               <Column gap={6}>
-                <Text fontSize={13} lineHeight={1.3}>
+                <Text
+                  as="label"
+                  htmlFor="participant-upload-description"
+                  fontSize={13}
+                  lineHeight={1.3}
+                >
                   {formatMessage(messages.descriptionLabel)}
                 </Text>
                 <Input
+                  id="participant-upload-description"
                   type="singleline"
                   value={description}
                   onChange={({
@@ -204,6 +242,15 @@ const FileUploadQuestionLayout: FC<Props> = ({
               </Column>
             )}
           </>
+        )}
+
+        {limitReached && !!errorCode && (
+          <Alert
+            type={AlertType.WARNING}
+            role="alert"
+            data-cy="participant-upload-remove-error"
+            content={formatMessage(fileUploadErrorMessages[errorCode])}
+          />
         )}
 
         {limitReached && !disabled && (

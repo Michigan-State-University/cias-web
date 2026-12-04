@@ -4,6 +4,7 @@ import {
   ParticipantUploadDeletionReason,
   ParticipantUploadErrorCode,
   ParticipantUploadFailure,
+  REMOVE_FAILED,
   UPLOAD_FAILED,
 } from 'models/ParticipantUpload';
 
@@ -29,6 +30,15 @@ export default defineMessages({
   descriptionPlaceholder: {
     id: `${scope}.descriptionPlaceholder`,
     defaultMessage: 'Briefly describe the file you are attaching',
+  },
+  uploading: {
+    id: `${scope}.uploading`,
+    defaultMessage: 'Uploading the file…',
+  },
+  loadFailed: {
+    id: `${scope}.loadFailed`,
+    defaultMessage:
+      'This screen did not load completely. Please refresh the page to try again.',
   },
   scanInProgress: {
     id: `${scope}.scanInProgress`,
@@ -61,6 +71,10 @@ export const fileUploadErrorMessages = defineMessages<
   [UPLOAD_FAILED]: {
     id: `${scope}.UPLOAD_FAILED`,
     defaultMessage: 'The file could not be uploaded. Please try again.',
+  },
+  [REMOVE_FAILED]: {
+    id: `${scope}.REMOVE_FAILED`,
+    defaultMessage: 'The file could not be removed. Please try again.',
   },
   [ParticipantUploadErrorCode.FILE_TYPE_NOT_ALLOWED]: {
     id: `${scope}.FILE_TYPE_NOT_ALLOWED`,

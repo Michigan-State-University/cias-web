@@ -20,7 +20,7 @@ const FileUploadQuestion: FC<CommonQuestionProps> = () => {
     makeSelectSelectedQuestion(),
   );
 
-  const config = useParticipantUploadConfig();
+  const { config } = useParticipantUploadConfig();
 
   return (
     <Column mt={10}>

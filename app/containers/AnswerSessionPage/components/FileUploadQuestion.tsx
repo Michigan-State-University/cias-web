@@ -3,6 +3,7 @@ import React, { FC, useCallback, useEffect, useRef, useState } from 'react';
 import {
   ParticipantUpload,
   ParticipantUploadFailure,
+  REMOVE_FAILED,
   UPLOAD_FAILED,
   isUploadClean,
   isUploadPending,
@@ -41,26 +42,35 @@ const FileUploadQuestion: FC<Props> = ({
     settings: { show_file_description: showFileDescription },
   } = question;
 
-  const config = useParticipantUploadConfig();
+  const { config, failed: configFailed } = useParticipantUploadConfig();
   const [uploads, setUploads] = useState<ParticipantUpload[]>([]);
+  const [listFailed, setListFailed] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [removingId, setRemovingId] = useState<Nullable<string>>(null);
   const [errorCode, setErrorCode] =
     useState<Nullable<ParticipantUploadFailure>>(null);
 
   const refreshing = useRef(false);
+  const loadedOnce = useRef(false);
+  // bumped after every upload/remove, so a list fetch that started earlier
+  // cannot resurrect a file the participant has already removed
+  const mutationGeneration = useRef(0);
 
   const refresh = useCallback(async () => {
     if (!userSessionId || refreshing.current) return;
 
     refreshing.current = true;
+    const generation = mutationGeneration.current;
     try {
       const sessionUploads = await fetchParticipantUploads(userSessionId);
+      if (mutationGeneration.current !== generation) return;
       setUploads(
         sessionUploads.filter((upload) => upload.questionId === questionId),
       );
-      // eslint-disable-next-line no-empty
+      loadedOnce.current = true;
+      setListFailed(false);
     } catch {
+      if (!loadedOnce.current) setListFailed(true);
     } finally {
       refreshing.current = false;
     }
@@ -107,6 +117,7 @@ const FileUploadQuestion: FC<Props> = ({
         file,
         description.trim() || null,
       );
+      mutationGeneration.current += 1;
       setUploads((current) => [...current, upload]);
     } catch (error) {
       setErrorCode(getParticipantUploadErrorCode(error) ?? UPLOAD_FAILED);
@@ -123,11 +134,12 @@ const FileUploadQuestion: FC<Props> = ({
 
     try {
       await deleteParticipantUpload(userSessionId, uploadId);
+      mutationGeneration.current += 1;
       setUploads((current) =>
         current.filter((upload) => upload.id !== uploadId),
       );
     } catch (error) {
-      setErrorCode(getParticipantUploadErrorCode(error) ?? UPLOAD_FAILED);
+      setErrorCode(getParticipantUploadErrorCode(error) ?? REMOVE_FAILED);
     } finally {
       setRemovingId(null);
     }
@@ -144,6 +156,7 @@ const FileUploadQuestion: FC<Props> = ({
       removingId={removingId}
       errorCode={errorCode}
       scanTakingLong={scanTakingLong}
+      loadFailed={configFailed || listFailed}
       disabled={disabled}
     />
   );

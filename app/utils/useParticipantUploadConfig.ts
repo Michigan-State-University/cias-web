@@ -4,24 +4,30 @@ import { ParticipantUploadConfig } from 'models/ParticipantUpload';
 
 import { fetchParticipantUploadConfig } from 'utils/participantUploads';
 
-export const useParticipantUploadConfig =
-  (): Nullable<ParticipantUploadConfig> => {
-    const [config, setConfig] =
-      useState<Nullable<ParticipantUploadConfig>>(null);
+export type ParticipantUploadConfigState = {
+  config: Nullable<ParticipantUploadConfig>;
+  failed: boolean;
+};
 
-    useEffect(() => {
-      let cancelled = false;
+export const useParticipantUploadConfig = (): ParticipantUploadConfigState => {
+  const [config, setConfig] = useState<Nullable<ParticipantUploadConfig>>(null);
+  const [failed, setFailed] = useState(false);
 
-      fetchParticipantUploadConfig()
-        .then((loaded) => {
-          if (!cancelled) setConfig(loaded);
-        })
-        .catch(() => {});
+  useEffect(() => {
+    let cancelled = false;
 
-      return () => {
-        cancelled = true;
-      };
-    }, []);
+    fetchParticipantUploadConfig()
+      .then((loaded) => {
+        if (!cancelled) setConfig(loaded);
+      })
+      .catch(() => {
+        if (!cancelled) setFailed(true);
+      });
 
-    return config;
-  };
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  return { config, failed };
+};

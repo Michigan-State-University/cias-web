@@ -13,6 +13,7 @@ import {
 
 import { Alert, AlertType } from 'components/Alert';
 import Column from 'components/Column';
+import H2 from 'components/H2';
 import Text from 'components/Text';
 
 import {
@@ -102,9 +103,9 @@ const ModerationPanel = ({ upload }: ModerationPanelProps) => {
 
   return (
     <Column gap={8} data-cy="participant-upload-moderation">
-      <Text fontSize={14} fontWeight="bold">
+      <H2 fontSize={14} fontWeight="bold">
         {formatMessage(moderationMessages.heading)}
-      </Text>
+      </H2>
       {renderBody()}
       {!!upload.moderationModelVersion && (
         <Text fontSize={12} lineHeight={1.3} textOpacity={0.6}>

@@ -176,6 +176,7 @@ export const FileUpload = ({
   };
 
   const { getRootProps, getInputProps, open, isDragActive } = useDropzone({
+    onDrop: clearInputError,
     onDropAccepted: handleDrop,
     onDropRejected: handleReject,
     multiple,
@@ -203,7 +204,7 @@ export const FileUpload = ({
       <Dropzone
         border={
           inputError
-            ? `${borders.borderWidth} solid ${themeColors.alert}`
+            ? `${borders.borderWidth} solid ${themeColors.warning}`
             : `${borders.borderWidth} dashed ${colors.perwinkleCrayola}`
         }
         width="100%"
@@ -214,7 +215,6 @@ export const FileUpload = ({
           pointerEvents: loading ? 'none' : 'all',
         }}
         {...getRootProps()}
-        onBlur={clearInputError}
       >
         <Box display="flex" justify="center" align="center">
           {canUploadFile && (
@@ -224,12 +224,13 @@ export const FileUpload = ({
                 buttonProps={{
                   color: colors.jungleGreen,
                   textDecoration: 'underline',
+                  showFocus: true,
                 }}
                 disabled={disabled}
               >
                 <FormattedMessage {...messages.upload} />
               </TextButton>
-              <Text textOpacity={0.5} color={colors.bluewood}>
+              <Text textOpacity={0.75} color={colors.bluewood}>
                 <FormattedMessage {...messages.dragAndDrop} />
               </Text>
             </>
@@ -245,20 +246,22 @@ export const FileUpload = ({
               extraIcons={deleteIcon(value.id)}
             />
           )}
-          <input {...getInputProps()} />
+          <input {...getInputProps()} aria-hidden="true" />
         </Box>
       </Dropzone>
-      <AnimatePresence initial={false}>
-        {inputError && (
-          <motion.div exit={{ opacity: 0 }} key="file-upload-error-box">
-            <Box mt={12}>
-              <Text color={themeColors.alert} fontWeight="bold">
-                {inputError}
-              </Text>
-            </Box>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <div role="alert">
+        <AnimatePresence initial={false}>
+          {inputError && (
+            <motion.div exit={{ opacity: 0 }} key="file-upload-error-box">
+              <Box mt={12}>
+                <Text color={themeColors.warning} fontWeight="bold">
+                  {inputError}
+                </Text>
+              </Box>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
       {multiple && (
         <Column
           width="calc(100% + 16px)"

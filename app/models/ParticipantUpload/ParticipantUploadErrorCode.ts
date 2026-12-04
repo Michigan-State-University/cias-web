@@ -10,6 +10,9 @@ export enum ParticipantUploadErrorCode {
 
 export const UPLOAD_FAILED = 'UPLOAD_FAILED';
 
+export const REMOVE_FAILED = 'REMOVE_FAILED';
+
 export type ParticipantUploadFailure =
   | ParticipantUploadErrorCode
-  | typeof UPLOAD_FAILED;
+  | typeof UPLOAD_FAILED
+  | typeof REMOVE_FAILED;
