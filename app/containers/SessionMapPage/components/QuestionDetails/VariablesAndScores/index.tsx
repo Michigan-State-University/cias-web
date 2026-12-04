@@ -56,7 +56,7 @@ const VariablesAndScores = ({ question }: Props): JSX.Element => {
             key={`session-map-question-details-variable-${index}`}
           />
         ));
-      case QuestionTypes.HENRY_FORD_QUESTION:
+      case QuestionTypes.EHR_QUESTION:
         return question.body.data.map(({ value, hfh_value }, index) => (
           <VariableAndScoreChip
             variable={question.body.variable.name}

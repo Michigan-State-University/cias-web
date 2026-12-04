@@ -195,16 +195,16 @@ export default defineMessages({
   },
   scanQRCodeTab: {
     id: `${scope}.scanQRCodeTab`,
-    defaultMessage: 'Scan QR Code',
+    defaultMessage: 'Scan Code',
   },
   scanInstructions: {
     id: `${scope}.scanInstructions`,
     defaultMessage:
-      'Click the button below to launch your camera and scan the Aztec code',
+      'Click the button below to launch your camera and scan the code',
   },
   verifyingQRCode: {
     id: `${scope}.verifyingQRCode`,
-    defaultMessage: 'Verifying QR code data...',
+    defaultMessage: 'Verifying code data...',
   },
   qrScanFailureHint: {
     id: `${scope}.qrScanFailureHint`,
@@ -217,7 +217,7 @@ export default defineMessages({
   },
   rescan: {
     id: `${scope}.rescan`,
-    defaultMessage: 'Rescan QR Code',
+    defaultMessage: 'Rescan Code',
   },
   yearOfBirth: {
     id: `${scope}.yearOfBirth`,

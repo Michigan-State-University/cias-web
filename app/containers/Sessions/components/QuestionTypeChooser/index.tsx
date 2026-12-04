@@ -10,19 +10,20 @@ import { ScrollFogBox } from 'components/Box/ScrollFog';
 import questionTypesMessages from 'global/i18n/questionTypesMessages';
 import questionGroupTypeMessages from 'global/i18n/questionGroupTypeMessages';
 import {
-  makeSelectHenryFordInitialScreenExists,
+  makeSelectEhrInitialScreenExists,
   makeSelectNameQuestionExists,
   makeSelectParticipantReportQuestionExists,
   makeSelectPhoneQuestionExists,
 } from 'global/reducers/questions';
-import { makeSelectInterventionHfhsAccess } from 'global/reducers/intervention';
+import { makeSelectInterventionEhrAccess } from 'global/reducers/intervention';
 
 import useOutsideClick from 'utils/useOutsideClick';
+import { getEhrSiteName } from 'utils/env';
 import {
   AddableToClassicSessionQuestionTypes,
   AddableToRaSessionQuestionTypes,
-  henryFordInitialScreen,
-  henryFordQuestion,
+  ehrInitialScreen,
+  ehrQuestion,
   nameQuestion,
   participantReport,
   phoneQuestion,
@@ -59,10 +60,10 @@ const QuestionTypeChooser = ({
     makeSelectParticipantReportQuestionExists(),
   );
   const phoneQuestionExists = useSelector(makeSelectPhoneQuestionExists());
-  const henryFordInitialScreenExists = useSelector(
-    makeSelectHenryFordInitialScreenExists(),
+  const ehrInitialScreenExists = useSelector(
+    makeSelectEhrInitialScreenExists(),
   );
-  const hasHfhsAccess = useSelector(makeSelectInterventionHfhsAccess());
+  const hasEhrAccess = useSelector(makeSelectInterventionEhrAccess());
 
   const buttonRef = useRef(null);
   const containerRef = useRef(null);
@@ -123,23 +124,23 @@ const QuestionTypeChooser = ({
         disabled: phoneQuestionExists,
         disabledMessage: messages.questionAvailableOncePerSession,
       },
-      [henryFordInitialScreen.id]: {
-        hidden: !hasHfhsAccess,
-        disabled: henryFordInitialScreenExists,
+      [ehrInitialScreen.id]: {
+        hidden: !hasEhrAccess,
+        disabled: ehrInitialScreenExists,
         disabledMessage: messages.questionAvailableOncePerSession,
       },
-      [henryFordQuestion.id]: {
-        hidden: !hasHfhsAccess,
-        disabled: !henryFordInitialScreenExists,
-        disabledMessage: messages.hfhsInitialScreenRequired,
+      [ehrQuestion.id]: {
+        hidden: !hasEhrAccess,
+        disabled: !ehrInitialScreenExists,
+        disabledMessage: messages.ehrInitialScreenRequired,
       },
     }),
     [
       nameQuestionExists,
       participantReportExists,
       phoneQuestionExists,
-      henryFordInitialScreenExists,
-      hasHfhsAccess,
+      ehrInitialScreenExists,
+      hasEhrAccess,
     ],
   );
 
@@ -189,7 +190,9 @@ const QuestionTypeChooser = ({
                   key={id}
                   color={color}
                   handleClick={() => handleClick(id)}
-                  title={formatMessage(questionTypesMessages[id])}
+                  title={formatMessage(questionTypesMessages[id], {
+                    siteName: getEhrSiteName(),
+                  })}
                   conditionalAppearanceConfig={conditionalAppearanceConfigs[id]}
                   questionTypeId={id}
                 />

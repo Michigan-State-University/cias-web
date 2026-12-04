@@ -97,16 +97,16 @@ const makeSelectVerifyPatientDataState = () =>
     }),
   );
 
-const makeSelectHfhsPatientDetail = () =>
+const makeSelectEhrPatientDetail = () =>
   createSelector(
     selectAnswerSessionPageDomain,
-    ({ hfhsPatientDetail }) => hfhsPatientDetail,
+    ({ ehrPatientDetail }) => ehrPatientDetail,
   );
 
-const makeSelectHfhsPatientDetailAnonymized = () =>
+const makeSelectEhrPatientDetailAnonymized = () =>
   createSelector(
     selectAnswerSessionPageDomain,
-    ({ hfhsPatientDetailAnonymized }) => hfhsPatientDetailAnonymized,
+    ({ ehrPatientDetailAnonymized }) => ehrPatientDetailAnonymized,
   );
 
 const makeSelectUserSessionLanguageCode = () =>
@@ -149,8 +149,8 @@ export {
   makeSelectIsAnimationOngoing,
   makeSelectShowTextReadingControls,
   makeSelectVerifyPatientDataState,
-  makeSelectHfhsPatientDetail,
-  makeSelectHfhsPatientDetailAnonymized,
+  makeSelectEhrPatientDetail,
+  makeSelectEhrPatientDetailAnonymized,
   makeSelectUserSessionLanguageCode,
   makeSelectQuestionLanguageCode,
   makeSelectVideoStats,

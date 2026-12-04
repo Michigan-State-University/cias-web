@@ -92,7 +92,7 @@ export const getCalendarMetadata = (
   };
 };
 
-export const formatPhoneNumberForHfhs = ({
+export const formatPhoneNumberForEhr = ({
   number,
   iso,
 }: Pick<PhoneAttributes, 'number' | 'iso'>) => {
@@ -101,7 +101,7 @@ export const formatPhoneNumberForHfhs = ({
   return parsedPhone.formatInternational().replace(/ /g, '-').slice(1);
 };
 
-export const parsePhoneNumberFromHfhs = (number: string) => {
+export const parsePhoneNumberFromEhr = (number: string) => {
   const phone = `+${number.replace(/-/g, ' ')}`;
   return parsePhoneNumberFromString(phone);
 };

@@ -105,7 +105,7 @@ export interface Intervention extends SimpleIntervention {
   conversationsPresent: boolean;
   conversationsTranscript: Nullable<InterventionGeneratedFile>;
   sessions: Session[];
-  hfhsAccess: boolean;
+  ehrAccess: boolean;
   clinicLocations: InterventionClinicLocation[];
 }
 

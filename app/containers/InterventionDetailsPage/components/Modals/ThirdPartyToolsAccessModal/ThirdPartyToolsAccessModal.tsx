@@ -1,4 +1,4 @@
-import React, { memo, useEffect, useMemo, useState } from 'react';
+import React, { memo, useEffect, useMemo, useRef, useState } from 'react';
 import { useIntl } from 'react-intl';
 import isEqual from 'lodash/isEqual';
 import { useDispatch, useSelector } from 'react-redux';
@@ -6,7 +6,7 @@ import { Formik } from 'formik';
 
 import { useRoleManager } from 'models/User/RolesManager';
 
-import { isHfhsIntegrationFeatureEnabled } from 'utils/env';
+import { getEhrSiteName, isEhrIntegrationFeatureEnabled } from 'utils/env';
 
 import Tabs from 'components/Tabs';
 
@@ -25,10 +25,11 @@ import { colors } from 'theme';
 
 import messages from './messages';
 import { CatMhAccessModalUI } from './CatMhAccessModalUI';
-import { HfHsAccessModalUI } from './HfHsAccessModalUI';
+import { EhrAccessModalUI } from './EhrAccessModalUI';
 import { ModalUIData, ThirdPartyToolsAccessFormValues } from './types';
 import {
   getTestsLeft,
+  mapFormValuesToIntervention,
   mapInterventionToModalData,
   mapModalDataToIntervention,
   schema,
@@ -55,8 +56,16 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
   );
 
   // actions
-  const editIntervention = (newValue: Partial<Intervention>) =>
-    dispatch(editInterventionRequest({ id: intervention.id, ...newValue }));
+  const editIntervention = (
+    newValue: Partial<Intervention>,
+    onSuccess: () => void,
+  ) =>
+    dispatch(
+      editInterventionRequest(
+        { id: intervention.id, ...newValue },
+        { onSuccess },
+      ),
+    );
 
   const initialData = useMemo(
     () => mapInterventionToModalData(intervention),
@@ -91,13 +100,27 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
     setModalData({ ...modalData, testNumber, testsLeft });
   };
 
+  // As loaded, then as last saved: what the API holds as far as this modal knows.
+  const savedEhrAccess = useRef<Nullable<boolean>>(intervention.ehrAccess);
+
   const onSubmit = (values: ThirdPartyToolsAccessFormValues): void => {
-    editIntervention({ ...mapModalDataToIntervention(modalData), ...values });
+    const formChanges = mapFormValuesToIntervention(
+      values,
+      savedEhrAccess.current,
+    );
+    editIntervention(
+      { ...mapModalDataToIntervention(modalData), ...formChanges },
+      () => {
+        if ('ehrAccess' in formChanges) {
+          savedEhrAccess.current = formChanges.ehrAccess;
+        }
+      },
+    );
   };
 
   const initialValues: ThirdPartyToolsAccessFormValues = useMemo(
     () => ({
-      hfhsAccess: intervention.hfhsAccess,
+      ehrAccess: intervention.ehrAccess,
       locationIds: intervention.clinicLocations.map(({ id }) => id),
     }),
     [intervention],
@@ -140,10 +163,12 @@ const Component = ({ modalState: intervention, closeModal }: Props) => {
             </div>
             <div
               // @ts-ignore
-              label={formatMessage(messages.henryFordLabel)}
-              hidden={!isHfhsIntegrationFeatureEnabled}
+              label={formatMessage(messages.ehrLabel, {
+                siteName: getEhrSiteName(),
+              })}
+              hidden={!isEhrIntegrationFeatureEnabled}
             >
-              <HfHsAccessModalUI
+              <EhrAccessModalUI
                 values={values}
                 onSave={handleSubmit}
                 canSave={canSave}
