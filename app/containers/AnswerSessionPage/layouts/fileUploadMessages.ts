@@ -42,13 +42,12 @@ export default defineMessages({
   },
   scanInProgress: {
     id: `${scope}.scanInProgress`,
-    defaultMessage:
-      'Checking the file for security. This usually takes under a minute.',
+    defaultMessage: 'Processing your file. This usually takes under a minute.',
   },
   scanTakingLong: {
     id: `${scope}.scanTakingLong`,
     defaultMessage:
-      'The security check is taking longer than usual. You can leave this screen open — the result will appear here.',
+      'This is taking longer than usual. You can keep this screen open — the result will appear here.',
   },
   scanClean: {
     id: `${scope}.scanClean`,

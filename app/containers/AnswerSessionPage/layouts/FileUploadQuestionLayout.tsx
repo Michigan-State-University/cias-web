@@ -13,16 +13,21 @@ import {
 } from 'models/ParticipantUpload';
 
 import { formatFileSize, formatMimeFileFormatList } from 'utils/formatters';
+import { getIconForExtension } from 'utils/fileIcons';
 
 import { Alert, AlertType } from 'components/Alert';
 import Box from 'components/Box';
 import Column from 'components/Column';
 import { FileUpload } from 'components/FileUpload';
+import Icon from 'components/Icon';
+import Img from 'components/Img';
 import Input from 'components/Input';
 import Loader from 'components/Loader';
 import Row from 'components/Row';
 import Text, { HiddenText } from 'components/Text';
 import { TextButton } from 'components/Button';
+
+import binNoBg from 'assets/svg/bin-no-bg.svg';
 
 import messages, { fileUploadErrorMessages } from './fileUploadMessages';
 
@@ -157,36 +162,45 @@ const FileUploadQuestionLayout: FC<Props> = ({
           pending ? 'participant-upload-pending' : 'participant-upload-clean'
         }
       >
-        <Column gap={4}>
-          <Text
-            fontWeight="bold"
-            fontSize={14}
-            lineHeight={1.3}
-            wordBreak="break-word"
-            data-private
-          >
-            {upload.originalFilename}
-          </Text>
-          {!!upload.description && (
+        <Row align="center" gap={12} flex={1} minWidth="0">
+          <Img
+            alt=""
+            src={getIconForExtension(upload.originalFilename)}
+            width={20}
+            height={20}
+            minWidth={20}
+          />
+          <Column gap={4} flex={1} minWidth="0">
             <Text
-              fontSize={13}
+              fontWeight="bold"
+              fontSize={14}
               lineHeight={1.3}
               wordBreak="break-word"
               data-private
             >
-              {upload.description}
+              {upload.originalFilename}
             </Text>
-          )}
-          <Row align="center" gap={8}>
-            {pending && <Loader type="inline" size={14} />}
-            <Text fontSize={13} lineHeight={1.3} color={themeColors.text}>
-              {formatMessage(statusMessage)}
+            {!!upload.description && (
+              <Text
+                fontSize={13}
+                lineHeight={1.3}
+                wordBreak="break-word"
+                data-private
+              >
+                {upload.description}
+              </Text>
+            )}
+            <Row align="center" gap={8}>
+              {pending && <Loader type="inline" size={14} />}
+              <Text fontSize={13} lineHeight={1.3} color={themeColors.text}>
+                {formatMessage(statusMessage)}
+              </Text>
+            </Row>
+            <Text fontSize={12} lineHeight={1.3} textOpacity={0.6}>
+              {formatFileSize(upload.byteSize, 1)}
             </Text>
-          </Row>
-          <Text fontSize={12} lineHeight={1.3} textOpacity={0.6}>
-            {formatFileSize(upload.byteSize, 1)}
-          </Text>
-        </Column>
+          </Column>
+        </Row>
         {removingId === upload.id ? (
           <Loader type="inline" size={16} />
         ) : (
@@ -196,10 +210,21 @@ const FileUploadQuestionLayout: FC<Props> = ({
             buttonProps={{
               color: themeColors.warning,
               showFocus: true,
+              minHeight: 24,
+              flexShrink: 0,
               'data-cy': 'participant-upload-remove',
             }}
           >
-            {formatMessage(messages.removeFile)}
+            <Row align="center" gap={6}>
+              <Icon
+                src={binNoBg}
+                fill={themeColors.warning}
+                width={16}
+                height={16}
+                aria-hidden="true"
+              />
+              {formatMessage(messages.removeFile)}
+            </Row>
           </TextButton>
         )}
       </Row>
