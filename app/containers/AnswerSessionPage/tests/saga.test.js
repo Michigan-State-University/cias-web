@@ -7,11 +7,16 @@ import {
   getTestLinkToken,
 } from 'utils/testLinkToken';
 
-import {
+import AnswerSessionPageSaga, {
   createUserSession,
   fetchOrCreateUserSession,
 } from 'containers/AnswerSessionPage/saga';
-import { setTestRunFill } from 'containers/AnswerSessionPage/actions';
+import {
+  setTestRunFill,
+  submitAnswer,
+  submitAnswerFailure,
+  submitAnswerSuccess,
+} from 'containers/AnswerSessionPage/actions';
 
 const userSessionResponse = {
   data: {
@@ -91,8 +96,6 @@ describe('AnswerSessionPage saga — test-link token forwarding', () => {
     });
   });
 
-  // The only cover for the raw `meta.test_run` read, in a file that camelizes everywhere else:
-  // write `meta.testRun` instead and every other test stays green with the banner permanently dark.
   describe.each([
     ['createUserSession', createUserSession],
     ['fetchOrCreateUserSession', fetchOrCreateUserSession],
@@ -129,5 +132,58 @@ describe('AnswerSessionPage saga — test-link token forwarding', () => {
 
     it('reports no failure when no link was sent', async () =>
       runWithMeta(saga, false).put(setTestRunFill(false, false)).run());
+  });
+});
+
+describe('AnswerSessionPage saga — a rank order answer that is refused', () => {
+  const QUESTION_ID = 'q-rank';
+  const RANKED = [
+    { var: 'rank_sleep', value: '1' },
+    { var: 'rank_food', value: '2' },
+    { var: 'rank_exercise', value: '3' },
+  ];
+
+  const runSubmit = (answerBody, required) =>
+    expectSaga(AnswerSessionPageSaga)
+      .provide({
+        select: () => ({ [QUESTION_ID]: { answerBody } }),
+      })
+      .dispatch(
+        submitAnswer(
+          QUESTION_ID,
+          required,
+          'Question::RankOrder',
+          's-1',
+          'us-1',
+          false,
+        ),
+      );
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it('reports the message the API refused it with and goes nowhere', async () => {
+    jest.spyOn(axios, 'post').mockRejectedValue({
+      response: {
+        status: 422,
+        data: { message: 'Rank must be a permutation' },
+      },
+    });
+
+    await runSubmit(RANKED, true)
+      .put(submitAnswerFailure(QUESTION_ID, 'Rank must be a permutation'))
+      .not.put(submitAnswerSuccess(QUESTION_ID))
+      .silentRun();
+  });
+
+  it('never posts a required question the participant left untouched', async () => {
+    const post = jest.spyOn(axios, 'post');
+
+    await runSubmit([], true)
+      .not.put(submitAnswerSuccess(QUESTION_ID))
+      .silentRun();
+
+    expect(post).not.toHaveBeenCalled();
   });
 });
