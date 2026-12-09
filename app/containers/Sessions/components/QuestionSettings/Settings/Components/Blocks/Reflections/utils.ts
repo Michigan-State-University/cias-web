@@ -51,6 +51,20 @@ export const setUpReflections = (question: ReflectableQuestion) => {
 
       return reflections;
     }
+    case QuestionTypes.RANK_ORDER: {
+      const items = question.body.data.filter((item) => item.variable?.name);
+
+      return items.flatMap((item) =>
+        items.map((_, positionIndex) => ({
+          variable: item.variable.name,
+          value: `${positionIndex + 1}`,
+          payload: `${htmlToPlainText(item.payload)} - ${positionIndex + 1}`,
+          text: [],
+          sha256: [],
+          audio_urls: [],
+        })),
+      );
+    }
     default:
       return [];
   }

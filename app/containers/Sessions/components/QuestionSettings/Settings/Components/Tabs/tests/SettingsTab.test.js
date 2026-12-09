@@ -6,12 +6,16 @@
 
 import React from 'react';
 import { Provider } from 'react-redux';
-import { fireEvent, render } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
 import { DEFAULT_LOCALE } from 'i18n';
 
-import { singleQuestion } from 'models/Session/QuestionTypes';
+import {
+  singleQuestion,
+  rankOrderQuestion,
+  textboxQuestion,
+} from 'models/Session/QuestionTypes';
 import { formatMessage } from 'utils/intlOutsideReact';
 import { createTestStore } from 'utils/testUtils/storeUtils';
 
@@ -118,6 +122,61 @@ describe('<SettingsTab />', () => {
       const { container } = renderWithTimerSetting({ disabled: true });
 
       expect(getTimerSwitch(container)).toBeDisabled();
+    });
+  });
+
+  describe('Answer image size for rank order', () => {
+    const settingsWithoutSize = {
+      image: false,
+      title: true,
+      subtitle: true,
+      video: false,
+      narrator_skippable: false,
+      required: true,
+    };
+
+    const renderTab = (props = {}) =>
+      render(
+        <Provider store={store}>
+          <IntlProvider locale={DEFAULT_LOCALE}>
+            <MemoryRouter>
+              <SettingsTab
+                {...defaultProps}
+                type={rankOrderQuestion.id}
+                settings={settingsWithoutSize}
+                {...props}
+              />
+            </MemoryRouter>
+          </IntlProvider>
+        </Provider>,
+      );
+
+    it('Should render the image size picker with the medium default when the API sent no answer_image_size', () => {
+      renderTab();
+
+      expect(screen.getByText('Answer Image Size')).toBeInTheDocument();
+      expect(screen.getByText('Medium')).toBeInTheDocument();
+    });
+
+    it('Should keep an existing answer_image_size value', () => {
+      renderTab({
+        settings: { ...settingsWithoutSize, answer_image_size: 'large' },
+      });
+
+      expect(screen.getByText('Large')).toBeInTheDocument();
+      expect(screen.queryByText('Medium')).not.toBeInTheDocument();
+    });
+
+    it('Should render the required toggle', () => {
+      const { container } = renderTab();
+
+      expect(container.querySelector('input#required')).toBeEnabled();
+    });
+
+    it('Should NOT render the image size picker for a type outside the gate', () => {
+      renderTab({ type: textboxQuestion.id });
+
+      expect(screen.queryByText('Answer Image Size')).not.toBeInTheDocument();
     });
   });
 });
