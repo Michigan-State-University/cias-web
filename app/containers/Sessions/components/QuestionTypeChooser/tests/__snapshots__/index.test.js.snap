@@ -754,6 +754,29 @@ exports[`<QuestionTypeChooser /> should match the snapshot while being open 1`] 
             </div>
             <div
               class="c10"
+              data-cy="question-type-rankorder"
+            >
+              <div
+                class="c11"
+              >
+                <div
+                  class="c3"
+                >
+                  <div
+                    class="c14"
+                    opacity="1"
+                  />
+                  <p
+                    class="c13"
+                    font-weight="medium"
+                  >
+                    Rank Order
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div
+              class="c10"
               data-cy="question-type-freeresponse"
             >
               <div
