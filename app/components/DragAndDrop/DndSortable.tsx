@@ -6,8 +6,11 @@ import {
   DragOverlay,
   DragStartEvent,
   DragEndEvent,
+  Announcements,
+  SensorDescriptor,
+  SensorOptions,
 } from '@dnd-kit/core';
-import { SortableContext } from '@dnd-kit/sortable';
+import { SortableContext, SortingStrategy } from '@dnd-kit/sortable';
 
 import { DndSortableItem } from './DndSortableItem';
 import { reorderItems, selectId, selectIndex } from './utils';
@@ -27,6 +30,9 @@ type Props<T> = {
   itemTag?: ComponentType | keyof JSX.IntrinsicElements;
   itemProps?: object;
   overlayProps?: OverlayProps;
+  sensors?: SensorDescriptor<SensorOptions>[];
+  strategy?: SortingStrategy;
+  announcements?: Announcements;
 };
 
 const Component = <T,>({
@@ -38,6 +44,9 @@ const Component = <T,>({
   itemTag,
   itemProps,
   overlayProps,
+  sensors,
+  strategy,
+  announcements,
 }: Props<T>) => {
   const [draggableItem, setDraggableItem] = useState<{
     item: T;
@@ -99,14 +108,16 @@ const Component = <T,>({
       onDragEnd={handleDragEnd}
       onDragStart={handleDragStart}
       collisionDetection={closestCenter}
+      sensors={sensors}
+      announcements={announcements}
     >
-      <SortableContext items={ids}>
+      <SortableContext items={ids} strategy={strategy}>
         {items.map((item, index) => {
           const itemId = ids[index];
 
           return (
             <DndSortableItem
-              key={`sortable-item-${index}-${itemId}`}
+              key={`sortable-item-${itemId}`}
               item={item}
               id={itemId}
               index={index}
