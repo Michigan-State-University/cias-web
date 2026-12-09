@@ -8,7 +8,7 @@ import {
   phoneQuestion,
   thirdPartyQuestion,
   tlfbQuestion,
-  henryFordInitialScreen,
+  ehrInitialScreen,
 } from 'models/Session/QuestionTypes';
 import { getEditVariables } from 'models/Session/utils';
 
@@ -114,9 +114,9 @@ export const makeSelectPhoneQuestionExists = () =>
     substate.questions?.some((elem) => elem.type === phoneQuestion.id),
   );
 
-export const makeSelectHenryFordInitialScreenExists = () =>
+export const makeSelectEhrInitialScreenExists = () =>
   createSelector(selectQuestions, (substate) =>
-    substate.questions?.some((elem) => elem.type === henryFordInitialScreen.id),
+    substate.questions?.some((elem) => elem.type === ehrInitialScreen.id),
   );
 
 export const makeSelectLastCreatedQuestionId = () =>

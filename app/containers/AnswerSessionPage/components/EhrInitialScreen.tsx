@@ -1,46 +1,46 @@
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 
-import { HenryFordInitialScreenDTO } from 'models/Question';
+import { EhrInitialScreenDTO } from 'models/Question';
 import {
-  HfhsPatientData,
-  HfhsPatientDetail,
-  HfhsPatientDetailAnonymized,
-} from 'models/HfhsPatient';
+  EhrPatientData,
+  EhrPatientDetail,
+  EhrPatientDetailAnonymized,
+} from 'models/EhrPatient';
 
 import { RootState } from 'global/reducers';
 
-import HenryFordInitialScreenLayout from '../layouts/HenryFordInitialScreenLayout';
+import EhrInitialScreenLayout from '../layouts/EhrInitialScreenLayout';
 
 import { SharedProps } from '../types';
 import {
-  setHfhsPatientDetailAnonymized,
+  setEhrPatientDetailAnonymized,
   verifyPatientDataRequest,
   verifyQRCodeRequest,
 } from '../actions';
 import {
-  makeSelectHfhsPatientDetail,
-  makeSelectHfhsPatientDetailAnonymized,
+  makeSelectEhrPatientDetail,
+  makeSelectEhrPatientDetailAnonymized,
   makeSelectVerifyPatientDataState,
   makeSelectVerifyQRCodeState,
 } from '../selectors';
 
-const HenryFordInitialScreen = ({
+const EhrInitialScreen = ({
   isMobilePreview,
   isPreview,
   saveAnswer,
   disabled,
   continueButtonLoading,
-}: SharedProps<HenryFordInitialScreenDTO>) => {
+}: SharedProps<EhrInitialScreenDTO>) => {
   const dispatch = useDispatch();
 
-  const hfhsPatientDetail = useSelector<RootState, Nullable<HfhsPatientDetail>>(
-    makeSelectHfhsPatientDetail(),
+  const ehrPatientDetail = useSelector<RootState, Nullable<EhrPatientDetail>>(
+    makeSelectEhrPatientDetail(),
   );
-  const hfhsPatientDetailAnonymized = useSelector<
+  const ehrPatientDetailAnonymized = useSelector<
     RootState,
-    Nullable<HfhsPatientDetailAnonymized>
-  >(makeSelectHfhsPatientDetailAnonymized());
+    Nullable<EhrPatientDetailAnonymized>
+  >(makeSelectEhrPatientDetailAnonymized());
   const { loading, error } = useSelector(makeSelectVerifyPatientDataState());
   const { loading: qrVerifying, error: qrVerifyingError } = useSelector(
     makeSelectVerifyQRCodeState(),
@@ -51,20 +51,20 @@ const HenryFordInitialScreen = ({
   // The scan result must not outlive the screen (shared clinic devices).
   useEffect(
     () => () => {
-      dispatch(setHfhsPatientDetailAnonymized(null));
+      dispatch(setEhrPatientDetailAnonymized(null));
     },
     [],
   );
 
   useEffect(() => {
-    if (hfhsPatientDetailAnonymized) {
+    if (ehrPatientDetailAnonymized) {
       setShowPatientDataDisplay(true);
     }
-  }, [hfhsPatientDetailAnonymized]);
+  }, [ehrPatientDetailAnonymized]);
 
-  const patientDetailProvided = Boolean(hfhsPatientDetail);
+  const patientDetailProvided = Boolean(ehrPatientDetail);
 
-  const handleSubmitPatientData = (patientData: HfhsPatientData) => {
+  const handleSubmitPatientData = (patientData: EhrPatientData) => {
     if (isPreview || patientDetailProvided) {
       saveAnswer(false);
       return;
@@ -82,13 +82,13 @@ const HenryFordInitialScreen = ({
 
   const handleTogglePatientDataDisplay = () => {
     if (showPatientDataDisplay) {
-      dispatch(setHfhsPatientDetailAnonymized(null));
+      dispatch(setEhrPatientDetailAnonymized(null));
     }
     setShowPatientDataDisplay(!showPatientDataDisplay);
   };
 
   return (
-    <HenryFordInitialScreenLayout
+    <EhrInitialScreenLayout
       forceMobile={isMobilePreview}
       onSubmitPatientData={handleSubmitPatientData}
       onQRCodeScan={handleQRCodeScan}
@@ -96,8 +96,8 @@ const HenryFordInitialScreen = ({
       verifyingError={error}
       qrVerifying={qrVerifying}
       qrVerifyingError={qrVerifyingError}
-      hfhsPatientDetail={hfhsPatientDetail}
-      hfhsPatientDetailAnonymized={hfhsPatientDetailAnonymized}
+      ehrPatientDetail={ehrPatientDetail}
+      ehrPatientDetailAnonymized={ehrPatientDetailAnonymized}
       disabled={patientDetailProvided || disabled}
       onTogglePatientDataDisplay={handleTogglePatientDataDisplay}
       showPatientDataDisplay={showPatientDataDisplay}
@@ -105,4 +105,4 @@ const HenryFordInitialScreen = ({
   );
 };
 
-export default HenryFordInitialScreen;
+export default EhrInitialScreen;

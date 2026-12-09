@@ -8,7 +8,7 @@ import Box from 'components/Box';
 
 import { themeColors } from 'theme';
 import calculateTimeZone from 'utils/calculateTimeZone';
-import { getUTCTime, getUTCDateString } from 'utils/dateUtils';
+import { formatLocalDate, parseLocalDate } from 'utils/dateUtils';
 
 import Row from 'components/Row';
 import Column from 'components/Column';
@@ -23,7 +23,9 @@ const ExactDateOption = ({
   const timeInfoMessage = () =>
     `${formatMessage(messages.timeInfo)} ${calculateTimeZone()}`;
 
-  const onChange = (changeValue) => setValue(getUTCDateString(changeValue));
+  const onChange = (changeValue) => {
+    if (changeValue) setValue(formatLocalDate(changeValue));
+  };
 
   return (
     <Column>
@@ -38,7 +40,7 @@ const ExactDateOption = ({
             width={130}
             height={50}
             type="date"
-            value={value ? getUTCTime(new Date(value)) : null}
+            value={parseLocalDate(value)}
             onCheck={onChange}
             fontSize={15}
             minDate={new Date()}

@@ -22,8 +22,8 @@ export default defineMessages({
     id: `${scope}.third_party`,
     defaultMessage: 'Third Party Report',
   },
-  [reportFor.henryFordHealth]: {
+  [reportFor.ehr]: {
     id: `${scope}.henry_ford_health`,
-    defaultMessage: "Henry Ford Health's Report",
+    defaultMessage: '{siteName} Report',
   },
 });

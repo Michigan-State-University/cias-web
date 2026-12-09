@@ -53,7 +53,9 @@ jobs:
             SENTRY_DSN=
             SENTRY_ENV=build-check
             INTERVENTION_EXPORT_FEATURE_ENABLED=0
-            HFHS_INTEGRATION_FEATURE_ENABLED=0
+            EHR_SITE_NAME=Build Check Site
+            EHR_INTEGRATION_FEATURE_ENABLED=0
+            EHR_BARCODE_SCAN_FEATURE_ENABLED=0
             DISABLED_SMS_CAMPAIGN=
             ALLOWED_USERS_FOR_SMS_CAMPAIGNS=
           tags: cias-web:build-check
@@ -81,6 +83,12 @@ jobs:
               echo "✗ API_URL was NOT found in the JS bundle"
               echo "Contents of build/:"
               ls build/ | head -20
+              exit 1
+            fi
+            if grep -rqF "Build Check Site" build/; then
+              echo "✓ EHR_SITE_NAME was baked into the JS bundle, spaces intact"
+            else
+              echo "✗ EHR_SITE_NAME was NOT found in the JS bundle"
               exit 1
             fi
           '

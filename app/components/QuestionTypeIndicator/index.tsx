@@ -4,6 +4,7 @@ import { useIntl } from 'react-intl';
 import { QuestionTypes } from 'models/Session/QuestionTypes';
 import { QuestionTypes as QuestionTypesEnum } from 'models/Question';
 import questionTypesMessages from 'global/i18n/questionTypesMessages';
+import { getEhrSiteName } from 'utils/env';
 
 import { colors } from 'theme';
 import StyledCircle from 'components/Circle/StyledCircle';
@@ -42,7 +43,10 @@ const QuestionTypeIndicator = ({
         color={colors.manatee}
         whiteSpace="nowrap"
       >
-        {text ?? formatMessage(questionTypesMessages[type])}
+        {text ??
+          formatMessage(questionTypesMessages[type], {
+            siteName: getEhrSiteName(),
+          })}
       </Text>
     </Row>
   );

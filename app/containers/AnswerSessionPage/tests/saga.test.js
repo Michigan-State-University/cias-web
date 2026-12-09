@@ -7,11 +7,19 @@ import {
   getTestLinkToken,
 } from 'utils/testLinkToken';
 
-import {
+import AnswerSessionPageSaga, {
   createUserSession,
   fetchOrCreateUserSession,
+  verifyPatientData,
 } from 'containers/AnswerSessionPage/saga';
-import { setTestRunFill } from 'containers/AnswerSessionPage/actions';
+import {
+  fetchPreviousQuestionRequest,
+  nextQuestionRequest,
+  setEhrPatientDetail,
+  setTestRunFill,
+  verifyPatientDataRequest,
+  verifyPatientDataSuccess,
+} from 'containers/AnswerSessionPage/actions';
 
 const userSessionResponse = {
   data: {
@@ -129,5 +137,82 @@ describe('AnswerSessionPage saga — test-link token forwarding', () => {
 
     it('reports no failure when no link was sent', async () =>
       runWithMeta(saga, false).put(setTestRunFill(false, false)).run());
+  });
+});
+
+describe('AnswerSessionPage saga — EHR patient verification', () => {
+  const state = {
+    AnswerSessionPage: {
+      userSession: { id: 'us-1', sessionId: 's-1' },
+      currentQuestion: {
+        id: 'q-1',
+        type: 'Question::HenryFordInitial',
+        settings: { required: true },
+      },
+    },
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each(['hfhs_patient_detail', 'ehr_patient_detail'])(
+    'posts to /v1/ehr/verify and stores a %s response',
+    async (type) => {
+      const postSpy = jest.spyOn(axios, 'post').mockResolvedValue({
+        data: {
+          data: { id: 'pd-1', type, attributes: { first_name: 'Jane' } },
+        },
+      });
+
+      await expectSaga(
+        verifyPatientData,
+        verifyPatientDataRequest({ firstName: 'Jane' }),
+      )
+        .withState(state)
+        .put(setEhrPatientDetail({ id: 'pd-1', firstName: 'Jane' }))
+        .put(verifyPatientDataSuccess())
+        .run();
+
+      expect(postSpy).toHaveBeenCalledTimes(1);
+      expect(postSpy).toHaveBeenCalledWith('/v1/ehr/verify', {
+        ehr_patient_data: { first_name: 'Jane' },
+        session_id: 's-1',
+      });
+    },
+  );
+});
+
+// Read the wrong response key in the saga and the verified patient's details
+// are silently dropped: the initial screen shows an empty form again and every
+// other test stays green.
+describe('AnswerSessionPage saga — EHR patient detail sent with a question', () => {
+  const question = {
+    id: 'q-1',
+    type: 'question',
+    attributes: { type: 'Question::HenryFordInitial', body: { data: [] } },
+  };
+
+  afterEach(() => {
+    jest.restoreAllMocks();
+  });
+
+  it.each([
+    ['nextQuestion', nextQuestionRequest('us-1')],
+    ['fetchPreviousQuestion', fetchPreviousQuestionRequest('us-1', 'q-2')],
+  ])('%s stores the ehr_patient_detail from the response', (_name, action) => {
+    jest.spyOn(axios, 'get').mockResolvedValue({
+      data: {
+        data: question,
+        answer: null,
+        ehr_patient_detail: { first_name: 'Jane', phone_number: '555-0100' },
+      },
+    });
+
+    return expectSaga(AnswerSessionPageSaga)
+      .withState({})
+      .put(setEhrPatientDetail({ firstName: 'Jane', phoneNumber: '555-0100' }))
+      .dispatch(action)
+      .silentRun();
   });
 });

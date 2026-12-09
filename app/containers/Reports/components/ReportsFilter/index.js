@@ -6,6 +6,8 @@ import Text from 'components/Text';
 import Selector from 'components/Selector';
 import Checkbox from 'components/Checkbox';
 
+import { getEhrSiteName } from 'utils/env';
+
 import messages from './messages';
 
 export function ReportsFilter({
@@ -35,7 +37,9 @@ export function ReportsFilter({
                 checked={activeFilters.includes(option)}
               >
                 <Text fontSize={15} mr={15}>
-                  {formatMessage(messages[option])}
+                  {formatMessage(messages[option], {
+                    siteName: getEhrSiteName(),
+                  })}
                 </Text>
               </Checkbox>
             </Row>

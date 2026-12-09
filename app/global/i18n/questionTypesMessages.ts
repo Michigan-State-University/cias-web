@@ -81,13 +81,13 @@ export default defineMessages<QuestionTypes>({
     id: `${scope}.Question::TlfbQuestion`,
     defaultMessage: 'TLFB Questions',
   },
-  [QuestionTypes.HENRY_FORD_QUESTION]: {
+  [QuestionTypes.EHR_QUESTION]: {
     id: `${scope}.Question::HenryFord`,
-    defaultMessage: 'Henry Ford Question',
+    defaultMessage: '{siteName} Question',
   },
-  [QuestionTypes.HENRY_FORD_INITIAL]: {
+  [QuestionTypes.EHR_INITIAL]: {
     id: `${scope}.Question::HenryFordInitial`,
-    defaultMessage: 'Henry Ford Initial Screen',
+    defaultMessage: '{siteName} Initial Screen',
   },
   [QuestionTypes.SMS_QUESTION]: {
     id: `${scope}.Question::Sms`,

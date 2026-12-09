@@ -25,13 +25,13 @@ export default defineMessages({
     id: `${scope}.questionAvailableOncePerSession`,
     defaultMessage: 'This question is available only once per session',
   },
-  noHfhsAccess: {
-    id: `${scope}.noHfhsAccess`,
-    defaultMessage: 'This question requires Henry Ford access',
+  noEhrAccess: {
+    id: `${scope}.noEhrAccess`,
+    defaultMessage: 'This question requires {siteName} access',
   },
-  hfhsInitialScreenRequired: {
-    id: `${scope}.hfhsInitialScreenRequired`,
+  ehrInitialScreenRequired: {
+    id: `${scope}.ehrInitialScreenRequired`,
     defaultMessage:
-      'This question requires Henry Ford Initial Screen to be present in a session',
+      'This question requires {siteName} Initial Screen to be present in a session',
   },
 });

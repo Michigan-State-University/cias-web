@@ -10,6 +10,6 @@ export type ModalUIData = {
 };
 
 export type ThirdPartyToolsAccessFormValues = {
-  hfhsAccess: boolean;
+  ehrAccess: Nullable<boolean>;
   locationIds: string[];
 };
