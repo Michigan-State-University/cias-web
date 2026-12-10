@@ -37,6 +37,13 @@ export interface SingleQuestionData extends QuestionPayloadData<string> {
   originalText?: string;
 }
 
+export interface RankOrderQuestionData extends QuestionPayloadData<string> {
+  id?: string;
+  variable: { name: string };
+  imageId?: string;
+  originalText?: string;
+}
+
 export interface MultipleQuestionData extends QuestionPayloadData<string> {
   id?: string;
   variable: QuestionDataVariable;
@@ -97,6 +104,7 @@ export type HenryFordInitialScreenData = never;
 export type QuestionData =
   | SingleQuestionData
   | MultipleQuestionData
+  | RankOrderQuestionData
   | FreeResponseQuestionData
   | ThirdPartyReportQuestionData
   | NameQuestionData

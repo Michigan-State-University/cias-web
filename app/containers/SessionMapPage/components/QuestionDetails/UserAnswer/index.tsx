@@ -5,6 +5,7 @@ import {
   GridQuestionDTO,
   MultipleQuestionDTO,
   QuestionDTO,
+  RankOrderQuestionDTO,
   SingleQuestionDTO,
   SliderQuestionDTO,
   ThirdPartyReportQuestionDTO,
@@ -30,6 +31,7 @@ import ParticipantReportUserAnswer from './ParticipantReportUserAnswer';
 import SliderUserAnswer from './SliderUserAnswer';
 import ThirdPartyReportUserAnswer from './ThirdPartyReportUserAnswer';
 import PhoneUserAnswer from './PhoneUserAnswer';
+import RankOrderUserAnswer from './RankOrderUserAnswer';
 
 type Props = {
   question: QuestionDTO;
@@ -105,6 +107,13 @@ const UserAnswer = ({ question, answer }: Props): JSX.Element => {
         );
       case AnswerType.PHONE:
         return <PhoneUserAnswer answer={answer} />;
+      case AnswerType.RANK_ORDER:
+        return (
+          <RankOrderUserAnswer
+            question={question as RankOrderQuestionDTO}
+            answer={answer}
+          />
+        );
       default:
         return null;
     }

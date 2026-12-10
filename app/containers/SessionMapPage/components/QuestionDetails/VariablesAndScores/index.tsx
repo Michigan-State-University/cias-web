@@ -81,6 +81,19 @@ const VariablesAndScores = ({ question }: Props): JSX.Element => {
             key={`session-map-question-details-variable-${index}`}
           />
         ));
+      case QuestionTypes.RANK_ORDER: {
+        const rankedVariables = question.body.data
+          .map(({ variable }) => variable?.name)
+          .filter(Boolean);
+        const rankRange = `1 - ${rankedVariables.length}`;
+        return rankedVariables.map((name, index) => (
+          <VariableAndScoreChip
+            variable={name}
+            score={rankRange}
+            key={`session-map-question-details-variable-${index}`}
+          />
+        ));
+      }
       case QuestionTypes.GRID:
         const { rows, columns } = question.body.data[0].payload;
         return (

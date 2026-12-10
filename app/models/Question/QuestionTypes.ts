@@ -1,6 +1,7 @@
 export enum QuestionTypes {
   SINGLE = 'Question::Single',
   MULTIPLE = 'Question::Multiple',
+  RANK_ORDER = 'Question::RankOrder',
   FREE_RESPONSE = 'Question::FreeResponse',
   THIRD_PARTY = 'Question::ThirdParty',
   NAME = 'Question::Name',

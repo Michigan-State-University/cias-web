@@ -231,4 +231,29 @@ export default defineMessages({
     id: `${scope}.closeTab`,
     defaultMessage: 'Close Tab',
   },
+  rankOrderInstructions: {
+    id: `${scope}.rankOrderInstructions`,
+    defaultMessage:
+      'Put the items in your own order. Drag an item, or focus its reorder handle and sort it with the space bar and the arrow keys.',
+  },
+  moveUp: {
+    id: `${scope}.moveUp`,
+    defaultMessage: 'Move {item} up',
+  },
+  moveDown: {
+    id: `${scope}.moveDown`,
+    defaultMessage: 'Move {item} down',
+  },
+  rankPosition: {
+    id: `${scope}.rankPosition`,
+    defaultMessage: 'Position {position} of {total}: {item}',
+  },
+  rankMoved: {
+    id: `${scope}.rankMoved`,
+    defaultMessage: '{item} moved to position {position} of {total}.',
+  },
+  reorderHandle: {
+    id: `${scope}.reorderHandle`,
+    defaultMessage: 'Reorder {item}',
+  },
 });

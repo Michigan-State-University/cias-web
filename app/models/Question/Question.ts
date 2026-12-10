@@ -18,6 +18,7 @@ import {
   HenryFordInitialScreenSettings,
   InformationQuestionSettings,
   MultipleQuestionSettings,
+  RankOrderQuestionSettings,
   NameQuestionSettings,
   NumberQuestionSettings,
   ParticipantReportQuestionSettings,
@@ -34,6 +35,7 @@ import {
   QuestionBody,
   SingleQuestionBody,
   MultipleQuestionBody,
+  RankOrderQuestionBody,
   FreeResponseQuestionBody,
   ThirdPartyReportQuestionBody,
   NumberQuestionBody,
@@ -101,6 +103,13 @@ export type MultipleQuestion = GenericQuestion<
   MultipleQuestionSettings
 >;
 export type MultipleQuestionDTO = CamelToSnake<MultipleQuestion>;
+
+export type RankOrderQuestion = GenericQuestion<
+  QuestionTypes.RANK_ORDER,
+  RankOrderQuestionBody,
+  RankOrderQuestionSettings
+>;
+export type RankOrderQuestionDTO = CamelToSnake<RankOrderQuestion>;
 
 export type FreeResponseQuestion = GenericQuestion<
   QuestionTypes.FREE_RESPONSE,
@@ -264,6 +273,7 @@ export type HenryFordInitialScreenDTO = CamelToSnake<HenryFordInitialScreen>;
 export type Question =
   | SingleQuestion
   | MultipleQuestion
+  | RankOrderQuestion
   | FreeResponseQuestion
   | ThirdPartyReportQuestion
   | NameQuestion
