@@ -7,6 +7,7 @@ import {
   DragStartEvent,
   DragEndEvent,
   Announcements,
+  ScreenReaderInstructions,
   SensorDescriptor,
   SensorOptions,
 } from '@dnd-kit/core';
@@ -33,6 +34,8 @@ type Props<T> = {
   sensors?: SensorDescriptor<SensorOptions>[];
   strategy?: SortingStrategy;
   announcements?: Announcements;
+  screenReaderInstructions?: ScreenReaderInstructions;
+  itemRoleDescription?: string;
 };
 
 const Component = <T,>({
@@ -47,6 +50,8 @@ const Component = <T,>({
   sensors,
   strategy,
   announcements,
+  screenReaderInstructions,
+  itemRoleDescription,
 }: Props<T>) => {
   const [draggableItem, setDraggableItem] = useState<{
     item: T;
@@ -110,6 +115,7 @@ const Component = <T,>({
       collisionDetection={closestCenter}
       sensors={sensors}
       announcements={announcements}
+      screenReaderInstructions={screenReaderInstructions}
     >
       <SortableContext items={ids} strategy={strategy}>
         {items.map((item, index) => {
@@ -123,6 +129,7 @@ const Component = <T,>({
               index={index}
               tag={itemTag}
               itemProps={itemProps}
+              roleDescription={itemRoleDescription}
             >
               {children}
             </DndSortableItem>

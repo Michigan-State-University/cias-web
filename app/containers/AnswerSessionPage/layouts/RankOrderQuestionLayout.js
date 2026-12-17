@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import PropTypes from 'prop-types';
 import { useIntl } from 'react-intl';
-import { MdArrowDownward, MdArrowUpward } from 'react-icons/md';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
 } from '@dnd-kit/core';
@@ -13,15 +14,16 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 
-import ReorderIcon from 'assets/svg/reorder-hand.svg';
+import ReorderIcon from 'assets/svg/reorder-hand-dark.svg';
 import Box from 'components/Box';
 import Column from 'components/Column';
 import Img from 'components/Img';
 import Row from 'components/Row';
 import Text, { HiddenText } from 'components/Text';
-import StyledTextButton from 'components/Button/StyledTextButton';
+import MoveItemButton from 'components/Button/MoveItemButton';
 import { DndSortable } from 'components/DragAndDrop';
 import { reorder } from 'utils/reorder';
+import { htmlToPlainText } from 'utils/htmlToPlainText';
 import { getAnswerImageSize } from 'utils/getAnswerImageSize';
 import { themeColors } from 'theme';
 
@@ -29,6 +31,17 @@ import AnswerContent from '../components/AnswerContent';
 import messages from './messages';
 
 const EMPTY_ANSWER_IMAGES = [];
+
+const MotionRow = motion(Row);
+
+const ROW_TRANSITION = { duration: 0.2 };
+
+const rowStyle = (disabled) => ({
+  touchAction: 'manipulation',
+  userSelect: 'none',
+  WebkitTouchCallout: 'none',
+  cursor: disabled ? 'default' : 'grab',
+});
 
 const RankOrderQuestionLayout = ({
   items,
@@ -40,16 +53,39 @@ const RankOrderQuestionLayout = ({
   dynamicElementsDirection,
 }) => {
   const { formatMessage } = useIntl();
+  const shouldReduceMotion = useReducedMotion();
   const [announcement, setAnnouncement] = useState('');
   const [focusAfterMove, setFocusAfterMove] = useState(null);
   const moveButtons = useRef({});
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(TouchSensor, {
+      activationConstraint: { delay: 250, tolerance: 5 },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     }),
   );
+
+  const imageById = useMemo(
+    () => new Map(answerImages.map((image) => [image.answer_id, image])),
+    [answerImages],
+  );
+
+  const labels = useMemo(
+    () =>
+      new Map(
+        items.map((item) => [
+          item.id,
+          htmlToPlainText(item.payload ?? '').trim() ||
+            imageById.get(item.id)?.alt?.trim() ||
+            '',
+        ]),
+      ),
+    [items, imageById],
+  );
+  const labelOf = (item) => labels.get(item.id) ?? '';
 
   const move = (fromIndex, toIndex, direction) => {
     if (disabled) return;
@@ -58,7 +94,7 @@ const RankOrderQuestionLayout = ({
     const moved = items[fromIndex];
     setAnnouncement(
       formatMessage(messages.rankMoved, {
-        item: moved.payload,
+        item: labelOf(moved),
         position: toIndex + 1,
         total: items.length,
       }),
@@ -90,18 +126,22 @@ const RankOrderQuestionLayout = ({
     [answerImageSize, isMobile],
   );
 
+  const screenReaderInstructions = useMemo(
+    () => ({
+      draggable: formatMessage(messages.rankOrderDragInstructions),
+    }),
+    [formatMessage],
+  );
+
   const announcements = useMemo(() => {
-    const byId = new Map(
-      items.map((item, index) => [
-        item.id,
-        { label: item.payload, position: index + 1 },
-      ]),
+    const positionById = new Map(
+      items.map((item, index) => [item.id, index + 1]),
     );
 
     const announce = (message, movedId, landingId = movedId) =>
       formatMessage(message, {
-        item: byId.get(movedId)?.label ?? '',
-        position: byId.get(landingId)?.position ?? 0,
+        item: labels.get(movedId) ?? '',
+        position: positionById.get(landingId) ?? 0,
         total: items.length,
       });
 
@@ -112,7 +152,7 @@ const RankOrderQuestionLayout = ({
       onDragEnd: (id) => announce(messages.rankMoved, id),
       onDragCancel: (id) => announce(messages.rankPosition, id),
     };
-  }, [items, formatMessage]);
+  }, [items, labels, formatMessage]);
 
   return (
     <Column dir={dynamicElementsDirection}>
@@ -132,71 +172,101 @@ const RankOrderQuestionLayout = ({
           sensors={sensors}
           strategy={verticalListSortingStrategy}
           announcements={announcements}
+          screenReaderInstructions={screenReaderInstructions}
+          itemRoleDescription={formatMessage(messages.rankOrderRoleDescription)}
+          overlayProps={{ renderOverlayInPortal: true }}
           itemTag="li"
         >
-          {({ item, index, dragHandleProps }) => (
-            <Row
-              align="center"
-              gap={12}
-              padding={12}
-              mb={8}
-              bg={themeColors.highlight}
-              borderRadius="8px"
-            >
-              <Img
-                src={ReorderIcon}
-                alt=""
-                {...dragHandleProps}
-                aria-label={formatMessage(messages.reorderHandle, {
-                  item: item.payload,
-                })}
-                style={{ touchAction: 'none', cursor: 'grab' }}
-              />
-              <Text fontWeight="bold" aria-hidden="true">
-                {index + 1}
-              </Text>
-              <Column flex={1}>
-                <AnswerContent
-                  answerImage={answerImages.find(
-                    ({ answer_id: answerId }) => answerId === item.id,
-                  )}
-                  payload={item.payload}
-                  index={index}
-                  imageSize={imageSize}
+          {({ item, index, dragHandleProps, isOverlay }) => {
+            const { onMouseDown, onTouchStart, ...handleProps } =
+              dragHandleProps;
+
+            return (
+              <MotionRow
+                layout={!shouldReduceMotion && !isOverlay && 'position'}
+                layoutDependency={index}
+                transition={ROW_TRANSITION}
+                aria-hidden={isOverlay || undefined}
+                onMouseDown={disabled ? undefined : onMouseDown}
+                onTouchStart={disabled ? undefined : onTouchStart}
+                style={rowStyle(disabled)}
+                align="center"
+                gap={12}
+                padding={12}
+                mb={8}
+                bg={themeColors.highlight}
+                borderRadius="8px"
+              >
+                {!isOverlay && (
+                  <>
+                    <HiddenText
+                      aria-hidden="true"
+                      id={`rank-order-handle-label-${item.id}`}
+                    >
+                      {formatMessage(messages.reorderHandle, {
+                        item: labelOf(item),
+                      })}
+                    </HiddenText>
+                    <HiddenText
+                      aria-hidden="true"
+                      id={`rank-order-up-label-${item.id}`}
+                    >
+                      {formatMessage(messages.moveUp, { item: labelOf(item) })}
+                    </HiddenText>
+                    <HiddenText
+                      aria-hidden="true"
+                      id={`rank-order-down-label-${item.id}`}
+                    >
+                      {formatMessage(messages.moveDown, {
+                        item: labelOf(item),
+                      })}
+                    </HiddenText>
+                  </>
+                )}
+                <Img
+                  src={ReorderIcon}
+                  alt=""
+                  {...handleProps}
+                  aria-labelledby={`rank-order-handle-label-${item.id}`}
                 />
-              </Column>
-              <StyledTextButton
-                type="button"
-                ref={(node) => {
-                  moveButtons.current[`${item.id}-up`] = node;
-                }}
-                disabled={disabled || index === 0}
-                color={themeColors.text}
-                showFocus
-                aria-label={formatMessage(messages.moveUp, {
-                  item: item.payload,
-                })}
-                onClick={() => move(index, index - 1, 'up')}
-              >
-                <MdArrowUpward size={20} color={themeColors.text} />
-              </StyledTextButton>
-              <StyledTextButton
-                type="button"
-                ref={(node) => {
-                  moveButtons.current[`${item.id}-down`] = node;
-                }}
-                disabled={disabled || index === items.length - 1}
-                color={themeColors.text}
-                showFocus
-                aria-label={formatMessage(messages.moveDown, {
-                  item: item.payload,
-                })}
-                onClick={() => move(index, index + 1, 'down')}
-              >
-                <MdArrowDownward size={20} color={themeColors.text} />
-              </StyledTextButton>
-            </Row>
-          )}
+                <Text fontWeight="bold" aria-hidden="true">
+                  {index + 1}
+                </Text>
+                <Column flex={1}>
+                  <AnswerContent
+                    answerImage={answerImages.find(
+                      ({ answer_id: answerId }) => answerId === item.id,
+                    )}
+                    payload={item.payload}
+                    index={index}
+                    imageSize={imageSize}
+                  />
+                </Column>
+                {!isOverlay && (
+                  <>
+                    <MoveItemButton
+                      direction="up"
+                      buttonRef={(node) => {
+                        moveButtons.current[`${item.id}-up`] = node;
+                      }}
+                      disabled={disabled || index === 0}
+                      aria-labelledby={`rank-order-up-label-${item.id}`}
+                      onClick={() => move(index, index - 1, 'up')}
+                    />
+                    <MoveItemButton
+                      direction="down"
+                      buttonRef={(node) => {
+                        moveButtons.current[`${item.id}-down`] = node;
+                      }}
+                      disabled={disabled || index === items.length - 1}
+                      aria-labelledby={`rank-order-down-label-${item.id}`}
+                      onClick={() => move(index, index + 1, 'down')}
+                    />
+                  </>
+                )}
+              </MotionRow>
+            );
+          }}
         </DndSortable>
       </Box>
 

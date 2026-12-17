@@ -256,4 +256,13 @@ export default defineMessages({
     id: `${scope}.reorderHandle`,
     defaultMessage: 'Reorder {item}',
   },
+  rankOrderDragInstructions: {
+    id: `${scope}.rankOrderDragInstructions`,
+    defaultMessage:
+      'Press the space bar to pick up the item. Use the up and down arrow keys to move it, then press the space bar again to drop it, or press escape to cancel.',
+  },
+  rankOrderRoleDescription: {
+    id: `${scope}.rankOrderRoleDescription`,
+    defaultMessage: 'reorder handle',
+  },
 });

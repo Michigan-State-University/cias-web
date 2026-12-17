@@ -16,8 +16,12 @@ const es = load('es');
 const ar = load('ar');
 
 const layoutKeys = [
+  'moveDown',
+  'moveUp',
   'rankMoved',
+  'rankOrderDragInstructions',
   'rankOrderInstructions',
+  'rankOrderRoleDescription',
   'rankPosition',
   'reorderHandle',
 ];
@@ -29,8 +33,8 @@ const expected = [
 ];
 
 describe('Rank Order translations', () => {
-  it('has 12 expected messages', () => {
-    expect(expected).toHaveLength(12);
+  it('has 16 expected messages', () => {
+    expect(expected).toHaveLength(16);
   });
 
   it('en.json carries the code defaultMessage', () => {
