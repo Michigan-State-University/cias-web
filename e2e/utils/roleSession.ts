@@ -59,5 +59,9 @@ export const openAsRole = async (
 export const roleAccountIndex = (parallelIndex: number): number => {
   const count = parseInt(process.env.E2E_WORKER_COUNT || '5', 10);
   const offset = parseInt(process.env.E2E_ACCOUNT_OFFSET || '0', 10);
-  return (offset + parallelIndex) % count;
+  const authenticated = Math.min(
+    parseInt(process.env.E2E_ROLE_ACCOUNTS_NEEDED || '3', 10),
+    count,
+  );
+  return (offset + (parallelIndex % authenticated)) % count;
 };
