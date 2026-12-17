@@ -55,6 +55,13 @@ describe('getAncestorIds', () => {
     expect(getAncestorIds(tree, 'root')).toEqual([]);
     expect(getAncestorIds(tree, null)).toEqual([]);
   });
+
+  it('stops on a parent chain that loops back on itself', () => {
+    const left = folder({ id: 'left', name: 'Left', parentId: 'right' });
+    const right = folder({ id: 'right', name: 'Right', parentId: 'left' });
+
+    expect(getAncestorIds([left, right], 'left')).toEqual(['right', 'left']);
+  });
 });
 
 describe('flattenFolderTree', () => {
@@ -189,6 +196,13 @@ describe('getFolderPath', () => {
 
   it('stops at an ancestor that is not in the list', () => {
     expect(getFolderPath([grandchild], grandchild)).toEqual('Grandchild');
+  });
+
+  it('stops on a parent chain that loops back on itself', () => {
+    const left = folder({ id: 'left', name: 'Left', parentId: 'right' });
+    const right = folder({ id: 'right', name: 'Right', parentId: 'left' });
+
+    expect(getFolderPath([left, right], left)).toEqual('Right / Left');
   });
 });
 
