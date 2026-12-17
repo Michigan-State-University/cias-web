@@ -3,6 +3,7 @@ import { readFile } from 'fs/promises';
 import { Page } from '@playwright/test';
 
 import { test, expect } from '../fixtures/test';
+import { waitForApiResponse } from '../utils/waitForApiResponse';
 import { DashboardPage, InterventionPage, SessionPage } from '../pages';
 
 const ANSWERS_URL = /\/v1\/user_sessions\/[^/]+\/answers/;
@@ -30,6 +31,18 @@ const createRankOrderSession = async (page: Page) => {
   return { interventionId, sessionId, sessionVariable, sessionPage };
 };
 
+const answerPosted = (page: Page) =>
+  waitForApiResponse(page, {
+    urlIncludes: ['/user_sessions/', '/answers'],
+    method: 'POST',
+    status: 201,
+  });
+
+const itemEditor = (page: Page, index: number) =>
+  page.locator(
+    `[data-cy="rank-order-item-input-${index}"] .ql-editor[contenteditable="true"]`,
+  );
+
 const savedWith = (page: Page, variable: string) =>
   page.waitForResponse(
     (response) =>
@@ -48,7 +61,9 @@ const fillItems = async (page: Page) => {
     const variable = `rank_${item.toLowerCase()}`;
     const saved = savedWith(page, variable);
 
-    await page.locator(`[data-cy="rank-order-item-input-${index}"]`).fill(item);
+    const editor = itemEditor(page, index);
+    await editor.click();
+    await editor.fill(item);
     await page
       .locator(`[data-cy="rank-order-variable-input-${index}"]`)
       .fill(variable);
@@ -72,7 +87,9 @@ const openParticipantScreen = async (page: Page) => {
   await expect(startButton).toBeVisible({ timeout: 30_000 });
   await startButton.click();
 
-  await expect(previewPage.getByText('Sleep')).toBeVisible({ timeout: 30_000 });
+  await expect(previewPage.getByText('Sleep', { exact: true })).toBeVisible({
+    timeout: 30_000,
+  });
 
   return previewPage;
 };
@@ -103,9 +120,7 @@ test.describe('Rank Order screen', () => {
     await fillItems(page);
 
     await expect(page.getByText('Rank Order').first()).toBeVisible();
-    await expect(
-      page.locator('[data-cy="rank-order-item-input-2"]'),
-    ).toHaveValue('Exercise');
+    await expect(itemEditor(page, 2)).toHaveText('Exercise');
   });
 
   test('a participant who touches nothing still saves the authored order', async ({
@@ -116,14 +131,11 @@ test.describe('Rank Order screen', () => {
 
     const previewPage = await openParticipantScreen(page);
 
-    const answerPost = previewPage.waitForRequest(
-      (request) =>
-        ANSWERS_URL.test(request.url()) && request.method() === 'POST',
-    );
+    const answerResponse = answerPosted(previewPage);
 
     await previewPage.locator('[data-cy="continue-button"]').click();
 
-    const body = (await answerPost).postDataJSON();
+    const body = (await answerResponse).request().postDataJSON();
     expect(body.answer.body.data).toEqual([
       { var: 'rank_sleep', value: '1' },
       { var: 'rank_food', value: '2' },
@@ -139,16 +151,13 @@ test.describe('Rank Order screen', () => {
 
     const previewPage = await openParticipantScreen(page);
 
-    const answerPost = previewPage.waitForRequest(
-      (request) =>
-        ANSWERS_URL.test(request.url()) && request.method() === 'POST',
-    );
+    const answerResponse = answerPosted(previewPage);
 
     await sortSleepDown(previewPage);
 
     await previewPage.locator('[data-cy="continue-button"]').click();
 
-    const body = (await answerPost).postDataJSON();
+    const body = (await answerResponse).request().postDataJSON();
     expect(body.answer.body.data).toEqual([
       { var: 'rank_food', value: '1' },
       { var: 'rank_sleep', value: '2' },

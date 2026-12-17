@@ -9,6 +9,7 @@ import { MdOutlineHideImage } from 'react-icons/md';
 import { LuImage } from 'react-icons/lu';
 
 import ReorderIcon from 'assets/svg/reorder-hand.svg';
+import questionMark from 'assets/svg/grey-question-mark.svg';
 import bin from 'assets/svg/bin-red.svg';
 import {
   makeSelectSelectedQuestion,
@@ -30,11 +31,16 @@ import Img from 'components/Img';
 import PlusCircle from 'components/Circle/PlusCircle';
 import Row from 'components/Row';
 import Text from 'components/Text';
+import MoveItemButton from 'components/Button/MoveItemButton';
 import OriginalTextHover from 'components/OriginalTextHover';
 import { BadgeInput } from 'components/Input/BadgeInput';
 import { DndSortable } from 'components/DragAndDrop';
 import { ModalType, useModal } from 'components/Modal';
+import Tooltip from 'components/Tooltip';
 import { getAnswerImageSize } from 'utils/getAnswerImageSize';
+import { reorder } from 'utils/reorder';
+
+import { withPayload, withVariableName } from './itemEdits';
 
 import AnswerImageUploadModal from '../AnswerImageUpload';
 import questionImageMessages from '../../QuestionImage/messages';
@@ -91,6 +97,13 @@ const RankOrderQuestion = ({
   const getOriginalAnswerImageText = (answerId) =>
     getOriginalAnswerImageTextHelper(originalText, answerId);
 
+  const moveItem = (fromIndex, toIndex) => {
+    const { data } = selectedQuestion.body;
+    if (toIndex < 0 || toIndex >= data.length) return;
+
+    reorderItems(reorder(data, fromIndex, toIndex));
+  };
+
   const onDragEnd = (_, items, hasChanged) => {
     if (!hasChanged) return;
 
@@ -99,7 +112,6 @@ const RankOrderQuestion = ({
 
   return (
     <Column mt={10}>
-      <Text>{formatMessage(messages.rankHint)}</Text>
       <DndSortable
         onDragEnd={onDragEnd}
         items={selectedQuestion.body.data}
@@ -190,23 +202,22 @@ const RankOrderQuestion = ({
                         text={item?.original_text}
                         hidden={isNarratorTab}
                       >
-                        <FlexibleWidthApprovableInput
-                          fontSize={18}
-                          type="singleline"
-                          placeholder={formatMessage(messages.itemPlaceholder)}
-                          value={item.payload}
-                          onCheck={(newTitle) =>
-                            updateItem(index, {
-                              ...item,
-                              payload: newTitle,
-                            })
-                          }
-                          disabled={isNarratorTabOrEditNotPossible}
-                          emptyWidth={105}
-                          styles={{
-                            'data-cy': `rank-order-item-input-${index}`,
-                          }}
-                        />
+                        <Box data-cy={`rank-order-item-input-${index}`}>
+                          <FlexibleWidthApprovableInput
+                            fontSize={18}
+                            type="singleline"
+                            placeholder={formatMessage(
+                              messages.itemPlaceholder,
+                            )}
+                            value={item.payload}
+                            onCheck={(newTitle) =>
+                              updateItem(index, withPayload(item, newTitle))
+                            }
+                            richText
+                            disabled={isNarratorTabOrEditNotPossible}
+                            emptyWidth={170}
+                          />
+                        </Box>
                       </OriginalTextHover>
                     </Column>
                   </Row>
@@ -266,6 +277,30 @@ const RankOrderQuestion = ({
                           />
                         </Box>
                       )}
+                    {!isNarratorTabOrEditNotPossible && (
+                      <>
+                        <MoveItemButton
+                          direction="up"
+                          disabled={index === 0}
+                          marginInlineEnd={8}
+                          aria-label={formatMessage(messages.moveItemUp, {
+                            index: index + 1,
+                          })}
+                          onClick={() => moveItem(index, index - 1)}
+                        />
+                        <MoveItemButton
+                          direction="down"
+                          disabled={
+                            index === selectedQuestion.body.data.length - 1
+                          }
+                          marginInlineEnd={8}
+                          aria-label={formatMessage(messages.moveItemDown, {
+                            index: index + 1,
+                          })}
+                          onClick={() => moveItem(index, index + 1)}
+                        />
+                      </>
+                    )}
                     <Box
                       onClick={() => removeItem(index)}
                       hidden={
@@ -292,10 +327,7 @@ const RankOrderQuestion = ({
                     value={item.variable?.name ?? ''}
                     color={colors.jungleGreen}
                     onBlur={(val) =>
-                      updateItem(index, {
-                        ...item,
-                        variable: { ...item.variable, name: val },
-                      })
+                      updateItem(index, withVariableName(item, val))
                     }
                     autoComplete="off"
                   />
@@ -321,6 +353,13 @@ const RankOrderQuestion = ({
             </Row>
           </Box>
         </HoverableBox>
+        <Tooltip
+          id="rank-order-hint"
+          ml={8}
+          icon={questionMark}
+          text={formatMessage(messages.rankHint)}
+          data-cy="rank-order-hint-icon"
+        />
       </Row>
       <ImageModal />
     </Column>

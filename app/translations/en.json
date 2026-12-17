@@ -1711,6 +1711,8 @@
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.addImageIconAlt": "Add image to answer {index}",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.deleteImageIconAlt": "Delete image from answer {index}",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.itemPlaceholder": "Enter item to rank",
+  "app.containers.Sessions.components.QuestionData.RankOrderQuestion.moveItemDown": "Move item {index} down",
+  "app.containers.Sessions.components.QuestionData.RankOrderQuestion.moveItemUp": "Move item {index} up",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.rankHint": "Participants will drag these items into their own order. Position 1 is the top.",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.reorderIconAlt": "Reorder icon {index}",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.uploadAnswerImage": "Upload Answer Image",

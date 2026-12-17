@@ -29,6 +29,14 @@ export default defineMessages({
     id: `${scope}.addImageIconAlt`,
     defaultMessage: 'Add image to answer {index}',
   },
+  moveItemUp: {
+    id: `${scope}.moveItemUp`,
+    defaultMessage: 'Move item {index} up',
+  },
+  moveItemDown: {
+    id: `${scope}.moveItemDown`,
+    defaultMessage: 'Move item {index} down',
+  },
   deleteImageIconAlt: {
     id: `${scope}.deleteImageIconAlt`,
     defaultMessage: 'Delete image from answer {index}',

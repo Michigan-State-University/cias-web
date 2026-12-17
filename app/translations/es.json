@@ -1711,6 +1711,8 @@
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.addImageIconAlt": "",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.deleteImageIconAlt": "",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.itemPlaceholder": "",
+  "app.containers.Sessions.components.QuestionData.RankOrderQuestion.moveItemDown": "",
+  "app.containers.Sessions.components.QuestionData.RankOrderQuestion.moveItemUp": "",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.rankHint": "",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.reorderIconAlt": "",
   "app.containers.Sessions.components.QuestionData.RankOrderQuestion.uploadAnswerImage": "",

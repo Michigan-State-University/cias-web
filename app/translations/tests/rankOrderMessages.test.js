@@ -33,8 +33,8 @@ const expected = [
 ];
 
 describe('Rank Order translations', () => {
-  it('has 16 expected messages', () => {
-    expect(expected).toHaveLength(16);
+  it('has 18 expected messages', () => {
+    expect(expected).toHaveLength(18);
   });
 
   it('en.json carries the code defaultMessage', () => {
