@@ -48,7 +48,6 @@ describe('deleteFolder saga', () => {
     ) as any;
 
     expect(success.payload.action.payload).toEqual({
-      folderId: 'root',
       deletedIds: ['root', 'child', 'grandchild'],
     });
   });

@@ -77,10 +77,7 @@ describe('folders reducer', () => {
       fetchFoldersSuccess([createFolder('1', 'Alpha')], []),
     );
 
-    const state = foldersReducer(
-      stateWithFolders,
-      deleteFolderSuccess('1', ['1']),
-    );
+    const state = foldersReducer(stateWithFolders, deleteFolderSuccess(['1']));
 
     expect(state.folders).toEqual([]);
   });
@@ -160,7 +157,7 @@ describe('folders reducer', () => {
 
     const state = foldersReducer(
       stateWithFolders,
-      deleteFolderSuccess('1', ['1', '2', '3']),
+      deleteFolderSuccess(['1', '2', '3']),
     );
 
     expect(state.folders.map(({ id }) => id)).toEqual(['4']);

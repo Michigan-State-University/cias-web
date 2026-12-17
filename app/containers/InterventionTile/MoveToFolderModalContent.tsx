@@ -16,7 +16,7 @@ import {
 
 import {
   fetchFoldersRequest,
-  makeSelectFolders,
+  selectFolders,
   makeSelectFoldersLoader,
   makeSelectOrganizationFolders,
   makeSelectPersonalFolders,
@@ -62,7 +62,7 @@ export const MoveToFolderModalContent: FC<Props> = ({
   const selectPersonalFolders = useMemo(makeSelectPersonalFolders, []);
   const selectOrganizationFolders = useMemo(makeSelectOrganizationFolders, []);
 
-  const folders = useSelector(makeSelectFolders());
+  const folders = useSelector(selectFolders);
   const personalFolders = useSelector(selectPersonalFolders);
   const organizationFolders = useSelector(selectOrganizationFolders);
   const foldersLoading = useSelector(makeSelectFoldersLoader('fetchFolders'));

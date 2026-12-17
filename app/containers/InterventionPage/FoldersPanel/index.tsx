@@ -24,7 +24,7 @@ import {
   deleteFolderRequest,
   fetchFoldersRequest,
   makeSelectFolderOrganizations,
-  makeSelectFolders,
+  selectFolders,
   makeSelectFoldersError,
   makeSelectFoldersLoader,
   makeSelectOrganizationFolders,
@@ -90,7 +90,7 @@ export const FoldersPanel: FC<Props> = ({
   const selectPersonalFolders = useMemo(makeSelectPersonalFolders, []);
   const selectOrganizationFolders = useMemo(makeSelectOrganizationFolders, []);
 
-  const folders = useSelector(makeSelectFolders());
+  const folders = useSelector(selectFolders);
   const personalFolders = useSelector(selectPersonalFolders);
   const organizationFolders = useSelector(selectOrganizationFolders);
   const organizations = useSelector(makeSelectFolderOrganizations());

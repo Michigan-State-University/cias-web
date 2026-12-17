@@ -18,12 +18,10 @@ import {
   FETCH_FOLDERS_SUCCESS,
   MOVE_FOLDER_REQUEST,
   MOVE_FOLDER_SUCCESS,
-  MOVE_INTERVENTION_TO_FOLDER_ERROR,
   MOVE_INTERVENTION_TO_FOLDER_REQUEST,
   MOVE_INTERVENTION_TO_FOLDER_SUCCESS,
   REFRESH_FOLDER_COUNTS_REQUEST,
   REFRESH_FOLDER_COUNTS_SUCCESS,
-  REMOVE_INTERVENTION_FROM_FOLDER_ERROR,
   REMOVE_INTERVENTION_FROM_FOLDER_REQUEST,
   REMOVE_INTERVENTION_FROM_FOLDER_SUCCESS,
   RENAME_FOLDER_ERROR,
@@ -87,8 +85,7 @@ export const deleteFolderRequest = createAction(
 );
 export const deleteFolderSuccess = createAction(
   DELETE_FOLDER_SUCCESS,
-  (action) => (folderId: string, deletedIds: string[]) =>
-    action({ folderId, deletedIds }),
+  (action) => (deletedIds: string[]) => action({ deletedIds }),
 );
 export const moveFolderRequest = createAction(
   MOVE_FOLDER_REQUEST,
@@ -110,10 +107,6 @@ export const moveInterventionToFolderSuccess = createAction(
     (interventionId: string, interventionFolders: InterventionFoldersMap) =>
       action({ interventionId, interventionFolders }),
 );
-export const moveInterventionToFolderError = createAction(
-  MOVE_INTERVENTION_TO_FOLDER_ERROR,
-  (action) => (interventionId: string) => action({ interventionId }),
-);
 
 export const removeInterventionFromFolderRequest = createAction(
   REMOVE_INTERVENTION_FROM_FOLDER_REQUEST,
@@ -125,10 +118,6 @@ export const removeInterventionFromFolderSuccess = createAction(
   (action) =>
     (interventionId: string, interventionFolders: InterventionFoldersMap) =>
       action({ interventionId, interventionFolders }),
-);
-export const removeInterventionFromFolderError = createAction(
-  REMOVE_INTERVENTION_FROM_FOLDER_ERROR,
-  (action) => (interventionId: string) => action({ interventionId }),
 );
 
 /**

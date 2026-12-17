@@ -5,7 +5,6 @@ import { toast } from 'react-toastify';
 import { formatApiErrorMessage } from 'utils/formatApiErrorMessage';
 
 import {
-  moveInterventionToFolderError,
   moveInterventionToFolderRequest,
   moveInterventionToFolderSuccess,
   refreshFolderCountsRequest,
@@ -34,7 +33,6 @@ export function* moveInterventionToFolder({
     // The folder counters come from the server, not from a local delta.
     yield put(refreshFolderCountsRequest());
   } catch (error) {
-    yield put(moveInterventionToFolderError(interventionId));
     yield call(
       toast.error,
       formatApiErrorMessage(error, messages.moveInterventionToFolderError),

@@ -7,18 +7,17 @@ import { FolderScope } from 'models/Folder';
 import { initialState } from './reducer';
 import { FoldersState } from './types';
 
-const selectFolders = ({ folders }: RootState): FoldersState =>
+const selectFoldersSlice = ({ folders }: RootState): FoldersState =>
   folders || initialState;
 
 // Keyed on the folder list alone - selecting the whole slice would recompute
 // (and return a new array from) the scope filters on every loader or error flip.
 const selectFolderList = createSelector(
-  selectFolders,
+  selectFoldersSlice,
   ({ folders }) => folders,
 );
 
-export const makeSelectFolders = () =>
-  createSelector(selectFolderList, (folders) => folders);
+export const selectFolders = selectFolderList;
 
 export const makeSelectPersonalFolders = () =>
   createSelector(selectFolderList, (folders) =>
@@ -31,23 +30,23 @@ export const makeSelectOrganizationFolders = () =>
   );
 
 export const makeSelectFolderOrganizations = () =>
-  createSelector(selectFolders, ({ organizations }) => organizations);
+  createSelector(selectFoldersSlice, ({ organizations }) => organizations);
 
 export const makeSelectFoldersStates = () =>
-  createSelector(selectFolders, ({ foldersStates }) => foldersStates);
+  createSelector(selectFoldersSlice, ({ foldersStates }) => foldersStates);
 
 export const makeSelectFoldersLoader = <
   K extends keyof FoldersState['loaders'],
 >(
   loaderName: K,
-) => createSelector(selectFolders, ({ loaders }) => loaders[loaderName]);
+) => createSelector(selectFoldersSlice, ({ loaders }) => loaders[loaderName]);
 
 export const makeSelectFoldersError = <K extends keyof FoldersState['errors']>(
   errorName: K,
-) => createSelector(selectFolders, ({ errors }) => errors[errorName]);
+) => createSelector(selectFoldersSlice, ({ errors }) => errors[errorName]);
 
 export const makeSelectFolderNameSubmissions = () =>
   createSelector(
-    selectFolders,
+    selectFoldersSlice,
     ({ folderNameSubmissions }) => folderNameSubmissions,
   );

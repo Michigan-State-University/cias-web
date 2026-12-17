@@ -14,7 +14,6 @@ import { formatApiErrorMessage } from 'utils/formatApiErrorMessage';
 
 import {
   refreshFolderCountsRequest,
-  removeInterventionFromFolderError,
   removeInterventionFromFolderRequest,
   removeInterventionFromFolderSuccess,
 } from '../actions';
@@ -61,7 +60,6 @@ export function* removeInterventionFromFolder({
     // The folder counters come from the server, not from a local delta.
     yield put(refreshFolderCountsRequest());
   } catch (error) {
-    yield put(removeInterventionFromFolderError(interventionId));
     yield call(
       toast.error,
       formatApiErrorMessage(error, messages.removeInterventionFromFolderError),

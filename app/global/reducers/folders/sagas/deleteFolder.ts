@@ -9,7 +9,7 @@ import { formatApiErrorMessage } from 'utils/formatApiErrorMessage';
 import { deleteFolderRequest, deleteFolderSuccess } from '../actions';
 import { DELETE_FOLDER_REQUEST } from '../constants';
 import messages from '../messages';
-import { makeSelectFolders } from '../selectors';
+import { selectFolders } from '../selectors';
 
 export function* deleteFolder({
   payload: { folderId },
@@ -19,13 +19,10 @@ export function* deleteFolder({
   try {
     yield call(axios.delete, requestURL);
 
-    const folders: Folder[] = yield select(makeSelectFolders());
+    const folders: Folder[] = yield select(selectFolders);
 
     yield put(
-      deleteFolderSuccess(folderId, [
-        folderId,
-        ...getDescendantIds(folders, folderId),
-      ]),
+      deleteFolderSuccess([folderId, ...getDescendantIds(folders, folderId)]),
     );
   } catch (error) {
     yield call(
