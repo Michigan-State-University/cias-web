@@ -134,11 +134,16 @@ const ReflectionBlock = ({
     ({ data }: ApiData<QuestionDTO>) => data.attributes.subtitle,
   );
 
+  const reflectedQuestion =
+    lastSelectedQuestion ?? reflectedCurrentSessionQuestion;
+
   const reflectedQuestionSubtitle =
     lastSelectedQuestion?.subtitle ??
     (reflectedOtherSessionId
       ? otherSessionQuestionSubtitle
       : reflectedCurrentSessionQuestion?.subtitle);
+
+  const isRankOrder = reflectedQuestion?.type === QuestionTypes.RANK_ORDER;
 
   const selectOptions = useMemo(() => {
     const animations = characterToSpeechAnimationsMap[character];
@@ -341,6 +346,7 @@ const ReflectionBlock = ({
             blockIndex={blockIndex}
             reflection={reflection}
             block={block}
+            isRankOrder={isRankOrder}
           />
         ))}
       </Box>

@@ -790,6 +790,7 @@
   "app.containers.DefaultSettings.none_of_above": "Add \"None of the above\" option",
   "app.containers.DefaultSettings.proceed_button": "Continue Button",
   "app.containers.DefaultSettings.questionNotFound": "Question not found. Choose a different one.",
+  "app.containers.DefaultSettings.rankOrderReflectionLabel": "{item} — ranked {position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}",
   "app.containers.DefaultSettings.reflectionToggle": "Use Reflection",
   "app.containers.DefaultSettings.replaceCharacter": "Replace Narrator",
   "app.containers.DefaultSettings.required": "Required",
