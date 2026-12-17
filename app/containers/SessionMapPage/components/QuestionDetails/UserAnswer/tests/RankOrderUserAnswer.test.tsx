@@ -139,6 +139,22 @@ describe('<RankOrderUserAnswer />', () => {
     expect(screen.getByText('Food')).toBeInTheDocument();
   });
 
+  it('shows the item as plain text, without its markup', () => {
+    testRender(
+      <RankOrderUserAnswer
+        question={buildQuestion([
+          {
+            payload: '<p>Food &amp; drink</p>',
+            variable: { name: 'rank_food' },
+          },
+        ])}
+        answer={buildAnswer([{ var: 'rank_food', value: '1' }])}
+      />,
+    );
+
+    expect(screen.getByText('Food & drink')).toBeInTheDocument();
+  });
+
   it('renders the rank label and the payload as separate nodes', () => {
     testRender(
       <RankOrderUserAnswer

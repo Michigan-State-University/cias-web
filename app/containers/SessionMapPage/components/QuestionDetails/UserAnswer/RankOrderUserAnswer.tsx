@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 
 import { RankOrderQuestionDTO } from 'models/Question';
 import { RankOrderAnswer } from 'models/Answer';
@@ -6,6 +6,7 @@ import { RankOrderAnswer } from 'models/Answer';
 import Column from 'components/Column';
 import Row from 'components/Row';
 import Text from 'components/Text';
+import { htmlToPlainText } from 'utils/htmlToPlainText';
 
 type Props = {
   question: RankOrderQuestionDTO;
@@ -23,15 +24,21 @@ const RankOrderUserAnswer = ({
     decryptedBody: { data: answerData },
   },
 }: Props): JSX.Element => {
-  const ranked = answerData
-    .filter(isRankedRow)
-    .map((row) => ({
-      rank: Number(row.value),
-      payload:
-        questionData.find((item) => item.variable?.name === row.var)?.payload ??
-        row.var,
-    }))
-    .sort((left, right) => left.rank - right.rank);
+  const ranked = useMemo(() => {
+    const itemByVariable = new Map(
+      questionData.map((item) => [item.variable?.name, item]),
+    );
+
+    return answerData
+      .filter(isRankedRow)
+      .map((row) => ({
+        rank: Number(row.value),
+        payload:
+          htmlToPlainText(itemByVariable.get(row.var)?.payload ?? '').trim() ||
+          row.var,
+      }))
+      .sort((left, right) => left.rank - right.rank);
+  }, [questionData, answerData]);
 
   return (
     <Column gap={8}>
