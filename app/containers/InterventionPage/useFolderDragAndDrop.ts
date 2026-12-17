@@ -19,7 +19,7 @@ import {
 } from 'models/Folder';
 
 import {
-  makeSelectFolders,
+  selectFolders,
   moveFolderRequest,
   moveInterventionToFolderRequest,
   removeInterventionFromFolderRequest,
@@ -61,7 +61,7 @@ export const useFolderDragAndDrop = () => {
   const interventionFolders: InterventionFoldersMap = useSelector(
     makeSelectInterventionFolders(),
   );
-  const folders: Folder[] = useSelector(makeSelectFolders());
+  const folders: Folder[] = useSelector(selectFolders);
 
   const [draggedItem, setDraggedItem] = useState<Nullable<DraggedItem>>(null);
 
@@ -141,7 +141,8 @@ export const useFolderDragAndDrop = () => {
     if (!canFolderAcceptFolder(targetFolder, folder, descendantIds)) {
       toast.info(
         formatMessage(
-          descendantIds.has(targetFolder.id)
+          targetFolder.scope === folder.scope &&
+            targetFolder.organizationId === folder.organizationId
             ? foldersPanelMessages.dragFolderNotAllowed
             : foldersPanelMessages.dragFolderOtherScope,
         ),
