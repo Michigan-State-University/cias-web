@@ -389,13 +389,9 @@ const InterventionTile = ({
       <StyledLink
         to={link}
         data-cy={`intervention-tile-${id}`}
-        ref={foldersEnabled ? setDragNodeRef : undefined}
-        style={
-          foldersEnabled && isDragging
-            ? { opacity: DRAGGING_ITEM_OPACITY }
-            : undefined
-        }
-        {...(foldersEnabled ? dragListeners : {})}
+        ref={setDragNodeRef}
+        style={isDragging ? { opacity: DRAGGING_ITEM_OPACITY } : undefined}
+        {...dragListeners}
       >
         <TileContainer gap={8}>
           <Column>
