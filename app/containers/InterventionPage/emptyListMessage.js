@@ -4,8 +4,10 @@ import { MAIN_DASHBOARD_FILTER_DATA_INITIAL_VALUE } from 'global/reducers/interv
 
 import messages from './messages';
 
-// Everything in the dashboard filter except the folder view itself.
-const FILTER_KEYS = ['name', 'statuses', 'sharing', 'starred', 'tagIds'];
+const FOLDER_VIEW_KEYS = ['folderId', 'unfiled'];
+const FILTER_KEYS = Object.keys(
+  MAIN_DASHBOARD_FILTER_DATA_INITIAL_VALUE,
+).filter((key) => !FOLDER_VIEW_KEYS.includes(key));
 
 /**
  * Why the list is empty, as far as the filter can tell.
