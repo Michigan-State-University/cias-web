@@ -34,11 +34,13 @@ export const useFolderDeepLink = (
     if (!folderParam) return;
 
     if (folderParam === UNFILED_QUERY_VALUE) {
-      onChangeView({ folderId: null, unfiled: true });
+      if (!view.unfiled) onChangeView({ folderId: null, unfiled: true });
       return;
     }
 
-    onChangeView({ folderId: folderParam, unfiled: false });
+    if (view.folderId !== folderParam || view.unfiled) {
+      onChangeView({ folderId: folderParam, unfiled: false });
+    }
   }, []);
 
   useEffect(() => {
