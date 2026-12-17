@@ -171,6 +171,11 @@ export type HenryFordQuestionAnswer = GenericAnswer<
   HenryFordQuestionAnswerData
 >;
 
+export type RankOrderAnswer = GenericAnswer<
+  AnswerType.RANK_ORDER,
+  VariableAnswerData<string>
+>;
+
 export type Answer =
   | SingleAnswer
   | MultiAnswer
@@ -187,4 +192,5 @@ export type Answer =
   | ParticipantReportAnswer
   | ThirdPartyReportAnswer
   | PhoneAnswer
-  | HenryFordQuestionAnswer;
+  | HenryFordQuestionAnswer
+  | RankOrderAnswer;

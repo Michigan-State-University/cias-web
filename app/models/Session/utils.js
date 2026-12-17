@@ -28,6 +28,7 @@ import { Session } from './Session';
 
 import {
   multiQuestion,
+  rankOrderQuestion,
   gridQuestion,
   informationQuestion,
   feedbackQuestion,
@@ -122,6 +123,7 @@ export const getEditVariables = (questions, options) => {
     let questionVariables;
 
     switch (question.type) {
+      case rankOrderQuestion.id:
       case multiQuestion.id:
         questionVariables = getMultiVariables(question);
         break;

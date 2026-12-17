@@ -10,6 +10,7 @@ import {
   feedbackQuestion,
   singleQuestion,
   multiQuestion,
+  rankOrderQuestion,
 } from 'models/Session/QuestionTypes';
 
 import SpectrumSettings from 'containers/Sessions/components/QuestionData/FeedbackQuestion/SpectrumSettings';
@@ -21,7 +22,9 @@ import { orderSettings } from './utils';
 
 const SettingsTab = ({ settings, type, onQuestionToggle, id, disabled }) => {
   const settingsWithDefaults =
-    type === singleQuestion.id || type === multiQuestion.id
+    type === singleQuestion.id ||
+    type === multiQuestion.id ||
+    type === rankOrderQuestion.id
       ? {
           ...settings,
           answer_image_size: settings?.answer_image_size ?? 'medium',

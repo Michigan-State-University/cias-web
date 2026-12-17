@@ -10,6 +10,7 @@ import {
   HenryFordInitialScreenData,
   InformationOnlyQuestionData,
   MultipleQuestionData,
+  RankOrderQuestionData,
   NameQuestionData,
   NumberQuestionData,
   ParticipantReportQuestionData,
@@ -43,6 +44,9 @@ export type SingleQuestionBody = QuestionBodyWithVariable<SingleQuestionData>;
 
 export type MultipleQuestionBody =
   QuestionBodyWithoutVariable<MultipleQuestionData>;
+
+export type RankOrderQuestionBody =
+  QuestionBodyWithoutVariable<RankOrderQuestionData>;
 
 export type FreeResponseQuestionBody =
   QuestionBodyWithVariable<FreeResponseQuestionData>;
@@ -100,6 +104,7 @@ export type HenryFordInitialScreenBody =
 export type QuestionBody =
   | SingleQuestionBody
   | MultipleQuestionBody
+  | RankOrderQuestionBody
   | FreeResponseQuestionBody
   | ThirdPartyReportQuestionBody
   | NameQuestionBody

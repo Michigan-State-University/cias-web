@@ -12,7 +12,9 @@ export class SessionPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.backToInterventionButton = page.locator('[data-cy="back-intervention-button"]');
+    this.backToInterventionButton = page.locator(
+      '[data-cy="back-intervention-button"]',
+    );
     this.sessionNameInput = page.locator('[data-cy="session-name-input"]');
     this.contentTab = page.locator('a:has-text("Content")');
     this.settingsTab = page.locator('a:has-text("Settings")');
@@ -20,7 +22,9 @@ export class SessionPage {
   }
 
   async goto(interventionId: string, sessionId: string) {
-    await this.page.goto(`/interventions/${interventionId}/sessions/${sessionId}/edit`);
+    await this.page.goto(
+      `/interventions/${interventionId}/sessions/${sessionId}/edit`,
+    );
     await this.verifySessionPageLoaded();
   }
 
@@ -31,11 +35,11 @@ export class SessionPage {
 
   async updateSessionName(newName: string) {
     await this.sessionNameInput.waitFor({ state: 'visible', timeout: 10000 });
-    
+
     const input = this.sessionNameInput.locator('input');
     await input.click();
     await input.fill(newName);
-    
+
     await this.page.keyboard.press('Tab');
 
     await waitForApiResponse(this.page, {
@@ -88,8 +92,12 @@ export class SessionPage {
   /**
    * Select a question type from the question type chooser
    */
-  async selectQuestionType(questionType: 'single' | 'multiple' | 'text' | 'other') {
-    const questionTypeSelector = this.page.locator(`[data-cy="question-type-${questionType}"]`);
+  async selectQuestionType(
+    questionType: 'single' | 'multiple' | 'text' | 'rankorder' | 'other',
+  ) {
+    const questionTypeSelector = this.page.locator(
+      `[data-cy="question-type-${questionType}"]`,
+    );
     await questionTypeSelector.waitFor({ state: 'visible', timeout: 5000 });
     await questionTypeSelector.click();
   }
@@ -106,7 +114,9 @@ export class SessionPage {
     });
   }
 
-  async addScreen(questionType: 'single' | 'multiple' | 'text' | 'other') {
+  async addScreen(
+    questionType: 'single' | 'multiple' | 'text' | 'rankorder' | 'other',
+  ) {
     const created = this.waitForQuestionCreated();
     await this.clickAddNewScreen();
     await this.selectQuestionType(questionType);

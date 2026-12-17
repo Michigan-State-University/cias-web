@@ -36,6 +36,8 @@ export interface MultipleQuestionSettings
   answerImageSize?: 'small' | 'medium' | 'large';
 }
 
+export type RankOrderQuestionSettings = MultipleQuestionSettings;
+
 export interface FreeResponseQuestionSettings
   extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {
   textLimit: number;
@@ -99,6 +101,7 @@ export interface HenryFordInitialScreenSettings extends QuestionBaseSettings {}
 export type QuestionSettings =
   | SingleQuestionSettings
   | MultipleQuestionSettings
+  | RankOrderQuestionSettings
   | FreeResponseQuestionSettings
   | ThirdPartyQuestionSettings
   | NameQuestionSettings
