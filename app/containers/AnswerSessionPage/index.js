@@ -668,12 +668,12 @@ export function AnswerSessionPage({
     const isCurrencyQuestion = currentQuestion.type === QuestionTypes.CURRENCY;
 
     const isAnswered = () => {
-      if (!answer) {
-        return false;
-      }
-
       if (type === QuestionTypes.RANK_ORDER) {
         return answerCoversRanking(currentQuestion.body.data, answerBody);
+      }
+
+      if (!answer) {
+        return false;
       }
 
       if (!Array.isArray(answerBody) || !answerBody.length) {

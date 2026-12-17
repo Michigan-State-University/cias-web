@@ -143,20 +143,13 @@ describe('AnswerSessionPage saga — a rank order answer that is refused', () =>
     { var: 'rank_exercise', value: '3' },
   ];
 
-  const runSubmit = (answerBody, required) =>
+  const runSubmit = (answerBody, required, type = 'Question::RankOrder') =>
     expectSaga(AnswerSessionPageSaga)
       .provide({
-        select: () => ({ [QUESTION_ID]: { answerBody } }),
+        select: () => (answerBody ? { [QUESTION_ID]: { answerBody } } : {}),
       })
       .dispatch(
-        submitAnswer(
-          QUESTION_ID,
-          required,
-          'Question::RankOrder',
-          's-1',
-          'us-1',
-          false,
-        ),
+        submitAnswer(QUESTION_ID, required, type, 's-1', 'us-1', false),
       );
 
   afterEach(() => {
@@ -177,10 +170,30 @@ describe('AnswerSessionPage saga — a rank order answer that is refused', () =>
       .silentRun();
   });
 
-  it('never posts a required question the participant left untouched', async () => {
+  it.each([
+    ['an empty answer', []],
+    ['no answer in the store', undefined],
+  ])(
+    'posts a required rank order screen with no named item (%s)',
+    async (_label, answerBody) => {
+      const post = jest.spyOn(axios, 'post').mockResolvedValue({});
+
+      await runSubmit(answerBody, true)
+        .put(submitAnswerSuccess(QUESTION_ID))
+        .silentRun();
+
+      expect(post).toHaveBeenCalledTimes(1);
+      expect(post.mock.calls[0][1]).toMatchObject({
+        answer: { type: 'Answer::RankOrder' },
+        skipped: false,
+      });
+    },
+  );
+
+  it('still never posts another required question the participant left untouched', async () => {
     const post = jest.spyOn(axios, 'post');
 
-    await runSubmit([], true)
+    await runSubmit([], true, 'Question::Multiple')
       .not.put(submitAnswerSuccess(QUESTION_ID))
       .silentRun();
 
