@@ -10,6 +10,7 @@ import {
   feedbackQuestion,
   singleQuestion,
   multiQuestion,
+  urlQuestion,
 } from 'models/Session/QuestionTypes';
 
 import SpectrumSettings from 'containers/Sessions/components/QuestionData/FeedbackQuestion/SpectrumSettings';
@@ -20,13 +21,18 @@ import { updateSettings as updateQuestionSettings } from '../../actions';
 import { orderSettings } from './utils';
 
 const SettingsTab = ({ settings, type, onQuestionToggle, id, disabled }) => {
-  const settingsWithDefaults =
-    type === singleQuestion.id || type === multiQuestion.id
-      ? {
-          ...settings,
-          answer_image_size: settings?.answer_image_size ?? 'medium',
-        }
-      : settings;
+  let settingsWithDefaults = settings;
+  if (type === singleQuestion.id || type === multiQuestion.id) {
+    settingsWithDefaults = {
+      ...settings,
+      answer_image_size: settings?.answer_image_size ?? 'medium',
+    };
+  } else if (type === urlQuestion.id) {
+    settingsWithDefaults = {
+      ...settings,
+      interpolate_variables: settings?.interpolate_variables ?? false,
+    };
+  }
 
   const orderedSettings = orderSettings(settingsWithDefaults);
   const last = lastKey(orderedSettings);

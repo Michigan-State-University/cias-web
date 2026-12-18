@@ -66,7 +66,9 @@ export interface InformationQuestionSettings
   extends QuestionBaseSettings, StartAutofinishTimerSetting {}
 
 export interface ExternalLinkQuestionSettings
-  extends QuestionBaseSettings, StartAutofinishTimerSetting {}
+  extends QuestionBaseSettings, StartAutofinishTimerSetting {
+  interpolateVariables?: boolean;
+}
 
 export interface FeedbackQuestionSettings
   extends QuestionBaseSettings, StartAutofinishTimerSetting {}

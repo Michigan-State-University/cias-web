@@ -130,6 +130,7 @@ exports[`<UrlPreview /> Should render and match the snapshot 1`] = `
           <a
             class="c4"
             href="test-url"
+            rel="noopener noreferrer"
             target="_blank"
           >
             <h3
@@ -141,6 +142,7 @@ exports[`<UrlPreview /> Should render and match the snapshot 1`] = `
           <a
             class="c4"
             href="test-url"
+            rel="noopener noreferrer"
             target="_blank"
           >
             <p
@@ -153,6 +155,7 @@ exports[`<UrlPreview /> Should render and match the snapshot 1`] = `
           <a
             class="c4"
             href="test-url"
+            rel="noopener noreferrer"
             target="_blank"
           >
             <p

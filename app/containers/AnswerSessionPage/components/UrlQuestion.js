@@ -17,6 +17,8 @@ const UrlQuestion = ({ question, selectAnswer }) => {
       data: [{ payload }],
     },
   } = question;
+  const stripQueryForPreview =
+    question.settings?.interpolate_variables === true;
 
   const changeLinkState = (state) => {
     selectAnswer([
@@ -42,7 +44,11 @@ const UrlQuestion = ({ question, selectAnswer }) => {
         }
         stretchContent
       >
-        <UrlPreview handleClick={onClick} link={payload} />
+        <UrlPreview
+          handleClick={onClick}
+          link={payload}
+          stripQueryForPreview={stripQueryForPreview}
+        />
       </IconTooltip>
     </Column>
   );

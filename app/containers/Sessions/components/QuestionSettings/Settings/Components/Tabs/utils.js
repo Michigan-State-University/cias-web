@@ -37,6 +37,9 @@ export const orderSettings = (settings) =>
     ...(!isNullOrUndefined(settings.show_dashboard_button) && {
       show_dashboard_button: settings.show_dashboard_button,
     }),
+    ...(!isNullOrUndefined(settings.interpolate_variables) && {
+      interpolate_variables: settings.interpolate_variables,
+    }),
     ...(!isNullOrUndefined(settings.show_number) && {
       show_number: settings.show_number,
     }),
