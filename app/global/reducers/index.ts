@@ -14,6 +14,8 @@ import { smsCampaignsReducerKey } from './smsCampaigns/reducer';
 import { SmsCampaignsState } from './smsCampaigns/types';
 import { testLinkTokenReducerKey } from './testLinkToken/reducer';
 import { TestLinkTokenState } from './testLinkToken/types';
+import { foldersReducerKey } from './folders/reducer';
+import { FoldersState } from './folders/types';
 
 export type RootState = {
   [liveChatReducerKey]: LiveChatState;
@@ -24,4 +26,5 @@ export type RootState = {
   [tlfbReducerKey]: TlfbState;
   [smsCampaignsReducerKey]: SmsCampaignsState;
   [testLinkTokenReducerKey]: TestLinkTokenState;
+  [foldersReducerKey]: FoldersState;
 };

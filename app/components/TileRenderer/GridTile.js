@@ -10,7 +10,7 @@ import InterventionTile from 'containers/InterventionTile';
 import { TilesContext } from 'components/TileRenderer/constants';
 
 const GridTile = ({ data, index }) => {
-  const { NewInterventionButton } = useContext(TilesContext);
+  const { NewInterventionButton, foldersEnabled } = useContext(TilesContext);
   const { items, itemsStates } = data;
   const intervention = items?.[index - 1];
   const itemState =
@@ -28,6 +28,7 @@ const GridTile = ({ data, index }) => {
         interventionId: intervention.id,
       })}
       isLoading={intervention?.isLoading}
+      foldersEnabled={foldersEnabled}
     />
   );
 };

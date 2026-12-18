@@ -5,6 +5,13 @@ import {
   EDIT_INTERVENTION_SUCCESS,
   CREATE_INTERVENTION_SUCCESS,
 } from 'global/reducers/intervention';
+import {
+  DELETE_FOLDER_SUCCESS,
+  MOVE_INTERVENTION_TO_FOLDER_SUCCESS,
+  REMOVE_INTERVENTION_FROM_FOLDER_SUCCESS,
+} from 'global/reducers/folders/constants';
+
+import { getInterventionFolders } from 'models/Folder';
 
 import isNullOrUndefined from 'utils/isNullOrUndefined';
 import { updateItemById, updateListItemStateById } from 'utils/reduxUtils';
@@ -35,6 +42,10 @@ export const initialState = {
   shouldRefetch: false,
   interventionsSize: Number.MAX_SAFE_INTEGER,
   interventions: [],
+  // Folder membership of the loaded interventions, keyed by intervention id.
+  // Delivered by the API next to the collection (outside of the per-user
+  // serializer cache) and merged page by page as the list is scrolled.
+  interventionFolders: {},
   interventionsStates: {},
   mainDashboardFilterData: MAIN_DASHBOARD_FILTER_DATA_INITIAL_VALUE,
   loaders: {
@@ -64,7 +75,10 @@ const interventionsReducer = (state = initialState, { type, payload }) =>
 
     switch (type) {
       case FETCH_INTERVENTIONS_REQUEST: {
-        if (state.shouldRefetch) draft.interventions = [];
+        if (state.shouldRefetch) {
+          draft.interventions = [];
+          draft.interventionFolders = {};
+        }
 
         draft.shouldRefetch = false;
         if (isEmpty(state.interventions)) {
@@ -78,6 +92,7 @@ const interventionsReducer = (state = initialState, { type, payload }) =>
         if (state.currentFilterData !== filterData) {
           draft.currentFilterData = filterData;
           draft.interventions = [];
+          draft.interventionFolders = {};
         }
 
         if (!isNullOrUndefined(paginationData)) {
@@ -99,9 +114,27 @@ const interventionsReducer = (state = initialState, { type, payload }) =>
       case FETCH_INTERVENTIONS_SUCCESS: {
         draft.loaders.fetchInterventions = false;
 
-        const { interventions, paginationData, interventionsSize } = payload;
+        const {
+          interventions,
+          paginationData,
+          interventionsSize,
+          interventionFolders,
+        } = payload;
 
         draft.interventionsSize = interventionsSize;
+
+        // The returned page is the whole truth about ITS interventions, while
+        // the pages loaded earlier keep theirs - the list is scrolled, not
+        // reloaded.
+        (interventions ?? []).forEach(({ id }) => {
+          delete draft.interventionFolders[id];
+        });
+
+        Object.entries(interventionFolders ?? {}).forEach(
+          ([interventionId, folders]) => {
+            draft.interventionFolders[interventionId] = folders;
+          },
+        );
 
         if (!isNullOrUndefined(paginationData)) {
           const { startIndex, endIndex } = paginationData;
@@ -125,6 +158,53 @@ const interventionsReducer = (state = initialState, { type, payload }) =>
       case CREATE_INTERVENTION_SUCCESS:
         draft.interventions.unshift(payload.intervention);
         break;
+
+      case MOVE_INTERVENTION_TO_FOLDER_SUCCESS:
+      case REMOVE_INTERVENTION_FROM_FOLDER_SUCCESS: {
+        const { interventionId, interventionFolders } = payload;
+
+        // A missing entry means "in no folder at all" - the same reading the
+        // folders reducer uses for its counters. Skipping it here instead
+        // would leave the two slices disagreeing about the same intervention.
+        draft.interventionFolders[interventionId] = getInterventionFolders(
+          interventionFolders,
+          interventionId,
+        );
+
+        // In the "All" view membership changes nothing about which
+        // interventions are listed. In a folder view or in "Unfiled" the
+        // intervention may have just left (or joined) the current view, and
+        // `interventions_size` changes with it, so the list is refetched from
+        // the first page.
+        const { folderId, unfiled } = draft.mainDashboardFilterData ?? {};
+
+        if (folderId || unfiled) draft.shouldRefetch = true;
+        break;
+      }
+
+      case DELETE_FOLDER_SUCCESS: {
+        const { deletedIds: removedIds } = payload;
+
+        Object.values(draft.interventionFolders).forEach((folders) => {
+          if (removedIds.includes(folders.personal)) folders.personal = null;
+          if (removedIds.includes(folders.organization)) {
+            folders.organization = null;
+          }
+        });
+
+        if (removedIds.includes(draft.mainDashboardFilterData?.folderId)) {
+          draft.mainDashboardFilterData = {
+            ...draft.mainDashboardFilterData,
+            folderId: null,
+            unfiled: false,
+          };
+          break;
+        }
+
+        // Only "Unfiled" needs a refetch: it just gained those interventions.
+        if (draft.mainDashboardFilterData?.unfiled) draft.shouldRefetch = true;
+        break;
+      }
 
       case EDIT_INTERVENTION_SUCCESS:
         draft.shouldRefetch = true;

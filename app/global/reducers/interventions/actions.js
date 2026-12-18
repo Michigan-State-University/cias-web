@@ -32,12 +32,13 @@ export const fetchInterventionsRequest = ({
   });
 export const fetchInterventionsSuccess = (
   interventions,
-  { paginationData, interventionsSize } = {},
+  { paginationData, interventionsSize, interventionFolders } = {},
 ) =>
   actionBuilder(FETCH_INTERVENTIONS_SUCCESS, {
     interventions,
     paginationData,
     interventionsSize: interventionsSize ?? Number.MAX_SAFE_INTEGER,
+    interventionFolders: interventionFolders ?? {},
   });
 export const fetchInterventionsError = (error) =>
   actionBuilder(FETCH_INTERVENTIONS_ERROR, { error });

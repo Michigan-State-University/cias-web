@@ -11,7 +11,16 @@ import { FormattedMessage, injectIntl } from 'react-intl';
 import { createStructuredSelector } from 'reselect';
 import { compose } from 'redux';
 import { injectReducer, injectSaga } from 'redux-injectors';
-import { Row, Col } from 'react-grid-system';
+import { Row, Col, useScreenClass } from 'react-grid-system';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import { createPortal } from 'react-dom';
 import { Markup } from 'interweave';
 
 import importIcon from 'assets/svg/import-secondary.svg';
@@ -51,8 +60,18 @@ import messages from './messages';
 import { InitialRow } from './styled';
 import ImportModalContent from './ImportModalContent';
 import FiltersModal from './FiltersModal';
+import FoldersPanel from './FoldersPanel';
+import InterventionDragOverlay from './InterventionDragOverlay';
+import { getEmptyListMessage } from './emptyListMessage';
+import { useFolderDeepLink } from './useFolderDeepLink';
+import { useFolderDragAndDrop } from './useFolderDragAndDrop';
 
 const INITIAL_FETCH_LIMIT = 15;
+
+// The tile is a link, so a drag must not start on a plain click. Kept at module
+// scope: a fresh options object would rebuild the sensors array on every render
+// and, through dnd-kit's context, re-render every mounted tile.
+const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 8 } };
 
 const importModalContentRenderer = (props) => <ImportModalContent {...props} />;
 
@@ -75,8 +94,28 @@ export function InterventionPage({
   changeMainDashboardFilterData,
 }) {
   const { teamName } = user ?? {};
+  const screenClass = useScreenClass();
 
-  const { name, statuses, sharing, starred, tagIds } = mainDashboardFilterData;
+  const { name, statuses, sharing, starred, tagIds, folderId, unfiled } =
+    mainDashboardFilterData;
+
+  const isNarrowScreen = ['xs', 'sm'].includes(screenClass);
+
+  const folderView = { folderId, unfiled };
+
+  useFolderDeepLink(folderView, changeMainDashboardFilterData);
+
+  const {
+    dragState,
+    draggedName,
+    handleDragStart,
+    handleDragEnd,
+    handleDragCancel,
+  } = useFolderDragAndDrop();
+
+  const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
+
+  const emptyListMessage = getEmptyListMessage(mainDashboardFilterData);
 
   const handleNameFilterChange = (event) => {
     changeMainDashboardFilterData({ name: event.target.value.trim() });
@@ -205,27 +244,74 @@ export function InterventionPage({
 
       {interventionsSize === 0 && (
         <h3>
-          <FormattedMessage {...messages.noFilterResults} />
+          <FormattedMessage {...emptyListMessage} />
         </h3>
       )}
 
-      <Box filled>
-        <TileRenderer
-          containerKey="intervention"
-          elements={interventions}
-          elementsStates={interventionsStates}
-          newLabel={formatMessage(messages.createIntervention)}
-          onCreateCall={createIntervention}
-          createLoading={createInterventionLoading}
-          onFetchInterventions={handleFetch}
-          isLoading={fetchInterventionsLoading}
-          filterData={mainDashboardFilterData}
-          infiniteLoader={{
-            itemCount: interventionsSize,
-            minimumBatchSize: 50,
-          }}
-        />
-      </Box>
+      {/* Auto-scroll is off on purpose: every drop target is in the always
+          visible folders panel, and scrolling the virtualized grid mid-drag
+          would unmount the tile being dragged. */}
+      {/* `pointerWithin` and not the default `rectIntersection`: the overlay
+          rect is the size of the dragged TILE (160px), so several ~36px folder
+          rows fall entirely inside it, tie on intersection ratio, and the drop
+          lands on whichever row dnd-kit registered first instead of the one
+          under the cursor. */}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={pointerWithin}
+        autoScroll={false}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={handleDragCancel}
+      >
+        <Box
+          filled
+          display="flex"
+          direction={isNarrowScreen ? 'column' : 'row'}
+          gap={16}
+          overflow="hidden"
+        >
+          <Box
+            width={isNarrowScreen ? '100%' : 240}
+            maxHeight={isNarrowScreen ? 200 : '100%'}
+            flexShrink={0}
+          >
+            <FoldersPanel
+              view={folderView}
+              onChangeView={changeMainDashboardFilterData}
+              dragState={dragState}
+            />
+          </Box>
+
+          <Box filled flex={1} minWidth="0px">
+            <TileRenderer
+              containerKey="intervention"
+              foldersEnabled
+              elements={interventions}
+              elementsStates={interventionsStates}
+              newLabel={formatMessage(messages.createIntervention)}
+              onCreateCall={createIntervention}
+              createLoading={createInterventionLoading}
+              onFetchInterventions={handleFetch}
+              isLoading={fetchInterventionsLoading}
+              filterData={mainDashboardFilterData}
+              infiniteLoader={{
+                itemCount: interventionsSize,
+                minimumBatchSize: 50,
+              }}
+            />
+          </Box>
+        </Box>
+
+        {createPortal(
+          <DragOverlay dropAnimation={null}>
+            {draggedName ? (
+              <InterventionDragOverlay name={draggedName} />
+            ) : null}
+          </DragOverlay>,
+          document.body,
+        )}
+      </DndContext>
     </AppContainer>
   );
 }

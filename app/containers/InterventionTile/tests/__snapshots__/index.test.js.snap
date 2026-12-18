@@ -376,20 +376,26 @@ exports[`<InterventionTile /> Should render and match the snapshot 1`] = `
           <div
             class="c9"
           >
-            <button
-              class="c10"
-              data-cy="star-intervention-test-id"
-              fill="inherit"
-              font-weight="bold"
-              stroke="#8C94A6"
-              title="Star intervention"
+            <div
+              role="presentation"
             >
-              <img
-                alt="Star icon"
-                src="IMAGE_MOCK"
-              />
-            </button>
-            <div>
+              <button
+                class="c10"
+                data-cy="star-intervention-test-id"
+                fill="inherit"
+                font-weight="bold"
+                stroke="#8C94A6"
+                title="Star intervention"
+              >
+                <img
+                  alt="Star icon"
+                  src="IMAGE_MOCK"
+                />
+              </button>
+            </div>
+            <div
+              role="presentation"
+            >
               <div
                 class="c11"
                 display="flex"
