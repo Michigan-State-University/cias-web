@@ -780,6 +780,8 @@
   "app.containers.DefaultSettings.newCase": "",
   "app.containers.DefaultSettings.noQuestions": "",
   "app.containers.DefaultSettings.none_of_above": "",
+  "app.containers.DefaultSettings.preferred_time": "",
+  "app.containers.DefaultSettings.preferred_time_tooltip_text": "",
   "app.containers.DefaultSettings.proceed_button": "",
   "app.containers.DefaultSettings.questionNotFound": "",
   "app.containers.DefaultSettings.reflectionToggle": "",
