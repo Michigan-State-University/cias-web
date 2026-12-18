@@ -12,7 +12,7 @@ import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 import { DEFAULT_LOCALE } from 'i18n';
 
-import { numberQuestion } from 'models/Session/QuestionTypes';
+import { numberQuestion, phoneQuestion } from 'models/Session/QuestionTypes';
 import { InterventionStatus } from 'models/Intervention';
 
 import { createTestStore } from 'utils/testUtils/storeUtils';
@@ -66,10 +66,9 @@ describe('<PhoneQuestion />', () => {
     document.body.appendChild(modalContainer);
   });
 
-  it('Expect to not log errors in console', () => {
-    const spy = jest.spyOn(global.console, 'error');
+  const renderQuestion = (questionStore = store) =>
     render(
-      <Provider store={store}>
+      <Provider store={questionStore}>
         <IntlProvider locale={DEFAULT_LOCALE} {...intlProviderConfig}>
           <MemoryRouter>
             <PhoneQuestion {...defaultProps} />
@@ -77,6 +76,10 @@ describe('<PhoneQuestion />', () => {
         </IntlProvider>
       </Provider>,
     );
+
+  it('Expect to not log errors in console', () => {
+    const spy = jest.spyOn(global.console, 'error');
+    renderQuestion();
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -93,5 +96,42 @@ describe('<PhoneQuestion />', () => {
       </Provider>,
     );
     expect(firstChild).toMatchSnapshot();
+  });
+
+  describe('Preferred time ranges', () => {
+    const timeRanges = [{ from: 6, to: '9', label: 'early_morning' }];
+
+    const renderWithSettings = (settings) =>
+      renderQuestion(
+        createTestStore({
+          questions: {
+            questions: [
+              {
+                ...initialState.questions.questions[0],
+                type: phoneQuestion.id,
+                settings,
+                time_ranges: timeRanges,
+              },
+            ],
+            selectedQuestion: 'test',
+          },
+        }),
+      );
+
+    it('Should be previewed when the question has no such setting yet', () => {
+      const { queryByText } = renderWithSettings({});
+
+      expect(
+        queryByText('Preferred time for receiving text messages'),
+      ).toBeInTheDocument();
+    });
+
+    it('Should not be previewed when the setting is off', () => {
+      const { queryByText } = renderWithSettings({ preferred_time: false });
+
+      expect(
+        queryByText('Preferred time for receiving text messages'),
+      ).not.toBeInTheDocument();
+    });
   });
 });

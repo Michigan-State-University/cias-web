@@ -780,6 +780,8 @@
   "app.containers.DefaultSettings.newCase": "+ Add another case",
   "app.containers.DefaultSettings.noQuestions": "No questions available",
   "app.containers.DefaultSettings.none_of_above": "Add \"None of the above\" option",
+  "app.containers.DefaultSettings.preferred_time": "Ask about preferred time",
+  "app.containers.DefaultSettings.preferred_time_tooltip_text": "When turned off, Participants are not asked for their preferred time of receiving SMS. The time zone question is always shown.",
   "app.containers.DefaultSettings.proceed_button": "Continue Button",
   "app.containers.DefaultSettings.questionNotFound": "Question not found. Choose a different one.",
   "app.containers.DefaultSettings.reflectionToggle": "Use Reflection",

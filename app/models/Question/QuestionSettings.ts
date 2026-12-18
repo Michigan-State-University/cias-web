@@ -75,7 +75,9 @@ export interface FinishQuestionSettings
   extends QuestionBaseSettings, ShowDashboardButtonSetting {}
 
 export interface PhoneQuestionSettings
-  extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {}
+  extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {
+  preferredTime?: boolean;
+}
 
 export interface DateQuestionSettings
   extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {}
