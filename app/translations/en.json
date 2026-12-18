@@ -797,6 +797,8 @@
   "app.containers.DefaultSettings.formulaToggle": "Use Formula",
   "app.containers.DefaultSettings.if": "If",
   "app.containers.DefaultSettings.image": "Image",
+  "app.containers.DefaultSettings.interpolate_variables": "Interpolate variables in link",
+  "app.containers.DefaultSettings.interpolate_variables_tooltip_text": "Toggle on to substitute .:var:. or .:session_var.var:. placeholders in query parameter values of http/https URLs (for example, ?t=.:ra.code:.). Substituted values are sent to the external site — only reference non-PII codes. Only values made of letters, digits, underscores, or hyphens (up to 64 characters) are substituted; .:name:. is excluded.",
   "app.containers.DefaultSettings.max_length": "Maximum length",
   "app.containers.DefaultSettings.max_length_placeholder": "E.g. 250",
   "app.containers.DefaultSettings.min_length": "Minimal length",

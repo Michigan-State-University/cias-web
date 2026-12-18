@@ -40,6 +40,25 @@ describe('<UrlQuestion />', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it('Should render without crashing when settings is null', () => {
+    const propsWithNullSettings = {
+      ...defaultProps,
+      question: {
+        ...defaultProps.question,
+        settings: null,
+      },
+    };
+    expect(() =>
+      render(
+        <IntlProvider locale={DEFAULT_LOCALE}>
+          <MemoryRouter>
+            <UrlQuestion {...propsWithNullSettings} />
+          </MemoryRouter>
+        </IntlProvider>,
+      ),
+    ).not.toThrow();
+  });
+
   it('Should render and match the snapshot', () => {
     const { container } = render(
       <IntlProvider locale={DEFAULT_LOCALE}>

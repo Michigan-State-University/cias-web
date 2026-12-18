@@ -6,7 +6,7 @@
 
 import React from 'react';
 import 'jest-styled-components';
-import { render, waitFor } from '@testing-library/react';
+import { fireEvent, render, waitFor } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 
 import { DEFAULT_LOCALE } from 'i18n';
@@ -30,14 +30,16 @@ describe('<UrlPreview />', () => {
     favicons: ['favicon1.ico'],
   };
 
-  beforeAll(() => {
+  beforeEach(() => {
+    useUrlMetadata.mockReset();
+  });
+
+  it('Should render and match the snapshot', async () => {
     useUrlMetadata.mockImplementationOnce(() => ({
       metadata: testResponse,
       isFetching: false,
     }));
-  });
 
-  it('Should render and match the snapshot', async () => {
     const { container } = render(
       <IntlProvider locale={DEFAULT_LOCALE}>
         <UrlPreview {...props} />
@@ -47,5 +49,79 @@ describe('<UrlPreview />', () => {
     expect(container).toMatchSnapshot();
     await waitFor(() => expect(useUrlMetadata).toHaveBeenCalledTimes(1));
     await waitFor(() => expect(useUrlMetadata).toHaveBeenCalledWith(url));
+  });
+
+  it('Strips query for preview and opens personalized link', async () => {
+    const baseUrl = 'https://example.com/m/3';
+    const personalizedUrl = 'https://example.com/m/3?t=482917';
+    const openSpy = jest.spyOn(window, 'open').mockImplementation(() => null);
+    const handleClick = jest.fn();
+
+    useUrlMetadata.mockImplementation(() => ({
+      metadata: { ...testResponse, url: baseUrl },
+      isFetching: false,
+    }));
+
+    const { container } = render(
+      <IntlProvider locale={DEFAULT_LOCALE}>
+        <UrlPreview
+          link={personalizedUrl}
+          handleClick={handleClick}
+          stripQueryForPreview
+        />
+      </IntlProvider>,
+    );
+
+    await waitFor(() => expect(useUrlMetadata).toHaveBeenCalledWith(baseUrl));
+
+    const links = container.querySelectorAll('a');
+    expect(links.length).toBeGreaterThan(0);
+    links.forEach((anchor) => {
+      expect(anchor).toHaveAttribute('href', personalizedUrl);
+      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    });
+    expect(container.textContent).toContain(baseUrl);
+    expect(container.textContent).not.toContain('482917');
+
+    const divs = container.querySelectorAll('div');
+    fireEvent.click(divs[divs.length - 1]);
+
+    expect(handleClick).toHaveBeenCalledTimes(1);
+    expect(openSpy).toHaveBeenCalledWith(
+      personalizedUrl,
+      '_blank',
+      'noopener,noreferrer',
+    );
+    openSpy.mockRestore();
+  });
+
+  it('Renders fallback anchor when stripped preview fetch fails', () => {
+    const baseUrl = 'https://example.com/m/3';
+    const personalizedUrl = 'https://example.com/m/3?t=482917';
+    const handleClick = jest.fn();
+
+    useUrlMetadata.mockImplementation(() => ({
+      metadata: null,
+      error: new Error('403'),
+      isFetching: false,
+    }));
+
+    const { container } = render(
+      <IntlProvider locale={DEFAULT_LOCALE}>
+        <UrlPreview
+          link={personalizedUrl}
+          handleClick={handleClick}
+          stripQueryForPreview
+        />
+      </IntlProvider>,
+    );
+
+    const anchor = container.querySelector('a');
+    expect(anchor).toHaveAttribute('href', personalizedUrl);
+    expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
+    expect(anchor.textContent).toBe(baseUrl);
+
+    fireEvent.click(anchor);
+    expect(handleClick).toHaveBeenCalledTimes(1);
   });
 });

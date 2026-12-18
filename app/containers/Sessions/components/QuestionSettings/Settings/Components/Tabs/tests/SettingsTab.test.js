@@ -11,7 +11,7 @@ import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
 import { DEFAULT_LOCALE } from 'i18n';
 
-import { singleQuestion } from 'models/Session/QuestionTypes';
+import { singleQuestion, urlQuestion } from 'models/Session/QuestionTypes';
 import { formatMessage } from 'utils/intlOutsideReact';
 import { createTestStore } from 'utils/testUtils/storeUtils';
 
@@ -118,6 +118,46 @@ describe('<SettingsTab />', () => {
       const { container } = renderWithTimerSetting({ disabled: true });
 
       expect(getTimerSwitch(container)).toBeDisabled();
+    });
+  });
+
+  describe('"Interpolate variables in link" toggle', () => {
+    it('Should not render for non-ExternalLink questions', () => {
+      const { container } = render(
+        <Provider store={store}>
+          <IntlProvider locale={DEFAULT_LOCALE}>
+            <MemoryRouter>
+              <SettingsTab {...defaultProps} />
+            </MemoryRouter>
+          </IntlProvider>
+        </Provider>,
+      );
+
+      expect(container.querySelector('input#interpolate_variables')).toBeNull();
+    });
+
+    it('Defaults to off for ExternalLink and toggles on', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const { container } = render(
+        <Provider store={store}>
+          <IntlProvider locale={DEFAULT_LOCALE}>
+            <MemoryRouter>
+              <SettingsTab {...defaultProps} type={urlQuestion.id} />
+            </MemoryRouter>
+          </IntlProvider>
+        </Provider>,
+      );
+
+      const toggle = container.querySelector('input#interpolate_variables');
+      expect(toggle).not.toBeNull();
+      expect(toggle).not.toBeChecked();
+
+      fireEvent.click(toggle);
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        updateSettings('interpolate_variables', true),
+      );
+      dispatchSpy.mockRestore();
     });
   });
 });
