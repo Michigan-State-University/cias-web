@@ -83,6 +83,7 @@ import {
   useShareExternallyModal,
 } from 'containers/ShareExternallyModal';
 
+import InterventionFolderBadge from './InterventionFolderBadge';
 import MoveToFolderModalContent from './MoveToFolderModalContent';
 import InterventionDetails from './InterventionDetails';
 import messages from './messages';
@@ -497,11 +498,17 @@ const InterventionTile = ({
               </TileInfo>
             </Tooltip>
 
-            {showReportingBadge && (
-              <Badge bg={colors.orange} fontSize={12}>
-                {formatMessage(messages.isFromOrganization)}
-              </Badge>
-            )}
+            <Row align="center" gap={8}>
+              {foldersEnabled && (
+                <InterventionFolderBadge interventionId={id} />
+              )}
+
+              {showReportingBadge && (
+                <Badge bg={colors.orange} fontSize={12}>
+                  {formatMessage(messages.isFromOrganization)}
+                </Badge>
+              )}
+            </Row>
           </Row>
         </TileContainer>
       </StyledLink>

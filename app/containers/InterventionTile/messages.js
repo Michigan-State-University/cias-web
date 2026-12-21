@@ -149,6 +149,10 @@ export default defineMessages({
     id: `${scope}.myFoldersLabel`,
     defaultMessage: 'My folders',
   },
+  filedIn: {
+    id: `${scope}.filedIn`,
+    defaultMessage: 'Filed in {paths}',
+  },
   closeMoveToFolderModal: {
     id: `${scope}.closeMoveToFolderModal`,
     defaultMessage: 'Close',

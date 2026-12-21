@@ -2,7 +2,7 @@ import { createSelector } from 'reselect';
 
 import { RootState } from 'global/reducers';
 
-import { FolderScope } from 'models/Folder';
+import { FolderScope, getFolderPaths } from 'models/Folder';
 
 import { initialState } from './reducer';
 import { FoldersState } from './types';
@@ -18,6 +18,11 @@ const selectFolderList = createSelector(
 );
 
 export const selectFolders = selectFolderList;
+
+export const selectFolderPaths = createSelector(
+  selectFolderList,
+  getFolderPaths,
+);
 
 export const makeSelectPersonalFolders = () =>
   createSelector(selectFolderList, (folders) =>

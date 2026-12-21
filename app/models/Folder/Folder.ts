@@ -374,21 +374,29 @@ export const canFolderMoveToRoot = (
  * "Parent / Child / Grandchild". Names are unique only among siblings, so a
  * flat list of folders (the move modal) must show the whole path.
  */
-export const getFolderPath = (folders: Folder[], folder: Folder): string => {
-  const byId = new Map(folders.map((item) => [item.id, item]));
+const buildFolderPath = (byId: Map<string, Folder>, folder: Folder): string => {
   const names = [folder.name];
   const seen = new Set([folder.id]);
   let { parentId } = folder;
 
   while (parentId && !seen.has(parentId)) {
+    seen.add(parentId);
+
     const parent = byId.get(parentId);
 
     if (!parent) break;
 
     names.unshift(parent.name);
-    seen.add(parent.id);
     parentId = parent.parentId;
   }
 
   return names.join(' / ');
+};
+
+export const getFolderPaths = (folders: Folder[]): Map<string, string> => {
+  const byId = new Map(folders.map((item) => [item.id, item]));
+
+  return new Map(
+    folders.map((folder) => [folder.id, buildFolderPath(byId, folder)]),
+  );
 };

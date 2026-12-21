@@ -500,6 +500,7 @@
   "app.components.SingleInterventionPanel.email": "",
   "app.components.SingleInterventionPanel.exportCSV": "",
   "app.components.SingleInterventionPanel.exportIntervention": "",
+  "app.components.SingleInterventionPanel.filedIn": "",
   "app.components.SingleInterventionPanel.firstName": "",
   "app.components.SingleInterventionPanel.interventionArchiveHeader": "",
   "app.components.SingleInterventionPanel.interventionArchiveMessage": "",

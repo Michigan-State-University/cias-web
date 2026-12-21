@@ -7,7 +7,6 @@ import {
   canFolderAcceptIntervention,
   Folder,
   FolderScope,
-  getFolderPath,
   getInterventionFolders,
   groupFoldersByOrganization,
   InterventionFoldersMap,
@@ -19,6 +18,7 @@ import {
 
 import {
   fetchFoldersRequest,
+  selectFolderPaths,
   selectFolders,
   makeSelectFoldersLoader,
   makeSelectOrganizationFolders,
@@ -97,21 +97,12 @@ export const MoveToFolderModalContent: FC<Props> = ({
     [organizationFolders],
   );
 
-  // Every path is built once per folder list - `getFolderPath` walks the
-  // ancestors and indexes the list, which a comparator would redo on every
-  // comparison.
-  const pathById = useMemo(
-    () =>
-      new Map(
-        folders.map((folder) => [folder.id, getFolderPath(folders, folder)]),
-      ),
-    [folders],
-  );
-
   const { own: ownFolders, others: otherOwnerGroups } = useMemo(
     () => splitFoldersByOwner(personalFolders, currentUserId),
     [personalFolders, currentUserId],
   );
+
+  const pathById = useSelector(selectFolderPaths);
 
   const pathOf = (folder: Folder) => pathById.get(folder.id) ?? folder.name;
 

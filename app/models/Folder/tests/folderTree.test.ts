@@ -6,7 +6,7 @@ import {
   FolderScope,
   getAncestorIds,
   getDescendantIds,
-  getFolderPath,
+  getFolderPaths,
   getOrganizationSections,
   groupFoldersByOrganization,
   organizationFolderOwner,
@@ -185,26 +185,28 @@ describe('canFolderMoveToRoot', () => {
   });
 });
 
-describe('getFolderPath', () => {
+describe('getFolderPaths', () => {
   it('joins every ancestor name', () => {
-    expect(getFolderPath(tree, grandchild)).toEqual(
+    expect(getFolderPaths(tree).get(grandchild.id)).toEqual(
       'Root / Child / Grandchild',
     );
   });
 
   it('returns the name alone for a root folder', () => {
-    expect(getFolderPath(tree, root)).toEqual('Root');
+    expect(getFolderPaths(tree).get(root.id)).toEqual('Root');
   });
 
   it('stops at an ancestor that is not in the list', () => {
-    expect(getFolderPath([grandchild], grandchild)).toEqual('Grandchild');
+    expect(getFolderPaths([grandchild]).get(grandchild.id)).toEqual(
+      'Grandchild',
+    );
   });
 
   it('stops on a parent chain that loops back on itself', () => {
     const left = folder({ id: 'left', name: 'Left', parentId: 'right' });
     const right = folder({ id: 'right', name: 'Right', parentId: 'left' });
 
-    expect(getFolderPath([left, right], left)).toEqual('Right / Left');
+    expect(getFolderPaths([left, right]).get('left')).toEqual('Right / Left');
   });
 });
 

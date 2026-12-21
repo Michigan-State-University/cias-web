@@ -500,6 +500,7 @@
   "app.components.SingleInterventionPanel.email": "Email: ",
   "app.components.SingleInterventionPanel.exportCSV": "Export CSV",
   "app.components.SingleInterventionPanel.exportIntervention": "Export Intervention",
+  "app.components.SingleInterventionPanel.filedIn": "Filed in {paths}",
   "app.components.SingleInterventionPanel.firstName": "First name: ",
   "app.components.SingleInterventionPanel.interventionArchiveHeader": "Archive Intervention",
   "app.components.SingleInterventionPanel.interventionArchiveMessage": "Are you sure you want to archive this Intervention?",
