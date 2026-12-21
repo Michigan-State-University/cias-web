@@ -63,7 +63,6 @@ import Dropdown from 'components/Dropdown';
 import Modal, { ModalType, useModal } from 'components/Modal';
 import Row from 'components/Row';
 import Badge from 'components/Badge';
-import Loader from 'components/Loader';
 import { DRAGGING_ITEM_OPACITY } from 'components/DragAndDrop/constants';
 import Box from 'components/Box';
 import {
@@ -100,7 +99,6 @@ const InterventionTile = ({
   copyIntervention,
   intl: { formatMessage },
   userId,
-  isLoading,
   userOrganizableId,
   starIntervention,
   unstarIntervention,
@@ -350,13 +348,6 @@ const InterventionTile = ({
 
   const dataCleared = sensitiveDataState === SensitiveDataState.REMOVED;
 
-  if (isLoading)
-    return (
-      <TileContainer>
-        <Loader type="inline" />
-      </TileContainer>
-    );
-
   return (
     <>
       <HenryFordBranchingInfoModal />
@@ -524,7 +515,6 @@ InterventionTile.propTypes = {
   link: PropTypes.string,
   copyIntervention: PropTypes.func,
   userId: PropTypes.string,
-  isLoading: PropTypes.bool,
   starIntervention: PropTypes.func,
   unstarIntervention: PropTypes.func,
   userOrganizableId: PropTypes.string,

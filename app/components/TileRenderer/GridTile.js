@@ -7,6 +7,8 @@ import { INTERVENTION_LIST_ITEM_DEFAULT_STATE } from 'global/reducers/interventi
 import { parametrizeRoutePath } from 'utils/router';
 
 import InterventionTile from 'containers/InterventionTile';
+import Loader from 'components/Loader';
+import { TileContainer } from 'components/TileContainer';
 import { TilesContext } from 'components/TileRenderer/constants';
 
 const GridTile = ({ data, index }) => {
@@ -20,6 +22,13 @@ const GridTile = ({ data, index }) => {
 
   if (!intervention) return null;
 
+  if (intervention.isLoading)
+    return (
+      <TileContainer>
+        <Loader type="inline" />
+      </TileContainer>
+    );
+
   return (
     <InterventionTile
       tileData={intervention}
@@ -27,7 +36,6 @@ const GridTile = ({ data, index }) => {
       link={parametrizeRoutePath(RoutePath.INTERVENTION_DETAILS, {
         interventionId: intervention.id,
       })}
-      isLoading={intervention?.isLoading}
       foldersEnabled={foldersEnabled}
     />
   );
