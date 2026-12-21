@@ -11,7 +11,7 @@ import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
 import { DEFAULT_LOCALE } from 'i18n';
 
-import { singleQuestion } from 'models/Session/QuestionTypes';
+import { phoneQuestion, singleQuestion } from 'models/Session/QuestionTypes';
 import { formatMessage } from 'utils/intlOutsideReact';
 import { createTestStore } from 'utils/testUtils/storeUtils';
 
@@ -43,31 +43,70 @@ describe('<SettingsTab />', () => {
 
   const store = createTestStore({});
 
-  it('Expect to not log errors in console', () => {
-    const spy = jest.spyOn(global.console, 'error');
+  const renderSettings = (props = {}, settingsStore = store) =>
     render(
-      <Provider store={store}>
+      <Provider store={settingsStore}>
         <IntlProvider locale={DEFAULT_LOCALE}>
           <MemoryRouter>
-            <SettingsTab {...defaultProps} />
+            <SettingsTab {...defaultProps} {...props} />
           </MemoryRouter>
         </IntlProvider>
       </Provider>,
     );
+
+  const getSwitch = (container, name) =>
+    container.querySelector(`input#${name}`);
+
+  it('Expect to not log errors in console', () => {
+    const spy = jest.spyOn(global.console, 'error');
+    renderSettings();
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('Should render and match the snapshot', () => {
-    const { container } = render(
-      <Provider store={store}>
-        <IntlProvider locale={DEFAULT_LOCALE}>
-          <MemoryRouter>
-            <SettingsTab {...defaultProps} />
-          </MemoryRouter>
-        </IntlProvider>
-      </Provider>,
-    );
+    const { container } = renderSettings();
     expect(container).toMatchSnapshot();
+  });
+
+  describe('"Ask about preferred time" toggle', () => {
+    const renderPhoneSettings = (settings) =>
+      renderSettings({
+        type: phoneQuestion.id,
+        settings: { ...defaultProps.settings, ...settings },
+      });
+
+    const getPreferredTimeSwitch = (container) =>
+      getSwitch(container, 'preferred_time');
+
+    it('Should be checked when the question has no such setting yet', () => {
+      const { container } = renderPhoneSettings({});
+
+      expect(getPreferredTimeSwitch(container)).toBeChecked();
+    });
+
+    it('Should be unchecked when the setting is off', () => {
+      const { container } = renderPhoneSettings({ preferred_time: false });
+
+      expect(getPreferredTimeSwitch(container)).not.toBeChecked();
+    });
+
+    it('Should dispatch the setting update when toggled', () => {
+      const dispatchSpy = jest.spyOn(store, 'dispatch');
+      const { container } = renderPhoneSettings({ preferred_time: true });
+
+      fireEvent.click(getPreferredTimeSwitch(container));
+
+      expect(dispatchSpy).toHaveBeenCalledWith(
+        updateSettings('preferred_time', false),
+      );
+      dispatchSpy.mockRestore();
+    });
+
+    it('Should not be rendered for other question types', () => {
+      const { container } = renderSettings();
+
+      expect(getPreferredTimeSwitch(container)).toBeNull();
+    });
   });
 
   describe('"Fire report if get this far" toggle', () => {
@@ -76,25 +115,19 @@ describe('<SettingsTab />', () => {
     });
 
     const renderWithTimerSetting = (props = {}) =>
-      render(
-        <Provider store={autofinishOffStore}>
-          <IntlProvider locale={DEFAULT_LOCALE}>
-            <MemoryRouter>
-              <SettingsTab
-                {...defaultProps}
-                settings={{
-                  ...defaultProps.settings,
-                  start_autofinish_timer: false,
-                }}
-                {...props}
-              />
-            </MemoryRouter>
-          </IntlProvider>
-        </Provider>,
+      renderSettings(
+        {
+          settings: {
+            ...defaultProps.settings,
+            start_autofinish_timer: false,
+          },
+          ...props,
+        },
+        autofinishOffStore,
       );
 
     const getTimerSwitch = (container) =>
-      container.querySelector('input#start_autofinish_timer');
+      getSwitch(container, 'start_autofinish_timer');
 
     it('Should be editable when autofinish is off in the session', () => {
       const { container } = renderWithTimerSetting();

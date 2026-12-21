@@ -108,6 +108,15 @@ export default defineMessages({
     id: `${scope}.show_number`,
     defaultMessage: 'Show number',
   },
+  preferred_time: {
+    id: `${scope}.preferred_time`,
+    defaultMessage: 'Ask about preferred time',
+  },
+  preferred_time_tooltip_text: {
+    id: `${scope}.preferred_time_tooltip_text`,
+    defaultMessage:
+      'When turned off, Participants are not asked for their preferred time of receiving SMS. The time zone question is always shown.',
+  },
   reflectionToggle: {
     id: `${scope}.reflectionToggle`,
     defaultMessage: 'Use Reflection',

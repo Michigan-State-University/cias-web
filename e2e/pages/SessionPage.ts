@@ -7,6 +7,7 @@ export type QuestionTypeDataCy =
   | 'multiple'
   | 'text'
   | 'other'
+  | 'phone'
   | 'fileupload';
 
 export class SessionPage {
@@ -19,7 +20,9 @@ export class SessionPage {
 
   constructor(page: Page) {
     this.page = page;
-    this.backToInterventionButton = page.locator('[data-cy="back-intervention-button"]');
+    this.backToInterventionButton = page.locator(
+      '[data-cy="back-intervention-button"]',
+    );
     this.sessionNameInput = page.locator('[data-cy="session-name-input"]');
     this.contentTab = page.locator('a:has-text("Content")');
     this.settingsTab = page.locator('a:has-text("Settings")');
@@ -27,7 +30,9 @@ export class SessionPage {
   }
 
   async goto(interventionId: string, sessionId: string) {
-    await this.page.goto(`/interventions/${interventionId}/sessions/${sessionId}/edit`);
+    await this.page.goto(
+      `/interventions/${interventionId}/sessions/${sessionId}/edit`,
+    );
     await this.verifySessionPageLoaded();
   }
 
@@ -38,11 +43,11 @@ export class SessionPage {
 
   async updateSessionName(newName: string) {
     await this.sessionNameInput.waitFor({ state: 'visible', timeout: 10000 });
-    
+
     const input = this.sessionNameInput.locator('input');
     await input.click();
     await input.fill(newName);
-    
+
     await this.page.keyboard.press('Tab');
 
     await waitForApiResponse(this.page, {
@@ -90,7 +95,9 @@ export class SessionPage {
   }
 
   async selectQuestionType(questionType: QuestionTypeDataCy) {
-    const questionTypeSelector = this.page.locator(`[data-cy="question-type-${questionType}"]`);
+    const questionTypeSelector = this.page.locator(
+      `[data-cy="question-type-${questionType}"]`,
+    );
     await questionTypeSelector.waitFor({ state: 'visible', timeout: 5000 });
     await questionTypeSelector.click();
   }
@@ -112,6 +119,37 @@ export class SessionPage {
     await expect(
       this.page.locator('[data-cy="question-details"]'),
     ).toBeVisible();
+  }
+
+  questionSettingSwitch(name: string): Locator {
+    return this.page.locator(`input#${name}`);
+  }
+
+  async toggleQuestionSetting(name: string) {
+    const updated = waitForApiResponse(this.page, {
+      urlIncludes: '/questions/',
+      method: 'PATCH',
+      status: 200,
+    });
+    await this.page.locator(`label[for="${name}"]`).click();
+    await updated;
+  }
+
+  async openPreview(): Promise<Page> {
+    const previewButton = this.page.locator('[data-cy="open-preview-button"]');
+    await previewButton.waitFor({ state: 'visible', timeout: 10000 });
+
+    const [preview] = await Promise.all([
+      this.page.context().waitForEvent('page'),
+      previewButton.click(),
+    ]);
+    await preview.waitForLoadState('domcontentloaded');
+
+    const startButton = preview.locator('[data-cy="start-preview-button"]');
+    await startButton.waitFor({ state: 'visible', timeout: 15000 });
+    await startButton.click();
+
+    return preview;
   }
 
   get narratorHandle(): Locator {
