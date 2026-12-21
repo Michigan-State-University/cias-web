@@ -44,6 +44,7 @@ import Text from 'components/Text';
 import { TextButton } from 'components/Button';
 import {
   ModalContentRendererProps,
+  ConfirmationModal,
   ModalType,
   useModal,
 } from 'components/Modal';
@@ -221,23 +222,11 @@ export const FoldersPanel: FC<Props> = ({
     [formatMessage, modalTitleKey],
   );
 
-  const deleteModalProps = useMemo(
-    () => ({
-      description: formatMessage(messages.deleteFolderTitle),
-      content: formatMessage(messages.deleteFolderDescription),
-      confirmAction: (folder: Nullable<Folder | boolean>) => {
-        const folderToDelete =
-          folder && typeof folder !== 'boolean' ? folder : null;
-        if (!folderToDelete) return;
+  const [folderToDelete, setFolderToDelete] = useState<Nullable<Folder>>(null);
 
-        // Leaving a deleted folder is handled on DELETE_FOLDER_SUCCESS, in
-        // the interventions reducer: a 403/422 must NOT throw the user out of
-        // a folder that is still there.
-        dispatch(deleteFolderRequest(folderToDelete.id));
-      },
-    }),
-    [formatMessage, dispatch],
-  );
+  const confirmFolderDelete = () => {
+    if (folderToDelete) dispatch(deleteFolderRequest(folderToDelete.id));
+  };
 
   const { openModal: openNameModal, Modal: NameModal } = useModal<
     FolderNameModalState,
@@ -246,11 +235,6 @@ export const FoldersPanel: FC<Props> = ({
     type: ModalType.Modal,
     modalContentRenderer: nameModalContentRenderer,
     props: nameModalProps,
-  });
-
-  const { openModal: openDeleteModal, Modal: DeleteModal } = useModal<Folder>({
-    type: ModalType.ConfirmationModal,
-    props: deleteModalProps,
   });
 
   const openCreateModal = (organizationId: Nullable<string>) => {
@@ -364,7 +348,7 @@ export const FoldersPanel: FC<Props> = ({
           onSelect={selectFolder}
           onRename={openRenameModal}
           onCreateSubfolder={openSubfolderModal}
-          onDelete={openDeleteModal}
+          onDelete={setFolderToDelete}
         />
       ),
     );
@@ -375,7 +359,15 @@ export const FoldersPanel: FC<Props> = ({
       aria-label={formatMessage(messages.panelLabel)}
     >
       <NameModal />
-      <DeleteModal />
+      <ConfirmationModal
+        visible={!!folderToDelete}
+        onClose={() => setFolderToDelete(null)}
+        description={formatMessage(messages.deleteFolderTitle, {
+          name: folderToDelete?.name ?? '',
+        })}
+        content={formatMessage(messages.deleteFolderDescription)}
+        confirmAction={confirmFolderDelete}
+      />
 
       <Box display="flex" justify="start" mb={4}>
         <TextButton

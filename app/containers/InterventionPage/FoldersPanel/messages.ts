@@ -75,12 +75,12 @@ export default defineMessages({
   },
   deleteFolderTitle: {
     id: `${scope}.deleteFolderTitle`,
-    defaultMessage: 'Delete folder?',
+    defaultMessage: 'Delete "{name}"?',
   },
   deleteFolderDescription: {
     id: `${scope}.deleteFolderDescription`,
     defaultMessage:
-      'Subfolders will be deleted too. Interventions will not be deleted. They will move to "Unfiled".',
+      'Its subfolders are deleted too. Interventions are kept. Any that are in no other folder show up under Unfiled.',
   },
   folderNoLongerExists: {
     id: `${scope}.folderNoLongerExists`,
