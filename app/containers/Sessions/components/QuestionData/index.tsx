@@ -17,6 +17,7 @@ import {
 import {
   singleQuestion,
   multiQuestion,
+  rankOrderQuestion,
   textboxQuestion,
   numberQuestion,
   gridQuestion,
@@ -46,6 +47,7 @@ import {
 import CurrencyQuestion from './CurrencyQuestion';
 import GridQuestion from './GridQuestion';
 import MultiQuestion from './MultiQuestion';
+import RankOrderQuestion from './RankOrderQuestion';
 import NumberQuestion from './NumberQuestion';
 import SingleQuestion from './SingleQuestion';
 import TextboxQuestion from './TextboxQuestion';
@@ -99,6 +101,8 @@ const QuestionData = () => {
       return <SingleQuestion {...commonProps} />;
     case multiQuestion.id:
       return <MultiQuestion {...commonProps} />;
+    case rankOrderQuestion.id:
+      return <RankOrderQuestion {...commonProps} />;
     case textboxQuestion.id:
       return <TextboxQuestion {...commonProps} />;
     case phoneQuestion.id:

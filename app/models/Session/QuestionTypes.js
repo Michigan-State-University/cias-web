@@ -16,6 +16,12 @@ export const multiQuestion = new QuestionType(
   colors.electricPurple,
 );
 
+export const rankOrderQuestion = new QuestionType(
+  `${questionType}RankOrder`,
+  'Rank Order',
+  colors.electricPurple,
+);
+
 export const textboxQuestion = new QuestionType(
   `${questionType}FreeResponse`,
   'Free Response',
@@ -152,6 +158,7 @@ export const smsInformationQuestion = new QuestionType(
 export const QuestionTypes = [
   singleQuestion,
   multiQuestion,
+  rankOrderQuestion,
   textboxQuestion,
   dateQuestion,
   nameQuestion,
@@ -198,6 +205,11 @@ export const AddableToClassicSessionQuestionTypes = QuestionTypes.filter(
 export const AddableToSmsSessionQuestionTypes = QuestionTypes.filter(({ id }) =>
   addableToSmsSessionQuestionTypes.includes(id),
 );
+
+export const PER_ITEM_VARIABLE_QUESTION_TYPE_IDS = [
+  multiQuestion.id,
+  rankOrderQuestion.id,
+];
 
 export const SUPPORTED_RA_QUESTION_TYPE_IDS = [
   singleQuestion.id,

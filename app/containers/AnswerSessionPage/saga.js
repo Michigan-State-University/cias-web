@@ -5,6 +5,7 @@ import { push, replace } from 'connected-react-router';
 import merge from 'lodash/merge';
 
 import { AnswerType } from 'models/Answer';
+import { QuestionTypes } from 'models/Question';
 
 import { INTERVENTION_LANGUAGE_QUERY_KEY, RoutePath } from 'global/constants';
 
@@ -92,11 +93,10 @@ function* submitAnswersAsync({
   const allVideoStats = yield select(makeSelectVideoStats());
   let videoStats = allVideoStats[questionId];
   videoStats ??= {};
-  let { answerBody: data } = answers[questionId];
+  let { answerBody: data } = answers[questionId] ?? {};
   data ??= [];
-
   try {
-    if (data.length || !required) {
+    if (data.length || !required || questionType === QuestionTypes.RANK_ORDER) {
       if (!data.length) {
         data = [
           {

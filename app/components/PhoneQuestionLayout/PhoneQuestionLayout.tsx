@@ -14,6 +14,7 @@ export type Props = {
   phone?: PhoneAttributes;
   timezone?: string;
   availableTimeRanges?: TimeRange[];
+  askForPreferredTime?: boolean;
   selectedTimeRanges?: TimeRange[];
   forceMobileLayout?: boolean;
   disabled?: boolean;
@@ -29,6 +30,7 @@ export const PhoneQuestionLayout: React.FC<Props> = ({
   phone,
   timezone,
   availableTimeRanges,
+  askForPreferredTime,
   selectedTimeRanges,
   forceMobileLayout,
   disabled,
@@ -66,7 +68,7 @@ export const PhoneQuestionLayout: React.FC<Props> = ({
             disabled={disabled}
           />
         </GCol>
-        {availableTimeRanges && (
+        {askForPreferredTime !== false && availableTimeRanges && (
           <GCol xs={12}>
             <TimeRanges
               availableTimeRanges={availableTimeRanges}

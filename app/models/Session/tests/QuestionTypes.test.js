@@ -1,3 +1,5 @@
+import { QuestionTypes } from 'models/Question';
+
 import {
   AddableToClassicSessionQuestionTypes,
   AddableToRaSessionQuestionTypes,
@@ -5,6 +7,7 @@ import {
   singleQuestion,
   numberQuestion,
   dateQuestion,
+  rankOrderQuestion,
 } from '../QuestionTypes';
 
 describe('AddableToRaSessionQuestionTypes', () => {
@@ -32,5 +35,25 @@ describe('AddableToRaSessionQuestionTypes', () => {
     AddableToRaSessionQuestionTypes.forEach(({ id }) => {
       expect(smsIds).not.toContain(id);
     });
+  });
+});
+
+describe('rankOrderQuestion', () => {
+  it('shares its id with the TypeScript enum', () => {
+    expect(rankOrderQuestion.id).toBe(QuestionTypes.RANK_ORDER);
+  });
+
+  it('is addable to a classic session', () => {
+    const ids = AddableToClassicSessionQuestionTypes.map(({ id }) => id);
+
+    expect(ids).toContain(rankOrderQuestion.id);
+  });
+
+  it('is not addable to SMS or RA sessions', () => {
+    const smsIds = AddableToSmsSessionQuestionTypes.map(({ id }) => id);
+    const raIds = AddableToRaSessionQuestionTypes.map(({ id }) => id);
+
+    expect(smsIds).not.toContain(rankOrderQuestion.id);
+    expect(raIds).not.toContain(rankOrderQuestion.id);
   });
 });

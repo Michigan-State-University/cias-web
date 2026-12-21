@@ -36,6 +36,8 @@ export interface MultipleQuestionSettings
   answerImageSize?: 'small' | 'medium' | 'large';
 }
 
+export type RankOrderQuestionSettings = MultipleQuestionSettings;
+
 export interface FreeResponseQuestionSettings
   extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {
   textLimit: number;
@@ -75,7 +77,9 @@ export interface FinishQuestionSettings
   extends QuestionBaseSettings, ShowDashboardButtonSetting {}
 
 export interface PhoneQuestionSettings
-  extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {}
+  extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {
+  preferredTime?: boolean;
+}
 
 export interface DateQuestionSettings
   extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {}
@@ -103,6 +107,7 @@ export interface HenryFordInitialScreenSettings extends QuestionBaseSettings {}
 export type QuestionSettings =
   | SingleQuestionSettings
   | MultipleQuestionSettings
+  | RankOrderQuestionSettings
   | FreeResponseQuestionSettings
   | ThirdPartyQuestionSettings
   | NameQuestionSettings

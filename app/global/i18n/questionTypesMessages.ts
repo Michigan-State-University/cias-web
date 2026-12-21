@@ -13,6 +13,10 @@ export default defineMessages<QuestionTypes>({
     id: `${scope}.Question::Multiple`,
     defaultMessage: 'Multi answer',
   },
+  [QuestionTypes.RANK_ORDER]: {
+    id: `${scope}.Question::RankOrder`,
+    defaultMessage: 'Rank Order',
+  },
   [QuestionTypes.FREE_RESPONSE]: {
     id: `${scope}.Question::FreeResponse`,
     defaultMessage: 'Free Response',
