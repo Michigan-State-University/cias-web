@@ -8,6 +8,7 @@ import {
   purgeStaleFolders,
   taggedName,
 } from '../utils/folders';
+import { waitForApiResponse } from '../utils/waitForApiResponse';
 
 const OWN_PREFIXES = ['E2E org', 'E2E copy'];
 
@@ -58,15 +59,21 @@ test.describe('Folders - organization scope', () => {
     expect(organizationName).toBeTruthy();
 
     await page.locator('#folder-name-input').fill(name);
+
+    const createResponse = waitForApiResponse(page, {
+      urlIncludes: '/v1/folders',
+      method: 'POST',
+      status: 201,
+    });
     await page.getByRole('button', { name: 'Save' }).click();
 
     await expect(folderRow(page, name)).toBeVisible();
     created.push(renamed, name);
 
     // It belongs to the organization, not to "My folders".
-    await expect(
-      page.getByText(organizationName!.toUpperCase(), { exact: false }).first(),
-    ).toBeVisible();
+    const createdFolder = (await (await createResponse).json()).data.attributes;
+    expect(createdFolder.scope).toEqual('organization');
+    expect(createdFolder.organization_name).toEqual(organizationName);
 
     await openRowMenu(page, name, 'rename');
     await page.locator('#folder-name-input').fill(renamed);
@@ -149,8 +156,6 @@ test.describe('Folders - a copy is never filed', () => {
     await dashboardPage.duplicateIntervention(interventionId);
 
     // The copy is filed by nobody, so it shows up in Unfiled - never beside
-    // the original in the source folder.
-    // The copy is filed by nobody, so it surfaces in Unfiled - never beside
     // the original in the source folder.
     let copyId: string | null = null;
     const deadline = Date.now() + 90000;

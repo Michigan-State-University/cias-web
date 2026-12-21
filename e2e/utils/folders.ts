@@ -86,10 +86,10 @@ export const waitForFolderList = async (page: Page) => {
     .waitFor({ state: 'visible' });
 
   await page
-    .locator('[data-cy^="folder-row-"], text=No folders yet')
+    .locator('[data-cy^="folder-row-"]')
+    .or(page.getByText('No folders yet'))
     .first()
-    .waitFor({ state: 'visible', timeout: 15000 })
-    .catch(() => {});
+    .waitFor({ state: 'visible', timeout: 15000 });
 };
 
 export const deleteFolder = async (page: Page, name: string) => {
