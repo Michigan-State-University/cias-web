@@ -4,6 +4,8 @@ import { push } from 'connected-react-router';
 import { toast } from 'react-toastify';
 
 import globalMessages from 'global/i18n/globalMessages';
+import { moveInterventionToFolderRequest } from 'global/reducers/folders/actions';
+import { moveInterventionToFolder } from 'global/reducers/folders/sagas/moveInterventionToFolder';
 import { RoutePath } from 'global/constants';
 
 import { formatMessage } from 'utils/intlOutsideReact';
@@ -16,7 +18,7 @@ import {
   CREATE_INTERVENTION_ERROR,
 } from '../constants';
 
-export function* createIntervention({ payload: { organizationId } }) {
+export function* createIntervention({ payload: { organizationId, folderId } }) {
   const requestURL = `v1/interventions`;
 
   try {
@@ -31,6 +33,14 @@ export function* createIntervention({ payload: { organizationId } }) {
     const intervention = jsonApiToObject(data, 'intervention');
 
     yield put(createInterventionSuccess(intervention));
+
+    if (folderId) {
+      yield call(
+        moveInterventionToFolder,
+        moveInterventionToFolderRequest(intervention.id, folderId),
+      );
+    }
+
     yield put(
       push(
         parametrizeRoutePath(RoutePath.INTERVENTION_DETAILS, {

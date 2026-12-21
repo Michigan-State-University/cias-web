@@ -1,4 +1,5 @@
 import {
+  canFileNewIntervention,
   canFolderAcceptFolder,
   canFolderAcceptIntervention,
   canFolderMoveToRoot,
@@ -167,5 +168,30 @@ describe('folder owners', () => {
         'me',
       ),
     ).toBe(true);
+  });
+});
+
+describe('canFileNewIntervention', () => {
+  it('files into the user own folder', () => {
+    expect(canFileNewIntervention(folder({ userId: 'me' }), 'me')).toBe(true);
+    expect(canFileNewIntervention(folder(), 'me')).toBe(true);
+  });
+
+  it('leaves another person folder alone', () => {
+    expect(canFileNewIntervention(folder({ userId: 'm1' }), 'me')).toBe(false);
+  });
+
+  it('files into an organization folder the user manages', () => {
+    expect(canFileNewIntervention(orgFolder('org-1'), 'me')).toBe(true);
+    expect(
+      canFileNewIntervention(
+        folder({
+          scope: FolderScope.ORGANIZATION,
+          organizationId: 'org-1',
+          canManage: false,
+        }),
+        'me',
+      ),
+    ).toBe(false);
   });
 });

@@ -4,7 +4,7 @@
  *
  */
 
-import React, { memo, useEffect } from 'react';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { FormattedMessage, injectIntl } from 'react-intl';
@@ -29,6 +29,8 @@ import { colors, fontSizes, themeColors } from 'theme';
 
 import { isInterventionExportFeatureEnabled } from 'utils/env';
 
+import { canFileNewIntervention } from 'models/Folder';
+
 import {
   createInterventionRequest,
   makeSelectInterventionLoader,
@@ -43,6 +45,7 @@ import {
   changeMainDashboardFilterData as changeMainDashboardFilterDataAction,
 } from 'global/reducers/interventions';
 import { editUserRequest, makeSelectUser } from 'global/reducers/auth';
+import { selectFolders } from 'global/reducers/folders';
 
 import Text from 'components/Text';
 import AppContainer from 'components/Container';
@@ -90,6 +93,7 @@ export function InterventionPage({
   createInterventionRequest: createIntervention,
   createInterventionLoading,
   user,
+  folders,
   resetModalState,
   changeMainDashboardFilterData,
 }) {
@@ -116,6 +120,23 @@ export function InterventionPage({
   const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
 
   const noFilterResults = showsNoFilterResults(mainDashboardFilterData);
+
+  const createTargetFolder = useMemo(() => {
+    const openFolder = folders.find(({ id }) => id === folderId) ?? null;
+
+    return openFolder && canFileNewIntervention(openFolder, user?.id ?? null)
+      ? openFolder
+      : null;
+  }, [folders, folderId, user?.id]);
+
+  const handleCreateIntervention = useCallback(
+    () =>
+      createIntervention(
+        createTargetFolder?.organizationId,
+        createTargetFolder?.id ?? null,
+      ),
+    [createTargetFolder, createIntervention],
+  );
 
   const handleNameFilterChange = (event) => {
     changeMainDashboardFilterData({ name: event.target.value.trim() });
@@ -298,7 +319,7 @@ export function InterventionPage({
               elements={interventions}
               elementsStates={interventionsStates}
               newLabel={formatMessage(messages.createIntervention)}
-              onCreateCall={createIntervention}
+              onCreateCall={handleCreateIntervention}
               createLoading={createInterventionLoading}
               onFetchInterventions={handleFetch}
               isLoading={fetchInterventionsLoading}
@@ -334,6 +355,7 @@ InterventionPage.propTypes = {
   user: PropTypes.object,
   resetModalState: PropTypes.func,
   changeMainDashboardFilterData: PropTypes.func,
+  folders: PropTypes.array,
 };
 
 const mapStateToProps = createStructuredSelector({
@@ -342,6 +364,7 @@ const mapStateToProps = createStructuredSelector({
     'createInterventionLoading',
   ),
   user: makeSelectUser(),
+  folders: selectFolders,
 });
 
 const mapDispatchToProps = {

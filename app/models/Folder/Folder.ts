@@ -149,6 +149,14 @@ export const canFolderAcceptIntervention = (
   interventionOrganizationId: Nullable<string>,
 ): boolean => !interventionFolderRejection(folder, interventionOrganizationId);
 
+export const canFileNewIntervention = (
+  folder: Folder,
+  currentUserId: Nullable<string>,
+): boolean =>
+  folder.canManage &&
+  (folder.scope === FolderScope.ORGANIZATION ||
+    isOwnFolder(folder, currentUserId));
+
 export const isInterventionInFolder = (
   currentFolders: InterventionFolders,
   folderId: string,
