@@ -1227,6 +1227,7 @@
   "app.containers.InterventionPage.FoldersPanel.newFolder": "New folder",
   "app.containers.InterventionPage.FoldersPanel.newSubfolder": "New subfolder",
   "app.containers.InterventionPage.FoldersPanel.noFolders": "No folders yet",
+  "app.containers.InterventionPage.FoldersPanel.ownerFolders": "Folders of {ownerName}",
   "app.containers.InterventionPage.FoldersPanel.panelLabel": "Folders",
   "app.containers.InterventionPage.FoldersPanel.personalLocation": "My folders",
   "app.containers.InterventionPage.FoldersPanel.renameFolder": "Rename",

@@ -12,6 +12,8 @@ import {
   groupFoldersByOrganization,
   InterventionFoldersMap,
   isInterventionInFolder,
+  isOwnFolder,
+  splitFoldersByOwner,
 } from 'models/Folder';
 
 import {
@@ -27,6 +29,7 @@ import {
 } from 'global/reducers/folders';
 import foldersMessages from 'global/reducers/folders/messages';
 import { makeSelectInterventionFolders } from 'global/reducers/interventions';
+import { makeSelectUserId } from 'global/reducers/auth';
 
 import Box from 'components/Box';
 import Column from 'components/Column';
@@ -38,6 +41,8 @@ import { ModalContentRendererProps } from 'components/Modal';
 import FolderIcon from 'components/FolderIcon';
 
 import { colors, themeColors } from 'theme';
+
+import foldersPanelMessages from 'containers/InterventionPage/FoldersPanel/messages';
 
 import messages from './messages';
 
@@ -69,6 +74,8 @@ export const MoveToFolderModalContent: FC<Props> = ({
   const interventionFolders: InterventionFoldersMap = useSelector(
     makeSelectInterventionFolders(),
   );
+  const currentUserId: Nullable<string> =
+    useSelector(makeSelectUserId()) ?? null;
 
   useEffect(() => {
     if (!folders.length) dispatch(fetchFoldersRequest());
@@ -99,6 +106,11 @@ export const MoveToFolderModalContent: FC<Props> = ({
         folders.map((folder) => [folder.id, getFolderPath(folders, folder)]),
       ),
     [folders],
+  );
+
+  const { own: ownFolders, others: otherOwnerGroups } = useMemo(
+    () => splitFoldersByOwner(personalFolders, currentUserId),
+    [personalFolders, currentUserId],
   );
 
   const pathOf = (folder: Folder) => pathById.get(folder.id) ?? folder.name;
@@ -171,7 +183,12 @@ export const MoveToFolderModalContent: FC<Props> = ({
             <Row align="center" justify="between" gap={8}>
               <Row align="center" gap={8}>
                 <FolderIcon variant={currentPersonalFolder.scope} />
-                <Text>{pathOf(currentPersonalFolder)}</Text>
+                <Text>
+                  {pathOf(currentPersonalFolder)}
+                  {isOwnFolder(currentPersonalFolder, currentUserId)
+                    ? ''
+                    : ` (${currentPersonalFolder.ownerName ?? ''})`}
+                </Text>
               </Row>
               <TextButton
                 onClick={() => handleRemove(FolderScope.PERSONAL)}
@@ -221,12 +238,26 @@ export const MoveToFolderModalContent: FC<Props> = ({
           </Text>
         )}
 
-        {personalFolders.length > 0 && (
+        {ownFolders.length > 0 && (
           <Text color={colors.manatee} fontSize={13}>
             {formatMessage(messages.myFoldersLabel)}
           </Text>
         )}
-        {byPath(personalFolders).map(renderFolderOption)}
+        {byPath(ownFolders).map(renderFolderOption)}
+
+        {otherOwnerGroups.map(
+          ({ userId, ownerName, folders: ownerFolders }) => (
+            <Column key={userId} gap={4} mt={8}>
+              <Text color={colors.manatee} fontSize={13}>
+                {formatMessage(foldersPanelMessages.ownerFolders, {
+                  ownerName,
+                })}
+              </Text>
+
+              {byPath(ownerFolders).map(renderFolderOption)}
+            </Column>
+          ),
+        )}
 
         {[...organizationGroups].map(
           ([organizationId, { name, folders: groupFolders }]) => {

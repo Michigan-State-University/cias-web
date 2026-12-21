@@ -25,6 +25,10 @@ export default defineMessages({
     id: `${scope}.myFolders`,
     defaultMessage: 'My folders',
   },
+  ownerFolders: {
+    id: `${scope}.ownerFolders`,
+    defaultMessage: 'Folders of {ownerName}',
+  },
   newFolder: {
     id: `${scope}.newFolder`,
     defaultMessage: 'New folder',

@@ -1,14 +1,13 @@
 import React, { FC, ReactNode } from 'react';
 import { useDroppable } from '@dnd-kit/core';
 
-import { FolderScope } from 'models/Folder';
+import { FolderOwner } from 'models/Folder';
 
 import { SectionHeader } from './styled';
 
 type Props = {
   id: string;
-  scope: FolderScope;
-  organizationId: Nullable<string>;
+  owner: FolderOwner;
   isDropDisabled?: boolean;
   children: ReactNode;
 };
@@ -19,14 +18,13 @@ type Props = {
  */
 export const ScopeHeader: FC<Props> = ({
   id,
-  scope,
-  organizationId,
+  owner,
   isDropDisabled,
   children,
 }) => {
   const { setNodeRef, isOver } = useDroppable({
     id,
-    data: { root: { scope, organizationId } },
+    data: { root: owner },
   });
 
   return (

@@ -1,5 +1,9 @@
 import {
+  canFolderAcceptFolder,
   canFolderAcceptIntervention,
+  canFolderMoveToRoot,
+  personalFolderOwner,
+  splitFoldersByOwner,
   canUnfileIntervention,
   EMPTY_INTERVENTION_FOLDERS,
   Folder,
@@ -95,5 +99,57 @@ describe('getInterventionFolders', () => {
     expect(getInterventionFolders(null, 'intervention-1')).toBe(
       EMPTY_INTERVENTION_FOLDERS,
     );
+  });
+});
+
+describe('folder owners', () => {
+  const own = folder({ id: 'own', userId: 'me', ownerName: 'Me' });
+  const member = folder({ id: 'member', userId: 'm1', ownerName: 'Mel' });
+  const memberChild = folder({
+    id: 'member-child',
+    parentId: 'member',
+    userId: 'm1',
+    ownerName: 'Mel',
+  });
+
+  it('never nests a folder under another owner', () => {
+    expect(canFolderAcceptFolder(member, own, new Set())).toBe(false);
+    expect(canFolderAcceptFolder(own, member, new Set())).toBe(false);
+  });
+
+  it('moves a folder to the root of its own owner only', () => {
+    expect(canFolderMoveToRoot(memberChild, personalFolderOwner('m1'))).toBe(
+      true,
+    );
+    expect(canFolderMoveToRoot(memberChild, personalFolderOwner('me'))).toBe(
+      false,
+    );
+  });
+
+  it('keeps other owners out of the user own folders', () => {
+    const { own: mine, others } = splitFoldersByOwner(
+      [own, member, memberChild],
+      'me',
+    );
+
+    expect(mine.map(({ id }) => id)).toEqual(['own']);
+    expect(others).toEqual([
+      { userId: 'm1', ownerName: 'Mel', folders: [member, memberChild] },
+    ]);
+  });
+
+  it('treats a folder without an owner as the user own', () => {
+    const legacy = folder({ id: 'legacy' });
+    const { own: mine, others } = splitFoldersByOwner([legacy], 'me');
+
+    expect(mine).toEqual([legacy]);
+    expect(others).toEqual([]);
+    expect(
+      canFolderMoveToRoot(
+        folder({ id: 'legacy-child', parentId: 'legacy' }),
+        personalFolderOwner('me'),
+        'me',
+      ),
+    ).toBe(true);
   });
 });

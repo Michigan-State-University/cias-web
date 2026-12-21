@@ -12,11 +12,14 @@ import {
   DragItemType,
   flattenFolderTree,
   Folder,
-  FolderScope,
+  FolderOwner,
   getAncestorIds,
   getOrganizationSections,
   groupFoldersByOrganization,
   isInterventionInFolder,
+  organizationFolderOwner,
+  personalFolderOwner,
+  splitFoldersByOwner,
 } from 'models/Folder';
 
 import {
@@ -33,6 +36,7 @@ import {
   withAllFoldersSagas,
   withFoldersReducer,
 } from 'global/reducers/folders';
+import { makeSelectUserId } from 'global/reducers/auth';
 
 import Box from 'components/Box';
 import Loader from 'components/Loader';
@@ -92,6 +96,8 @@ export const FoldersPanel: FC<Props> = ({
 
   const folders = useSelector(selectFolders);
   const personalFolders = useSelector(selectPersonalFolders);
+  const currentUserId: Nullable<string> =
+    useSelector(makeSelectUserId()) ?? null;
   const organizationFolders = useSelector(selectOrganizationFolders);
   const organizations = useSelector(makeSelectFolderOrganizations());
   const foldersLoading = useSelector(makeSelectFoldersLoader('fetchFolders'));
@@ -171,6 +177,11 @@ export const FoldersPanel: FC<Props> = ({
   const organizationSections = useMemo(
     () => getOrganizationSections(organizations, foldersByOrganization),
     [organizations, foldersByOrganization],
+  );
+
+  const { own: ownFolders, others: otherOwnerGroups } = useMemo(
+    () => splitFoldersByOwner(personalFolders, currentUserId),
+    [personalFolders, currentUserId],
   );
 
   const handleNameSubmit = useCallback(
@@ -287,6 +298,8 @@ export const FoldersPanel: FC<Props> = ({
 
   const isAllActive = !view.folderId && !view.unfiled;
 
+  const ownFolderOwner = personalFolderOwner(currentUserId);
+
   const isDraggingFolder = dragState.type === DragItemType.FOLDER;
   const isDraggingIntervention = dragState.type === DragItemType.INTERVENTION;
 
@@ -300,6 +313,7 @@ export const FoldersPanel: FC<Props> = ({
           folder,
           dragState.folder,
           dragState.folderDescendantIds,
+          currentUserId,
         )
       );
     }
@@ -320,13 +334,10 @@ export const FoldersPanel: FC<Props> = ({
   };
 
   // A folder leaves its parent by being dropped on its own scope header.
-  const isRootDropDisabled = (
-    scope: FolderScope,
-    organizationId: Nullable<string>,
-  ) =>
+  const isRootDropDisabled = (owner: FolderOwner) =>
     !isDraggingFolder ||
     !dragState.folder ||
-    !canFolderMoveToRoot(dragState.folder, scope, organizationId);
+    !canFolderMoveToRoot(dragState.folder, owner, currentUserId);
 
   // "Unfiled" is a derived view, not a container: a drop only removes the
   // personal membership, so it reaches "Unfiled" only when that is the
@@ -404,31 +415,48 @@ export const FoldersPanel: FC<Props> = ({
 
       <ScopeHeader
         id="personal"
-        scope={FolderScope.PERSONAL}
-        organizationId={null}
-        isDropDisabled={isRootDropDisabled(FolderScope.PERSONAL, null)}
+        owner={ownFolderOwner}
+        isDropDisabled={isRootDropDisabled(ownFolderOwner)}
       >
         {formatMessage(messages.myFolders)}
       </ScopeHeader>
 
-      {renderFolders(personalFolders)}
+      {renderFolders(ownFolders)}
 
-      {!foldersLoading && personalFolders.length === 0 && (
+      {!foldersLoading && ownFolders.length === 0 && (
         <Text color={colors.manatee} fontSize={13}>
           {formatMessage(messages.noFolders)}
         </Text>
       )}
 
+      {otherOwnerGroups.map(({ userId, ownerName, folders: ownerFolders }) => {
+        const owner = personalFolderOwner(userId);
+
+        return (
+          <Box key={userId}>
+            <ScopeHeader
+              id={`owner-${userId}`}
+              owner={owner}
+              isDropDisabled={isRootDropDisabled(owner)}
+            >
+              {formatMessage(messages.ownerFolders, { ownerName })}
+            </ScopeHeader>
+
+            {renderFolders(ownerFolders)}
+          </Box>
+        );
+      })}
+
       {organizationSections.map(({ id, name }) => {
         const groupFolders = foldersByOrganization.get(id)?.folders ?? [];
+        const owner = organizationFolderOwner(id);
 
         return (
           <Box key={id}>
             <ScopeHeader
               id={id}
-              scope={FolderScope.ORGANIZATION}
-              organizationId={id}
-              isDropDisabled={isRootDropDisabled(FolderScope.ORGANIZATION, id)}
+              owner={owner}
+              isDropDisabled={isRootDropDisabled(owner)}
             >
               {name}
             </ScopeHeader>

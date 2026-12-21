@@ -15,6 +15,8 @@ export interface Folder {
   parentId: Nullable<string>;
   organizationId: Nullable<string>;
   organizationName: Nullable<string>;
+  userId?: Nullable<string>;
+  ownerName?: Nullable<string>;
   canManage: boolean;
   interventionsCount: number;
   createdAt: string;
@@ -44,12 +46,84 @@ export const EMPTY_INTERVENTION_FOLDERS: InterventionFolders = {
   organization: null,
 };
 
-/**
- * The shared predicate for the folders panel (to dim a row), the drop handler
- * (to reject a drop) and the "Move to folder" modal (to disable an option).
- * The modal repeats the same rule at the level of an organization SECTION,
- * where it has the organization id alone.
- */
+export type FolderOwner = {
+  scope: FolderScope;
+  organizationId: Nullable<string>;
+  userId: Nullable<string>;
+};
+
+export const personalFolderOwner = (userId: Nullable<string>): FolderOwner => ({
+  scope: FolderScope.PERSONAL,
+  organizationId: null,
+  userId,
+});
+
+export const organizationFolderOwner = (
+  organizationId: Nullable<string>,
+): FolderOwner => ({
+  scope: FolderScope.ORGANIZATION,
+  organizationId,
+  userId: null,
+});
+
+export const folderOwner = (
+  folder: Folder,
+  currentUserId: Nullable<string>,
+): FolderOwner =>
+  folder.scope === FolderScope.ORGANIZATION
+    ? organizationFolderOwner(folder.organizationId)
+    : personalFolderOwner(folder.userId ?? currentUserId);
+
+export const haveSameOwner = (a: FolderOwner, b: FolderOwner): boolean =>
+  a.scope === b.scope &&
+  (a.organizationId ?? null) === (b.organizationId ?? null) &&
+  (a.userId ?? null) === (b.userId ?? null);
+
+export type FolderOwnerGroup = {
+  userId: string;
+  ownerName: string;
+  folders: Folder[];
+};
+
+export const isOwnFolder = (
+  { userId }: Folder,
+  currentUserId: Nullable<string>,
+): boolean => !userId || userId === currentUserId;
+
+export const splitFoldersByOwner = (
+  personalFolders: Folder[],
+  currentUserId: Nullable<string>,
+): { own: Folder[]; others: FolderOwnerGroup[] } => {
+  const own: Folder[] = [];
+  const others = new Map<string, FolderOwnerGroup>();
+
+  personalFolders.forEach((folder) => {
+    const { userId, ownerName } = folder;
+
+    if (!userId || userId === currentUserId) {
+      own.push(folder);
+      return;
+    }
+
+    const group = others.get(userId);
+
+    if (group) group.folders.push(folder);
+    else
+      others.set(userId, {
+        userId,
+        ownerName: ownerName ?? '',
+        folders: [folder],
+      });
+  });
+
+  return {
+    own,
+    others: [...others.values()].sort((a, b) =>
+      a.ownerName.localeCompare(b.ownerName),
+    ),
+  };
+};
+
 export const canFolderAcceptIntervention = (
   { scope, organizationId }: Folder,
   interventionOrganizationId: Nullable<string>,
@@ -249,26 +323,21 @@ export const getAncestorIds = (
   return ancestors;
 };
 
-/**
- * Whether `target` can become the parent of `dragged`.
- *
- * Mirrors what the API enforces: one owner (the same organization, or both
- * personal), never itself, never its own subfolder, and only folders the user
- * may change. Used for dimming AND for rejecting the drop, so the two can
- * never disagree.
- */
 export const canFolderAcceptFolder = (
   target: Folder,
   dragged: Folder,
   draggedDescendantIds: ReadonlySet<string>,
+  currentUserId: Nullable<string> = null,
 ): boolean => {
   if (target.id === dragged.id) return false;
   if (draggedDescendantIds.has(target.id)) return false;
   if (target.id === dragged.parentId) return false;
   if (!dragged.canManage || !target.canManage) return false;
-  if (target.scope !== dragged.scope) return false;
 
-  return target.organizationId === dragged.organizationId;
+  return haveSameOwner(
+    folderOwner(target, currentUserId),
+    folderOwner(dragged, currentUserId),
+  );
 };
 
 /**
@@ -277,13 +346,12 @@ export const canFolderAcceptFolder = (
  */
 export const canFolderMoveToRoot = (
   dragged: Folder,
-  scope: FolderScope,
-  organizationId: Nullable<string>,
+  root: FolderOwner,
+  currentUserId: Nullable<string> = null,
 ): boolean =>
   !!dragged.parentId &&
   dragged.canManage &&
-  dragged.scope === scope &&
-  dragged.organizationId === organizationId;
+  haveSameOwner(folderOwner(dragged, currentUserId), root);
 
 /**
  * "Parent / Child / Grandchild". Names are unique only among siblings, so a

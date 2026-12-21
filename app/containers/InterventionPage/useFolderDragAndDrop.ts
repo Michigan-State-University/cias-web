@@ -11,9 +11,12 @@ import {
   canUnfileIntervention,
   DragItemType,
   Folder,
+  FolderOwner,
   FolderScope,
+  folderOwner,
   getDescendantIds,
   getInterventionFolders,
+  haveSameOwner,
   InterventionFoldersMap,
   isInterventionInFolder,
 } from 'models/Folder';
@@ -26,6 +29,7 @@ import {
 } from 'global/reducers/folders';
 import foldersMessages from 'global/reducers/folders/messages';
 import { makeSelectInterventionFolders } from 'global/reducers/interventions';
+import { makeSelectUserId } from 'global/reducers/auth';
 
 import messages from './messages';
 import foldersPanelMessages from './FoldersPanel/messages';
@@ -48,7 +52,7 @@ type DraggedItem = DraggedIntervention | DraggedFolder;
 type DropData = {
   folder?: Folder;
   unfiled?: boolean;
-  root?: { scope: FolderScope; organizationId: Nullable<string> };
+  root?: FolderOwner;
 };
 
 const isFolderDrag = (item: Nullable<DraggedItem>): item is DraggedFolder =>
@@ -62,6 +66,8 @@ export const useFolderDragAndDrop = () => {
     makeSelectInterventionFolders(),
   );
   const folders: Folder[] = useSelector(selectFolders);
+  const currentUserId: Nullable<string> =
+    useSelector(makeSelectUserId()) ?? null;
 
   const [draggedItem, setDraggedItem] = useState<Nullable<DraggedItem>>(null);
 
@@ -123,9 +129,7 @@ export const useFolderDragAndDrop = () => {
     const descendantIds = new Set(getDescendantIds(folders, folder.id));
 
     if (dropData.root) {
-      const { scope, organizationId } = dropData.root;
-
-      if (!canFolderMoveToRoot(folder, scope, organizationId)) return;
+      if (!canFolderMoveToRoot(folder, dropData.root, currentUserId)) return;
 
       dispatch(moveFolderRequest(folder.id, null));
       return;
@@ -138,11 +142,17 @@ export const useFolderDragAndDrop = () => {
     if (targetFolder.id === folder.parentId || targetFolder.id === folder.id)
       return;
 
-    if (!canFolderAcceptFolder(targetFolder, folder, descendantIds)) {
+    if (
+      !canFolderAcceptFolder(targetFolder, folder, descendantIds, currentUserId)
+    ) {
+      const sameOwner = haveSameOwner(
+        folderOwner(targetFolder, currentUserId),
+        folderOwner(folder, currentUserId),
+      );
+
       toast.info(
         formatMessage(
-          targetFolder.scope === folder.scope &&
-            targetFolder.organizationId === folder.organizationId
+          sameOwner
             ? foldersPanelMessages.dragFolderNotAllowed
             : foldersPanelMessages.dragFolderOtherScope,
         ),

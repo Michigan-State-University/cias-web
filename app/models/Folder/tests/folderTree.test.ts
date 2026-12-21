@@ -9,6 +9,8 @@ import {
   getFolderPath,
   getOrganizationSections,
   groupFoldersByOrganization,
+  organizationFolderOwner,
+  personalFolderOwner,
 } from '../index';
 
 const folder = (overrides: Partial<Folder> = {}): Folder => ({
@@ -169,15 +171,15 @@ describe('canFolderAcceptFolder', () => {
 
 describe('canFolderMoveToRoot', () => {
   it('accepts a subfolder of the same scope', () => {
-    expect(canFolderMoveToRoot(child, FolderScope.PERSONAL, null)).toBe(true);
+    expect(canFolderMoveToRoot(child, personalFolderOwner(null))).toBe(true);
   });
 
   it('refuses a folder already at the root', () => {
-    expect(canFolderMoveToRoot(root, FolderScope.PERSONAL, null)).toBe(false);
+    expect(canFolderMoveToRoot(root, personalFolderOwner(null))).toBe(false);
   });
 
   it('refuses another scope', () => {
-    expect(canFolderMoveToRoot(child, FolderScope.ORGANIZATION, 'org-1')).toBe(
+    expect(canFolderMoveToRoot(child, organizationFolderOwner('org-1'))).toBe(
       false,
     );
   });
