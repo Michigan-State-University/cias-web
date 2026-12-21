@@ -22,6 +22,7 @@ import {
   tlfbQuestion,
   henryFordQuestion,
   henryFordInitialScreen,
+  rankOrderQuestion,
   fileUploadQuestion,
 } from 'models/Session/QuestionTypes';
 
@@ -45,6 +46,7 @@ import TlfbEvents from './TlfbEvents';
 import TlfbQuestion from './TlfbQuestion';
 import HenryFordQuestion from './HenryFordQuestion';
 import HenryFordInitialScreen from './HenryFordInitialScreen';
+import RankOrderQuestion from './RankOrderQuestion';
 import FileUploadQuestion from './FileUploadQuestion';
 
 export const renderQuestionByType = (question, sharedProps) => {
@@ -92,6 +94,8 @@ export const renderQuestionByType = (question, sharedProps) => {
       return <HenryFordQuestion question={question} {...sharedProps} />;
     case henryFordInitialScreen.id:
       return <HenryFordInitialScreen question={question} {...sharedProps} />;
+    case rankOrderQuestion.id:
+      return <RankOrderQuestion question={question} {...sharedProps} />;
     case fileUploadQuestion.id:
       return <FileUploadQuestion question={question} {...sharedProps} />;
     default:

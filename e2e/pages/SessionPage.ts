@@ -8,7 +8,8 @@ export type QuestionTypeDataCy =
   | 'text'
   | 'other'
   | 'phone'
-  | 'fileupload';
+  | 'fileupload'
+  | 'rankorder';
 
 export class SessionPage {
   readonly page: Page;

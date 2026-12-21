@@ -27,6 +27,7 @@ import {
 import messages from '../../messages';
 import { updateReflection } from '../../../actions';
 import SpeechInput from '../SpeechInput';
+import { rankOrderReflectionParts } from './utils';
 
 const Reflection = ({
   formatMessage,
@@ -42,6 +43,7 @@ const Reflection = ({
   block,
   disabled,
   nameQuestionExists,
+  isRankOrder,
 }) => {
   const [isPlaying, setIsPlaying] = useState(false);
   const [text, setText] = useState(join(reflection.text, ''));
@@ -92,9 +94,23 @@ const Reflection = ({
     setHasFocus(false);
   };
 
+  const displayPayload = () => {
+    if (!isRankOrder) return reflection.payload;
+
+    const { item, position } = rankOrderReflectionParts(
+      reflection.payload,
+      reflection.value,
+    );
+
+    return formatMessage(messages.rankOrderReflectionLabel, {
+      item,
+      position,
+    });
+  };
+
   return (
     <Column>
-      <Box mt={15}>{reflection.payload}</Box>
+      <Box mt={15}>{displayPayload()}</Box>
       {inputVisible ? (
         <SpeechInput
           id={`question-${id}-reflection-${blockIndex}`}
@@ -142,6 +158,7 @@ Reflection.propTypes = {
     animation: PropTypes.string,
   }),
   disabled: PropTypes.bool,
+  isRankOrder: PropTypes.bool,
   nameQuestionExists: PropTypes.bool,
 };
 

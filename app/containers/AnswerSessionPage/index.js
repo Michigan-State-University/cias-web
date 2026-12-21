@@ -90,6 +90,7 @@ import Img from 'components/Img';
 import QuickExit from 'components/QuickExit';
 
 import renderQuestionByType from './components';
+import { answerCoversRanking } from './components/rankOrderAnswer';
 import CharacterAnim from './components/CharacterAnim';
 import CommonLayout from './layouts/CommonLayout';
 
@@ -659,6 +660,10 @@ export function AnswerSessionPage({
       BLOCK_CONTINUE_UNTIL_ANSWERED_QUESTIONS.includes(currentQuestion.type);
 
     const isAnswered = () => {
+      if (type === QuestionTypes.RANK_ORDER) {
+        return answerCoversRanking(currentQuestion.body.data, answerBody);
+      }
+
       if (!answer) {
         return false;
       }

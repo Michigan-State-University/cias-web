@@ -245,4 +245,9 @@ export default defineMessages({
     id: `${scope}.answer_image_size_large`,
     defaultMessage: 'Large',
   },
+  rankOrderReflectionLabel: {
+    id: `${scope}.rankOrderReflectionLabel`,
+    defaultMessage:
+      '{item} — ranked {position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}',
+  },
 });

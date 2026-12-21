@@ -1,6 +1,7 @@
 import {
   GridQuestion,
   MultipleQuestion,
+  RankOrderQuestion,
   SingleQuestion,
 } from 'models/Question';
 
@@ -17,10 +18,16 @@ export type ReflectableMultipleQuestion = Pick<
 
 export type ReflectableGridQuestion = Pick<GridQuestion, AttributesToPick>;
 
+export type ReflectableRankOrderQuestion = Pick<
+  RankOrderQuestion,
+  AttributesToPick
+>;
+
 export type ReflectableQuestion = (
   | ReflectableSingleQuestion
   | ReflectableMultipleQuestion
   | ReflectableGridQuestion
+  | ReflectableRankOrderQuestion
 ) & { sessionId: string };
 
 export type ReflectableQuestionDTO = CamelToSnake<ReflectableQuestion>;

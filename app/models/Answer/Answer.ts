@@ -160,6 +160,11 @@ export type HenryFordQuestionAnswer = GenericAnswer<
   HenryFordQuestionAnswerData
 >;
 
+export type RankOrderAnswer = GenericAnswer<
+  AnswerType.RANK_ORDER,
+  VariableAnswerData<string>
+>;
+
 export type FileUploadAnswer = GenericAnswer<
   AnswerType.FILE_UPLOAD,
   VariableAnswerData<string[] | ''>
@@ -182,4 +187,5 @@ export type Answer =
   | ThirdPartyReportAnswer
   | PhoneAnswer
   | HenryFordQuestionAnswer
+  | RankOrderAnswer
   | FileUploadAnswer;

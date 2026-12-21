@@ -12,6 +12,7 @@ type Props<T> = {
   index: number;
   tag?: ComponentType | keyof JSX.IntrinsicElements;
   itemProps?: object;
+  roleDescription?: string;
 };
 
 const Component = <T,>({
@@ -21,6 +22,7 @@ const Component = <T,>({
   index,
   tag: Wrapper = 'div',
   itemProps,
+  roleDescription,
 }: Props<T>) => {
   const {
     attributes,
@@ -29,7 +31,11 @@ const Component = <T,>({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id, data: item as any });
+  } = useSortable({
+    id,
+    data: item as any,
+    attributes: roleDescription ? { roleDescription } : undefined,
+  });
 
   const style = useMemo(
     () => ({

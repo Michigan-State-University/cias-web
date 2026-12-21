@@ -3,6 +3,7 @@ import {
   singleQuestion,
   multiQuestion,
   phoneQuestion,
+  rankOrderQuestion,
 } from 'models/Session/QuestionTypes';
 
 import messages from '../messages';
@@ -11,6 +12,7 @@ export const getSettingsWithDefaults = (type, settings) => {
   switch (type) {
     case singleQuestion.id:
     case multiQuestion.id:
+    case rankOrderQuestion.id:
       return {
         ...settings,
         answer_image_size: settings?.answer_image_size ?? 'medium',
