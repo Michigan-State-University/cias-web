@@ -4,6 +4,9 @@ import { MemoryRouter, useLocation } from 'react-router';
 
 import { useFolderDeepLink } from '../useFolderDeepLink';
 
+const FOLDER_ID = '11111111-1111-4111-8111-111111111111';
+const OTHER_FOLDER_ID = '22222222-2222-4222-8222-222222222222';
+
 const renderDeepLink = (initialEntry, view) => {
   const onChangeView = jest.fn();
   let location;
@@ -25,13 +28,13 @@ const renderDeepLink = (initialEntry, view) => {
 
 describe('useFolderDeepLink', () => {
   it('applies the folder from the URL on mount', () => {
-    const { onChangeView } = renderDeepLink('/?folder=f-1', {
+    const { onChangeView } = renderDeepLink(`/?folder=${FOLDER_ID}`, {
       folderId: null,
       unfiled: false,
     });
 
     expect(onChangeView).toHaveBeenCalledWith({
-      folderId: 'f-1',
+      folderId: FOLDER_ID,
       unfiled: false,
     });
   });
@@ -54,11 +57,11 @@ describe('useFolderDeepLink', () => {
   // list instead.
   it('writes a view restored from redux into an URL without the param', () => {
     const { getSearch } = renderDeepLink('/', {
-      folderId: 'f-1',
+      folderId: FOLDER_ID,
       unfiled: false,
     });
 
-    expect(getSearch()).toBe('?folder=f-1');
+    expect(getSearch()).toBe(`?folder=${FOLDER_ID}`);
   });
 
   it('writes a restored Unfiled view too', () => {
@@ -80,12 +83,25 @@ describe('useFolderDeepLink', () => {
   });
 
   it('does not strip the param it is about to apply', () => {
-    const { getSearch } = renderDeepLink('/?folder=f-1', {
+    const { getSearch } = renderDeepLink(`/?folder=${FOLDER_ID}`, {
       folderId: null,
       unfiled: false,
     });
 
-    expect(getSearch()).toBe('?folder=f-1');
+    expect(getSearch()).toBe(`?folder=${FOLDER_ID}`);
+  });
+
+  it('drops a malformed folder id instead of sending it to the API', () => {
+    const { onChangeView, getSearch } = renderDeepLink(
+      '/?folder=f-1&name=abc',
+      {
+        folderId: null,
+        unfiled: false,
+      },
+    );
+
+    expect(onChangeView).not.toHaveBeenCalled();
+    expect(getSearch()).toBe('?name=abc');
   });
 
   it('follows a later view change', () => {
@@ -94,8 +110,8 @@ describe('useFolderDeepLink', () => {
       unfiled: false,
     });
 
-    rerender({ folderId: 'f-2', unfiled: false });
+    rerender({ folderId: OTHER_FOLDER_ID, unfiled: false });
 
-    expect(getSearch()).toBe('?folder=f-2');
+    expect(getSearch()).toBe(`?folder=${OTHER_FOLDER_ID}`);
   });
 });

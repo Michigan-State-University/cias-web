@@ -1,6 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { useHistory, useLocation } from 'react-router';
 
+import { isUuid } from 'utils/uuid';
+
 import { FolderView } from './FoldersPanel/types';
 
 export const FOLDER_QUERY_KEY = 'folder';
@@ -10,10 +12,6 @@ export const UNFILED_QUERY_VALUE = 'unfiled';
  * Keeps the folder view in the URL, so that it survives a refresh and can be
  * sent to somebody else. Reading happens once, on mount - afterwards the
  * redux filter state is the source of truth and the URL only follows it.
- *
- * The folder id is NOT validated here: an unknown id returns an empty list
- * with a 200 from the API, so only the folder list can tell whether it exists.
- * `FoldersPanel` does that check and falls back to the "All" view.
  */
 export const useFolderDeepLink = (
   view: FolderView,
@@ -26,6 +24,20 @@ export const useFolderDeepLink = (
   // writing it would strip the very parameter the reader is about to apply.
   const isFirstWrite = useRef(true);
 
+  const replaceFolderParam = (nextParam: Nullable<string>) => {
+    const searchParams = new URLSearchParams(location.search);
+
+    if (nextParam) searchParams.set(FOLDER_QUERY_KEY, nextParam);
+    else searchParams.delete(FOLDER_QUERY_KEY);
+
+    const search = searchParams.toString();
+
+    history.replace({
+      pathname: location.pathname,
+      search: search ? `?${search}` : '',
+    });
+  };
+
   useEffect(() => {
     const folderParam = new URLSearchParams(location.search).get(
       FOLDER_QUERY_KEY,
@@ -35,6 +47,11 @@ export const useFolderDeepLink = (
 
     if (folderParam === UNFILED_QUERY_VALUE) {
       if (!view.unfiled) onChangeView({ folderId: null, unfiled: true });
+      return;
+    }
+
+    if (!isUuid(folderParam)) {
+      replaceFolderParam(null);
       return;
     }
 
@@ -63,14 +80,6 @@ export const useFolderDeepLink = (
 
     if (currentParam === nextParam) return;
 
-    if (nextParam) searchParams.set(FOLDER_QUERY_KEY, nextParam);
-    else searchParams.delete(FOLDER_QUERY_KEY);
-
-    const search = searchParams.toString();
-
-    history.replace({
-      pathname: location.pathname,
-      search: search ? `?${search}` : '',
-    });
+    replaceFolderParam(nextParam);
   }, [view.folderId, view.unfiled]);
 };
