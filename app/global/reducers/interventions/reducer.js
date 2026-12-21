@@ -1,5 +1,6 @@
 import produce from 'immer';
 import isEmpty from 'lodash/isEmpty';
+import isEqual from 'lodash/isEqual';
 
 import {
   EDIT_INTERVENTION_SUCCESS,
@@ -289,6 +290,12 @@ const interventionsReducer = (state = initialState, { type, payload }) =>
 
       case CHANGE_MAIN_DASHBOARD_FILTER_DATA: {
         const { filterDataChanges } = payload;
+        const changesSomething = Object.entries(filterDataChanges).some(
+          ([key, value]) => !isEqual(state.mainDashboardFilterData[key], value),
+        );
+
+        if (!changesSomething) break;
+
         draft.mainDashboardFilterData = {
           ...draft.mainDashboardFilterData,
           ...filterDataChanges,
