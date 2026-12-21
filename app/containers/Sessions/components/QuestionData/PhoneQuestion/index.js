@@ -10,9 +10,13 @@ import { makeSelectSelectedQuestion } from 'global/reducers/questions';
 import { PhoneQuestionLayout } from 'components/PhoneQuestionLayout';
 
 const PhoneQuestion = ({ selectedQuestion }) => {
-  const { time_ranges: availableTimeRanges } = selectedQuestion;
+  const { time_ranges: availableTimeRanges, settings } = selectedQuestion;
   return (
-    <PhoneQuestionLayout availableTimeRanges={availableTimeRanges} disabled />
+    <PhoneQuestionLayout
+      availableTimeRanges={availableTimeRanges}
+      askForPreferredTime={settings?.preferred_time}
+      disabled
+    />
   );
 };
 

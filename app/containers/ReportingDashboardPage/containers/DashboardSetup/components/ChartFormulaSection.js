@@ -57,6 +57,7 @@ const ChartFormulaSection = ({ chart, onEditFormulaPayload }) => {
             <VariableChooser
               includeAllSessions
               includeAllVariables
+              includeMultipleFillSessions
               isMultiIntervention
               onClick={handleAddVariable}
               organizationId={organizationId}

@@ -16,4 +16,5 @@ export enum AnswerType {
   PHONE = 'Answer::Phone',
   HENRY_FORD = 'Answer::HenryFord',
   RANK_ORDER = 'Answer::RankOrder',
+  FILE_UPLOAD = 'Answer::FileUpload',
 }

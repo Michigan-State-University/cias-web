@@ -1,6 +1,31 @@
 import isNullOrUndefined from 'utils/isNullOrUndefined';
+import {
+  singleQuestion,
+  multiQuestion,
+  phoneQuestion,
+  rankOrderQuestion,
+} from 'models/Session/QuestionTypes';
 
 import messages from '../messages';
+
+export const getSettingsWithDefaults = (type, settings) => {
+  switch (type) {
+    case singleQuestion.id:
+    case multiQuestion.id:
+    case rankOrderQuestion.id:
+      return {
+        ...settings,
+        answer_image_size: settings?.answer_image_size ?? 'medium',
+      };
+    case phoneQuestion.id:
+      return {
+        ...settings,
+        preferred_time: settings?.preferred_time ?? true,
+      };
+    default:
+      return settings;
+  }
+};
 
 export const orderSettings = (settings) =>
   settings && {
@@ -28,6 +53,9 @@ export const orderSettings = (settings) =>
     ...(!isNullOrUndefined(settings.none_of_above) && {
       none_of_above: settings.none_of_above,
     }),
+    ...(!isNullOrUndefined(settings.show_file_description) && {
+      show_file_description: settings.show_file_description,
+    }),
     ...(!isNullOrUndefined(settings.start_autofinish_timer) && {
       start_autofinish_timer: settings.start_autofinish_timer,
     }),
@@ -36,6 +64,9 @@ export const orderSettings = (settings) =>
     }),
     ...(!isNullOrUndefined(settings.show_number) && {
       show_number: settings.show_number,
+    }),
+    ...(!isNullOrUndefined(settings.preferred_time) && {
+      preferred_time: settings.preferred_time,
     }),
     ...(!isNullOrUndefined(settings.text_limit) && {
       text_limit: settings.text_limit,

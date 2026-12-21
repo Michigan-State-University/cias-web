@@ -6,32 +6,19 @@ import { connect } from 'react-redux';
 
 import { colors, borders } from 'theme';
 import lastKey from 'utils/getLastKey';
-import {
-  feedbackQuestion,
-  singleQuestion,
-  multiQuestion,
-  rankOrderQuestion,
-} from 'models/Session/QuestionTypes';
+import { feedbackQuestion } from 'models/Session/QuestionTypes';
 
 import SpectrumSettings from 'containers/Sessions/components/QuestionData/FeedbackQuestion/SpectrumSettings';
 import Box from 'components/Box';
 import SettingsOption from './SettingsOption';
 
 import { updateSettings as updateQuestionSettings } from '../../actions';
-import { orderSettings } from './utils';
+import { getSettingsWithDefaults, orderSettings } from './utils';
 
 const SettingsTab = ({ settings, type, onQuestionToggle, id, disabled }) => {
-  const settingsWithDefaults =
-    type === singleQuestion.id ||
-    type === multiQuestion.id ||
-    type === rankOrderQuestion.id
-      ? {
-          ...settings,
-          answer_image_size: settings?.answer_image_size ?? 'medium',
-        }
-      : settings;
-
-  const orderedSettings = orderSettings(settingsWithDefaults);
+  const orderedSettings = orderSettings(
+    getSettingsWithDefaults(type, settings),
+  );
   const last = lastKey(orderedSettings);
 
   const renderQuestionSpecificSettings = (editingDisabled) => {

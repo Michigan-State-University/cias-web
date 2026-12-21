@@ -20,6 +20,7 @@ interface ContextType {
   includeAllVariables?: boolean;
   includeCurrentQuestion: boolean;
   includeCurrentSession: boolean;
+  includeMultipleFillSessions: boolean;
   includeNonDigitVariables?: boolean;
   isMultiIntervention: boolean;
   isMultiSession: boolean;
@@ -41,6 +42,7 @@ export const VariableChooserContext = createContext<ContextType>({
   includeAllVariables: false,
   includeCurrentQuestion: false,
   includeCurrentSession: false,
+  includeMultipleFillSessions: false,
   includeNonDigitVariables: false,
   isMultiIntervention: false,
   isMultiSession: false,

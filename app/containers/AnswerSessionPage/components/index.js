@@ -23,6 +23,7 @@ import {
   henryFordQuestion,
   henryFordInitialScreen,
   rankOrderQuestion,
+  fileUploadQuestion,
 } from 'models/Session/QuestionTypes';
 
 import CurrencyQuestion from './CurrencyQuestion';
@@ -46,6 +47,7 @@ import TlfbQuestion from './TlfbQuestion';
 import HenryFordQuestion from './HenryFordQuestion';
 import HenryFordInitialScreen from './HenryFordInitialScreen';
 import RankOrderQuestion from './RankOrderQuestion';
+import FileUploadQuestion from './FileUploadQuestion';
 
 export const renderQuestionByType = (question, sharedProps) => {
   const { type } = question;
@@ -94,6 +96,8 @@ export const renderQuestionByType = (question, sharedProps) => {
       return <HenryFordInitialScreen question={question} {...sharedProps} />;
     case rankOrderQuestion.id:
       return <RankOrderQuestion question={question} {...sharedProps} />;
+    case fileUploadQuestion.id:
+      return <FileUploadQuestion question={question} {...sharedProps} />;
     default:
       return <ErrorAlert errorText={`CANNOT RENDER ${type}`} />;
   }

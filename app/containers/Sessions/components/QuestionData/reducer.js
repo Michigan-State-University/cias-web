@@ -19,6 +19,7 @@ import {
   henryFordQuestion,
   smsQuestion,
   rankOrderQuestion,
+  fileUploadQuestion,
 } from 'models/Session/QuestionTypes';
 
 import currencyQuestionReducer from './CurrencyQuestion/reducer';
@@ -40,6 +41,7 @@ import tlfbEventsReducer from './TlfbEvents/reducer';
 import tlfbQuestionsReducer from './TlfbQuestion/reducer';
 import henryFordQuestionReducer from './HenryFordQuestion/reducer';
 import rankOrderQuestionReducer from './RankOrderQuestion/reducer';
+import fileUploadQuestionReducer from './FileUploadQuestion/reducer';
 
 /* eslint-disable default-case, no-param-reassign, default-param-last */
 const questionDataReducer = (question, data) => {
@@ -83,6 +85,8 @@ const questionDataReducer = (question, data) => {
       return henryFordQuestionReducer(question, data);
     case rankOrderQuestion.id:
       return rankOrderQuestionReducer(question, data);
+    case fileUploadQuestion.id:
+      return fileUploadQuestionReducer(question, data);
     default:
       return question;
   }

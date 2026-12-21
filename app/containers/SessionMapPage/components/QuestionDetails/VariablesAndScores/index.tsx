@@ -25,6 +25,7 @@ const VariablesAndScores = ({ question }: Props): JSX.Element => {
       case QuestionTypes.CURRENCY:
       case QuestionTypes.NUMBER:
       case QuestionTypes.EXTERNAL_LINK:
+      case QuestionTypes.FILE_UPLOAD:
         return (
           <VariableAndScoreChip
             variable={question.body.variable.name}
