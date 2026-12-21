@@ -135,14 +135,6 @@ export const openTileFolderModal = async (page: Page, tileId: string) => {
   throw new Error(`The "Move to folder" option never opened for ${tileId}`);
 };
 
-/**
- * The dashboard is ready when its folders panel is.
- *
- * `DashboardPage.waitForInterventionsToLoad` waits for a tile or for the text
- * "No results", which an empty dashboard never shows - it says "There are no
- * interventions with this criteria" instead, so that helper hangs for an
- * account that owns nothing yet.
- */
 export const waitForFoldersPanel = (page: Page): Promise<void> =>
   page
     .locator('[data-cy="create-personal-folder-button"]')

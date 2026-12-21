@@ -62,7 +62,7 @@ import ImportModalContent from './ImportModalContent';
 import FiltersModal from './FiltersModal';
 import FoldersPanel from './FoldersPanel';
 import InterventionDragOverlay from './InterventionDragOverlay';
-import { getEmptyListMessage } from './emptyListMessage';
+import { showsNoFilterResults } from './emptyListMessage';
 import { useFolderDeepLink } from './useFolderDeepLink';
 import { useFolderDragAndDrop } from './useFolderDragAndDrop';
 
@@ -115,7 +115,7 @@ export function InterventionPage({
 
   const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
 
-  const emptyListMessage = getEmptyListMessage(mainDashboardFilterData);
+  const noFilterResults = showsNoFilterResults(mainDashboardFilterData);
 
   const handleNameFilterChange = (event) => {
     changeMainDashboardFilterData({ name: event.target.value.trim() });
@@ -242,11 +242,13 @@ export function InterventionPage({
         </Row>
       </InitialRow>
 
-      {interventionsSize === 0 && (
-        <h3>
-          <FormattedMessage {...emptyListMessage} />
-        </h3>
-      )}
+      {interventionsSize === 0 &&
+        !fetchInterventionsLoading &&
+        noFilterResults && (
+          <h3 data-cy="interventions-empty-state">
+            <FormattedMessage {...messages.noFilterResults} />
+          </h3>
+        )}
 
       {/* Auto-scroll is off on purpose: every drop target is in the always
           visible folders panel, and scrolling the virtualized grid mid-drag
@@ -283,7 +285,13 @@ export function InterventionPage({
             />
           </Box>
 
-          <Box filled flex={1} minWidth="0px">
+          <Box
+            filled
+            flex={1}
+            minWidth="0px"
+            data-cy="interventions-list"
+            data-loading={fetchInterventionsLoading ? 'true' : 'false'}
+          >
             <TileRenderer
               containerKey="intervention"
               foldersEnabled

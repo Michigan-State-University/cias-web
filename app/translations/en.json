@@ -1241,8 +1241,6 @@
   "app.containers.InterventionPage.createIntervention": "Create a new intervention",
   "app.containers.InterventionPage.dragUnfiledNoPersonalFolder": "This intervention is not in any of your folders. To take it out of an organization folder, use the intervention menu.",
   "app.containers.InterventionPage.dragUnfiledStaysInOrganizationFolder": "This intervention is also in an organization folder, so it cannot become Unfiled. Use the intervention menu to take it out of a specific folder.",
-  "app.containers.InterventionPage.emptyFolder": "This folder is empty. Move an intervention here from its menu, or drag it onto the folder.",
-  "app.containers.InterventionPage.emptyUnfiled": "Every intervention is in a folder.",
   "app.containers.InterventionPage.filter": "Filter by name or note",
   "app.containers.InterventionPage.filtersButton": "Filters",
   "app.containers.InterventionPage.filtersModalTitle": "Filters",
