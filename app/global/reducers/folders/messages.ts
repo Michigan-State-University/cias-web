@@ -49,4 +49,9 @@ export default defineMessages({
     id: `${scope}.folderOtherOrganization`,
     defaultMessage: 'This intervention belongs to a different organization.',
   },
+  folderReadOnly: {
+    id: `${scope}.folderReadOnly`,
+    defaultMessage:
+      'You can only read this folder, so nothing can be filed in it.',
+  },
 });

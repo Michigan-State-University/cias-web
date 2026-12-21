@@ -57,6 +57,12 @@ export const ExpandPlaceholder = styled.span`
   flex-shrink: 0;
 `;
 
+export const RowMenuPlaceholder = styled.span`
+  display: inline-block;
+  width: 39px;
+  flex-shrink: 0;
+`;
+
 export const FolderRowContainer = styled.div`
   display: flex;
   align-items: center;

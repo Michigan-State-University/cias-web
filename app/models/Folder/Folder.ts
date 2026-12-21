@@ -1,3 +1,7 @@
+import { MessageDescriptor } from 'react-intl';
+
+import foldersMessages from 'global/reducers/folders/messages';
+
 export enum DragItemType {
   INTERVENTION = 'intervention',
   FOLDER = 'folder',
@@ -124,13 +128,26 @@ export const splitFoldersByOwner = (
   };
 };
 
-export const canFolderAcceptIntervention = (
-  { scope, organizationId }: Folder,
+export const interventionFolderRejection = (
+  { scope, organizationId, canManage }: Folder,
   interventionOrganizationId: Nullable<string>,
-): boolean =>
-  scope === FolderScope.PERSONAL ||
-  (!!interventionOrganizationId &&
-    organizationId === interventionOrganizationId);
+): Nullable<MessageDescriptor> => {
+  if (!canManage) return foldersMessages.folderReadOnly;
+
+  if (scope === FolderScope.PERSONAL) return null;
+
+  if (!interventionOrganizationId)
+    return foldersMessages.folderNeedsOrganization;
+
+  return organizationId === interventionOrganizationId
+    ? null
+    : foldersMessages.folderOtherOrganization;
+};
+
+export const canFolderAcceptIntervention = (
+  folder: Folder,
+  interventionOrganizationId: Nullable<string>,
+): boolean => !interventionFolderRejection(folder, interventionOrganizationId);
 
 export const isInterventionInFolder = (
   currentFolders: InterventionFolders,
@@ -364,13 +381,12 @@ export const getFolderPath = (folders: Folder[], folder: Folder): string => {
   let { parentId } = folder;
 
   while (parentId && !seen.has(parentId)) {
-    seen.add(parentId);
-
     const parent = byId.get(parentId);
 
     if (!parent) break;
 
     names.unshift(parent.name);
+    seen.add(parent.id);
     parentId = parent.parentId;
   }
 

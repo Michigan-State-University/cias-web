@@ -6,7 +6,6 @@ import { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 
 import {
   canFolderAcceptFolder,
-  canFolderAcceptIntervention,
   canFolderMoveToRoot,
   canUnfileIntervention,
   DragItemType,
@@ -17,6 +16,7 @@ import {
   getDescendantIds,
   getInterventionFolders,
   haveSameOwner,
+  interventionFolderRejection,
   InterventionFoldersMap,
   isInterventionInFolder,
 } from 'models/Folder';
@@ -27,7 +27,6 @@ import {
   moveInterventionToFolderRequest,
   removeInterventionFromFolderRequest,
 } from 'global/reducers/folders';
-import foldersMessages from 'global/reducers/folders/messages';
 import { makeSelectInterventionFolders } from 'global/reducers/interventions';
 import { makeSelectUserId } from 'global/reducers/auth';
 
@@ -208,19 +207,10 @@ export const useFolderDragAndDrop = () => {
 
     if (isInterventionInFolder(currentFolders, targetFolder.id)) return;
 
-    // An organization folder only accepts interventions assigned to that same
-    // organization. Such a folder is already marked as a disabled drop target,
-    // this is the second line of defence.
-    if (!canFolderAcceptIntervention(targetFolder, organizationId)) {
-      // Two different reasons, two different fixes: the intervention has no
-      // organization at all, or it belongs to another one.
-      toast.info(
-        formatMessage(
-          organizationId
-            ? foldersMessages.folderOtherOrganization
-            : foldersMessages.folderNeedsOrganization,
-        ),
-      );
+    const rejection = interventionFolderRejection(targetFolder, organizationId);
+
+    if (rejection) {
+      toast.info(formatMessage(rejection));
       return;
     }
 

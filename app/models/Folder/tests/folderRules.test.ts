@@ -42,6 +42,22 @@ describe('canFolderAcceptIntervention', () => {
     );
   });
 
+  it('refuses a folder the user can only read', () => {
+    expect(
+      canFolderAcceptIntervention(folder({ canManage: false }), null),
+    ).toBe(false);
+    expect(
+      canFolderAcceptIntervention(
+        folder({
+          scope: FolderScope.ORGANIZATION,
+          organizationId: 'org-1',
+          canManage: false,
+        }),
+        'org-1',
+      ),
+    ).toBe(false);
+  });
+
   it('rejects an organization folder for an unassigned intervention', () => {
     expect(canFolderAcceptIntervention(orgFolder('org-1'), null)).toBe(false);
     // An organization folder without an organization cannot take anything -

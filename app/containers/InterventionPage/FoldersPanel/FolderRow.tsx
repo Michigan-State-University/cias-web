@@ -14,6 +14,7 @@ import messages from './messages';
 import { selectOnEnterOrSpace } from './rowKeyboard';
 import {
   ExpandPlaceholder,
+  RowMenuPlaceholder,
   ExpandToggle,
   FolderCount,
   FolderName,
@@ -182,7 +183,7 @@ const FolderRowComponent: FC<Props> = ({
         </FolderCount>
       </Tooltip>
 
-      {canManage && (
+      {canManage ? (
         <div
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => event.stopPropagation()}
@@ -191,6 +192,8 @@ const FolderRowComponent: FC<Props> = ({
         >
           <Dropdown id={`folder-options-${id}`} options={options} />
         </div>
+      ) : (
+        <RowMenuPlaceholder />
       )}
     </FolderRowContainer>
   );

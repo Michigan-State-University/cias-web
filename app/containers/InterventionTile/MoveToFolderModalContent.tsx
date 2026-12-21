@@ -11,6 +11,7 @@ import {
   getInterventionFolders,
   groupFoldersByOrganization,
   InterventionFoldersMap,
+  interventionFolderRejection,
   isInterventionInFolder,
   isOwnFolder,
   splitFoldersByOwner,
@@ -27,7 +28,6 @@ import {
   withAllFoldersSagas,
   withFoldersReducer,
 } from 'global/reducers/folders';
-import foldersMessages from 'global/reducers/folders/messages';
 import { makeSelectInterventionFolders } from 'global/reducers/interventions';
 import { makeSelectUserId } from 'global/reducers/auth';
 
@@ -261,7 +261,13 @@ export const MoveToFolderModalContent: FC<Props> = ({
 
         {[...organizationGroups].map(
           ([organizationId, { name, folders: groupFolders }]) => {
-            const eligible = organizationId === interventionOrganizationId;
+            const rejections = groupFolders.map((folder) =>
+              interventionFolderRejection(folder, interventionOrganizationId),
+            );
+            const sectionReason =
+              rejections.length > 0 && rejections.every(Boolean)
+                ? rejections[0]
+                : null;
 
             return (
               <Column key={organizationId} gap={4} mt={8}>
@@ -269,17 +275,13 @@ export const MoveToFolderModalContent: FC<Props> = ({
                   {name}
                 </Text>
 
-                {!eligible && (
+                {sectionReason && (
                   <Text
                     color={colors.manatee}
                     fontSize={13}
                     data-cy={`org-folder-reason-${organizationId}`}
                   >
-                    {formatMessage(
-                      interventionOrganizationId
-                        ? foldersMessages.folderOtherOrganization
-                        : foldersMessages.folderNeedsOrganization,
-                    )}
+                    {formatMessage(sectionReason)}
                   </Text>
                 )}
 
