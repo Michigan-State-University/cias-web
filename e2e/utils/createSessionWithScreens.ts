@@ -1,7 +1,7 @@
 import { expect, Page } from '@playwright/test';
 
 import { DashboardPage, InterventionPage, SessionPage } from '../pages';
-import { QuestionTypeSlug } from '../pages/SessionPage';
+import { QuestionTypeDataCy } from '../pages/SessionPage';
 
 export type CreatedSession = {
   interventionId: string;
@@ -11,7 +11,7 @@ export type CreatedSession = {
 
 export const createSessionWithScreens = async (
   page: Page,
-  questionTypes: QuestionTypeSlug[],
+  questionTypes: QuestionTypeDataCy[],
 ): Promise<CreatedSession> => {
   const dashboardPage = new DashboardPage(page);
   const interventionPage = new InterventionPage(page);

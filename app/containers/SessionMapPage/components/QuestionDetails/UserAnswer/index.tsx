@@ -30,6 +30,7 @@ import ParticipantReportUserAnswer from './ParticipantReportUserAnswer';
 import SliderUserAnswer from './SliderUserAnswer';
 import ThirdPartyReportUserAnswer from './ThirdPartyReportUserAnswer';
 import PhoneUserAnswer from './PhoneUserAnswer';
+import FileUploadUserAnswer from './FileUploadUserAnswer';
 
 type Props = {
   question: QuestionDTO;
@@ -105,6 +106,8 @@ const UserAnswer = ({ question, answer }: Props): JSX.Element => {
         );
       case AnswerType.PHONE:
         return <PhoneUserAnswer answer={answer} />;
+      case AnswerType.FILE_UPLOAD:
+        return <FileUploadUserAnswer answer={answer} />;
       default:
         return null;
     }

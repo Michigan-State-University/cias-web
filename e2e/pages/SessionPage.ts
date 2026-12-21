@@ -2,12 +2,13 @@ import { Page, Locator, expect } from '@playwright/test';
 
 import { waitForApiResponse } from '../utils/waitForApiResponse';
 
-export type QuestionTypeSlug =
+export type QuestionTypeDataCy =
   | 'single'
   | 'multiple'
   | 'text'
   | 'other'
-  | 'phone';
+  | 'phone'
+  | 'fileupload';
 
 export class SessionPage {
   readonly page: Page;
@@ -87,19 +88,13 @@ export class SessionPage {
     return this.page.url().includes('/sessions/');
   }
 
-  /**
-   * Click the "+ Add new screen" button
-   */
   async clickAddNewScreen() {
     const addScreenButton = this.page.locator('[data-cy="add-screen-button"]');
     await addScreenButton.waitFor({ state: 'visible', timeout: 10000 });
     await addScreenButton.click();
   }
 
-  /**
-   * Select a question type from the question type chooser
-   */
-  async selectQuestionType(questionType: QuestionTypeSlug) {
+  async selectQuestionType(questionType: QuestionTypeDataCy) {
     const questionTypeSelector = this.page.locator(
       `[data-cy="question-type-${questionType}"]`,
     );
@@ -107,9 +102,6 @@ export class SessionPage {
     await questionTypeSelector.click();
   }
 
-  /**
-   * Wait for a question to be created via API
-   */
   async waitForQuestionCreated() {
     return waitForApiResponse(this.page, {
       urlIncludes: '/question_groups',
@@ -119,7 +111,7 @@ export class SessionPage {
     });
   }
 
-  async addScreen(questionType: QuestionTypeSlug) {
+  async addScreen(questionType: QuestionTypeDataCy) {
     const created = this.waitForQuestionCreated();
     await this.clickAddNewScreen();
     await this.selectQuestionType(questionType);
