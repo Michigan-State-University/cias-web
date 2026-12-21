@@ -190,8 +190,16 @@ export const FoldersPanel: FC<Props> = ({
       { folderId, organizationId, parentId }: FolderNameModalState,
       name: string,
     ) => {
-      if (folderId) dispatch(renameFolderRequest(folderId, name));
-      else dispatch(createFolderRequest(name, organizationId, parentId));
+      if (folderId) {
+        dispatch(renameFolderRequest(folderId, name));
+        return;
+      }
+
+      dispatch(createFolderRequest(name, organizationId, parentId));
+
+      if (parentId) {
+        setExpandedIds((current) => new Set([...current, parentId]));
+      }
     },
     [],
   );
