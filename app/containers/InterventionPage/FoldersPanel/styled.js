@@ -11,6 +11,13 @@ export const PanelContainer = styled.div`
   padding-right: 8px;
 `;
 
+export const ViewsDivider = styled.hr`
+  width: 100%;
+  margin: 8px 0 0;
+  border: none;
+  border-top: 1px solid ${colors.linkWater};
+`;
+
 export const SectionHeader = styled.div`
   display: flex;
   align-items: center;

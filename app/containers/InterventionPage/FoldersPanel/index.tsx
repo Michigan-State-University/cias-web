@@ -61,7 +61,12 @@ import FolderRow from './FolderRow';
 import ScopeHeader from './ScopeHeader';
 import messages from './messages';
 import { selectOnEnterOrSpace } from './rowKeyboard';
-import { FolderName, FolderRowContainer, PanelContainer } from './styled';
+import {
+  FolderName,
+  FolderRowContainer,
+  PanelContainer,
+  ViewsDivider,
+} from './styled';
 import {
   ALL_INTERVENTIONS_VIEW,
   EMPTY_DRAG_STATE,
@@ -410,6 +415,8 @@ export const FoldersPanel: FC<Props> = ({
         <FolderIcon variant="unfiled" />
         <FolderName>{formatMessage(messages.unfiled)}</FolderName>
       </DroppableRow>
+
+      <ViewsDivider data-cy="folder-views-divider" />
 
       {foldersLoading && <Loader type="inline" />}
 

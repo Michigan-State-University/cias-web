@@ -101,7 +101,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   color: unset;
 }
 
-.c22 {
+.c23 {
   width: auto;
   height: auto;
   display: block;
@@ -153,7 +153,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   max-width: 960px !important;
 }
 
-.c20 {
+.c21 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -171,7 +171,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   height: 50px;
 }
 
-.c20:after {
+.c21:after {
   content: ' ';
   display: block;
   width: 33.33333333333333px;
@@ -183,7 +183,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   animation: hAjVGa 1.2s linear infinite;
 }
 
-.c19 {
+.c20 {
   width: 100%;
   height: 100%;
   display: -webkit-box;
@@ -273,7 +273,14 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   padding-right: 8px;
 }
 
-.c21 {
+.c19 {
+  width: 100%;
+  margin: 8px 0 0;
+  border: none;
+  border-top: 1px solid #E9F1FB;
+}
+
+.c22 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -563,19 +570,23 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
               Unfiled
             </span>
           </div>
-          <div
+          <hr
             class="c19"
+            data-cy="folder-views-divider"
+          />
+          <div
+            class="c20"
             data-testid="inline-loader"
           >
             <div
-              class="c20"
+              class="c21"
               color="#B727EA"
               size="50"
               width="6"
             />
           </div>
           <div
-            class="c21"
+            class="c22"
             data-cy="folder-root-personal"
           >
             My folders
@@ -583,7 +594,9 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
         </div>
       </div>
       <div
-        class="c22"
+        class="c23"
+        data-cy="interventions-list"
+        data-loading="true"
       >
         <div
           class="virtual-grid-auto-sizer"
@@ -730,7 +743,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   color: unset;
 }
 
-.c22 {
+.c23 {
   width: auto;
   height: auto;
   display: block;
@@ -782,7 +795,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   max-width: 960px !important;
 }
 
-.c20 {
+.c21 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -800,7 +813,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   height: 50px;
 }
 
-.c20:after {
+.c21:after {
   content: ' ';
   display: block;
   width: 33.33333333333333px;
@@ -812,7 +825,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   animation: hAjVGa 1.2s linear infinite;
 }
 
-.c19 {
+.c20 {
   width: 100%;
   height: 100%;
   display: -webkit-box;
@@ -902,7 +915,14 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   padding-right: 8px;
 }
 
-.c21 {
+.c19 {
+  width: 100%;
+  margin: 8px 0 0;
+  border: none;
+  border-top: 1px solid #E9F1FB;
+}
+
+.c22 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -1192,19 +1212,23 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
               Unfiled
             </span>
           </div>
-          <div
+          <hr
             class="c19"
+            data-cy="folder-views-divider"
+          />
+          <div
+            class="c20"
             data-testid="inline-loader"
           >
             <div
-              class="c20"
+              class="c21"
               color="#B727EA"
               size="50"
               width="6"
             />
           </div>
           <div
-            class="c21"
+            class="c22"
             data-cy="folder-root-personal"
           >
             My folders
@@ -1212,7 +1236,9 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
         </div>
       </div>
       <div
-        class="c22"
+        class="c23"
+        data-cy="interventions-list"
+        data-loading="true"
       >
         <div
           class="virtual-grid-auto-sizer"
@@ -1359,7 +1385,7 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   color: unset;
 }
 
-.c22 {
+.c23 {
   width: auto;
   height: auto;
   display: block;
@@ -1411,7 +1437,7 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   max-width: 960px !important;
 }
 
-.c20 {
+.c21 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -1429,7 +1455,7 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   height: 50px;
 }
 
-.c20:after {
+.c21:after {
   content: ' ';
   display: block;
   width: 33.33333333333333px;
@@ -1441,7 +1467,7 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   animation: hAjVGa 1.2s linear infinite;
 }
 
-.c19 {
+.c20 {
   width: 100%;
   height: 100%;
   display: -webkit-box;
@@ -1531,7 +1557,14 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   padding-right: 8px;
 }
 
-.c21 {
+.c19 {
+  width: 100%;
+  margin: 8px 0 0;
+  border: none;
+  border-top: 1px solid #E9F1FB;
+}
+
+.c22 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -1821,19 +1854,23 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
               Unfiled
             </span>
           </div>
-          <div
+          <hr
             class="c19"
+            data-cy="folder-views-divider"
+          />
+          <div
+            class="c20"
             data-testid="inline-loader"
           >
             <div
-              class="c20"
+              class="c21"
               color="#B727EA"
               size="50"
               width="6"
             />
           </div>
           <div
-            class="c21"
+            class="c22"
             data-cy="folder-root-personal"
           >
             My folders
@@ -1841,7 +1878,9 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
         </div>
       </div>
       <div
-        class="c22"
+        class="c23"
+        data-cy="interventions-list"
+        data-loading="true"
       >
         <div
           class="virtual-grid-auto-sizer"

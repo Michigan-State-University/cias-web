@@ -47,7 +47,7 @@ export default defineMessages({
   },
   folderLocationLabel: {
     id: `${scope}.folderLocationLabel`,
-    defaultMessage: 'Where',
+    defaultMessage: 'Save in',
   },
   personalLocation: {
     id: `${scope}.personalLocation`,
