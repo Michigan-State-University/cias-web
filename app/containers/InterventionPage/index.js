@@ -47,7 +47,7 @@ import {
 import { editUserRequest, makeSelectUser } from 'global/reducers/auth';
 import { selectFolders } from 'global/reducers/folders';
 
-import Text from 'components/Text';
+import Text, { HiddenText } from 'components/Text';
 import AppContainer from 'components/Container';
 import ErrorAlert from 'components/ErrorAlert';
 import H1 from 'components/H1';
@@ -263,13 +263,15 @@ export function InterventionPage({
         </Row>
       </InitialRow>
 
-      {interventionsSize === 0 &&
-        !fetchInterventionsLoading &&
-        noFilterResults && (
-          <h3 data-cy="interventions-empty-state">
-            <FormattedMessage {...messages.noFilterResults} />
-          </h3>
-        )}
+      <HiddenText role="status">
+        {interventionsSize === 0 &&
+          !fetchInterventionsLoading &&
+          noFilterResults && (
+            <span data-cy="interventions-empty-state">
+              <FormattedMessage {...messages.noFilterResults} />
+            </span>
+          )}
+      </HiddenText>
 
       {/* Auto-scroll is off on purpose: every drop target is in the always
           visible folders panel, and scrolling the virtualized grid mid-drag

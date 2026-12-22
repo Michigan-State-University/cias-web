@@ -1289,7 +1289,7 @@
   "app.containers.InterventionPage.importIntervention": "Import Intervention",
   "app.containers.InterventionPage.myInterventions": "My Dashboard",
   "app.containers.InterventionPage.myInterventionsHelp": "Learn more about how your dashboard functions <a href='https://www.cias.app/_files/ugd/afc5c9_e1c45d1820b04cdebb3b56280cdeb1b9.pdf' target='_blank'>here</a>. For more help resources, visit <a href='https://www.cias.app/resources' target='_blank'>www.cias.app/resources</a>.",
-  "app.containers.InterventionPage.noFilterResults": "There are no interventions with this criteria",
+  "app.containers.InterventionPage.noFilterResults": "No interventions found",
   "app.containers.InterventionPage.noInterventions": "You don't have any interventions",
   "app.containers.InterventionPage.noTagsFound": "No tags found",
   "app.containers.InterventionPage.searchInterventionsLabel": "Filter Interventions by name",

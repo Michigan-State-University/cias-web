@@ -34,7 +34,7 @@ export default defineMessages({
   },
   noFilterResults: {
     id: `${scope}.noFilterResults`,
-    defaultMessage: `There are no interventions with this criteria`,
+    defaultMessage: `No interventions found`,
   },
   dragUnfiledStaysInOrganizationFolder: {
     id: `${scope}.dragUnfiledStaysInOrganizationFolder`,
