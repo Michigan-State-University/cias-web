@@ -37,16 +37,15 @@ const isHttpUrl = (url) => typeof url === 'string' && /^https?:\/\//i.test(url);
 
 const UrlPreview = ({ link, handleClick, showError, stripQueryForPreview }) => {
   const { formatMessage } = useIntl();
-  const previewUrl = getPreviewUrl(link, stripQueryForPreview);
+  const stripQuery = stripQueryForPreview && isHttpUrl(link);
+  const previewUrl = getPreviewUrl(link, stripQuery);
   const { metadata, isFetching, error } = useUrlMetadata(previewUrl);
-  const hasHttpLink = isHttpUrl(link);
-  const targetUrl = stripQueryForPreview && hasHttpLink ? link : metadata?.url;
-  const showFallbackLink =
-    stripQueryForPreview && !metadata && Boolean(error) && hasHttpLink;
+  const targetUrl = stripQuery ? link : metadata?.url;
+  const showFallbackLink = stripQuery && !metadata && Boolean(error);
 
   const redirectToLink = () => {
     if (handleClick) handleClick();
-    window.open(targetUrl, '_blank', 'noopener,noreferrer');
+    window.open(targetUrl, '_blank');
   };
 
   const image = metadata?.image || metadata?.images?.[0];
@@ -58,34 +57,19 @@ const UrlPreview = ({ link, handleClick, showError, stripQueryForPreview }) => {
           <Row>
             <Box bgc="transparent" padding={20} width={image ? '70%' : '100%'}>
               {metadata.title && (
-                <Url
-                  href={targetUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleClick}
-                >
+                <Url href={targetUrl} target="_blank" onClick={handleClick}>
                   <ClampedTitle>{metadata.title}</ClampedTitle>
                 </Url>
               )}
               {metadata?.description && (
-                <Url
-                  href={targetUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleClick}
-                >
+                <Url href={targetUrl} target="_blank" onClick={handleClick}>
                   <ClampedText mt={8} mb={13} fontSize={11}>
                     {metadata?.description}
                   </ClampedText>
                 </Url>
               )}
               {metadata.url && (
-                <Url
-                  href={targetUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={handleClick}
-                >
+                <Url href={targetUrl} target="_blank" onClick={handleClick}>
                   <Text
                     wordBreak="break-all"
                     my={3}
@@ -104,12 +88,7 @@ const UrlPreview = ({ link, handleClick, showError, stripQueryForPreview }) => {
       {showFallbackLink && (
         <Box bg={colors.white}>
           <Box bgc="transparent" padding={20} width="100%">
-            <Url
-              href={targetUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={handleClick}
-            >
+            <Url href={targetUrl} target="_blank" onClick={handleClick}>
               <Text
                 wordBreak="break-all"
                 my={3}

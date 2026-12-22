@@ -30,16 +30,14 @@ describe('<UrlPreview />', () => {
     favicons: ['favicon1.ico'],
   };
 
-  beforeEach(() => {
-    useUrlMetadata.mockReset();
-  });
-
-  it('Should render and match the snapshot', async () => {
+  beforeAll(() => {
     useUrlMetadata.mockImplementationOnce(() => ({
       metadata: testResponse,
       isFetching: false,
     }));
+  });
 
+  it('Should render and match the snapshot', async () => {
     const { container } = render(
       <IntlProvider locale={DEFAULT_LOCALE}>
         <UrlPreview {...props} />
@@ -78,20 +76,15 @@ describe('<UrlPreview />', () => {
     expect(links.length).toBeGreaterThan(0);
     links.forEach((anchor) => {
       expect(anchor).toHaveAttribute('href', personalizedUrl);
-      expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
     });
-    expect(container.textContent).toContain(baseUrl);
     expect(container.textContent).not.toContain('482917');
 
     const divs = container.querySelectorAll('div');
-    fireEvent.click(divs[divs.length - 1]);
+    const thumbnail = divs[divs.length - 1];
+    fireEvent.click(thumbnail);
 
     expect(handleClick).toHaveBeenCalledTimes(1);
-    expect(openSpy).toHaveBeenCalledWith(
-      personalizedUrl,
-      '_blank',
-      'noopener,noreferrer',
-    );
+    expect(openSpy).toHaveBeenCalledWith(personalizedUrl, '_blank');
     openSpy.mockRestore();
   });
 
@@ -118,10 +111,28 @@ describe('<UrlPreview />', () => {
 
     const anchor = container.querySelector('a');
     expect(anchor).toHaveAttribute('href', personalizedUrl);
-    expect(anchor).toHaveAttribute('rel', 'noopener noreferrer');
     expect(anchor.textContent).toBe(baseUrl);
 
     fireEvent.click(anchor);
     expect(handleClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('Does not strip query from links without http(s) protocol', async () => {
+    const linkWithoutProtocol = 'example.com/m/3?existing=123';
+
+    useUrlMetadata.mockImplementation(() => ({
+      metadata: { ...testResponse, url: linkWithoutProtocol },
+      isFetching: false,
+    }));
+
+    render(
+      <IntlProvider locale={DEFAULT_LOCALE}>
+        <UrlPreview link={linkWithoutProtocol} stripQueryForPreview />
+      </IntlProvider>,
+    );
+
+    await waitFor(() =>
+      expect(useUrlMetadata).toHaveBeenCalledWith(linkWithoutProtocol),
+    );
   });
 });

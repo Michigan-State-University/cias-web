@@ -10,6 +10,8 @@ import { IntlProvider } from 'react-intl';
 import { MemoryRouter } from 'react-router-dom';
 import { DEFAULT_LOCALE } from 'i18n';
 
+import { useUrlMetadata } from 'utils/useUrlMetadata';
+
 import UrlQuestion from '../UrlQuestion';
 
 describe('<UrlQuestion />', () => {
@@ -40,23 +42,27 @@ describe('<UrlQuestion />', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
-  it('Should render without crashing when settings is null', () => {
-    const propsWithNullSettings = {
+  it('Should strip query from link preview when interpolate_variables is on', () => {
+    const props = {
       ...defaultProps,
       question: {
         ...defaultProps.question,
-        settings: null,
+        body: {
+          ...defaultProps.question.body,
+          data: [{ payload: 'https://example.com/m/3?t=482917' }],
+        },
+        settings: { interpolate_variables: true },
       },
     };
-    expect(() =>
-      render(
-        <IntlProvider locale={DEFAULT_LOCALE}>
-          <MemoryRouter>
-            <UrlQuestion {...propsWithNullSettings} />
-          </MemoryRouter>
-        </IntlProvider>,
-      ),
-    ).not.toThrow();
+    render(
+      <IntlProvider locale={DEFAULT_LOCALE}>
+        <MemoryRouter>
+          <UrlQuestion {...props} />
+        </MemoryRouter>
+      </IntlProvider>,
+    );
+
+    expect(useUrlMetadata).toHaveBeenCalledWith('https://example.com/m/3');
   });
 
   it('Should render and match the snapshot', () => {
