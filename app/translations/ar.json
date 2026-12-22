@@ -639,7 +639,6 @@
   "app.containers.Answer.layouts.qrScanFailureHint": "",
   "app.containers.Answer.layouts.rankMoved": "",
   "app.containers.Answer.layouts.rankOrderDragInstructions": "",
-  "app.containers.Answer.layouts.rankOrderInstructions": "",
   "app.containers.Answer.layouts.rankOrderRoleDescription": "",
   "app.containers.Answer.layouts.rankPosition": "",
   "app.containers.Answer.layouts.reorderHandle": "",
