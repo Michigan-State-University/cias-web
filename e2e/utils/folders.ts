@@ -39,9 +39,19 @@ export const fillNameAndSave = async (page: Page, name: string) => {
 };
 
 export const createRootFolder = async (page: Page, name: string) => {
+  await expandSection(page, 'personal');
   await page.locator('[data-cy="create-personal-folder-button"]').click();
   await fillNameAndSave(page, name);
   await expect(folderRow(page, name)).toBeVisible();
+};
+
+export const expandHeader = async (header: Locator) => {
+  await header.waitFor({ state: 'visible' });
+
+  if ((await header.getAttribute('aria-expanded')) === 'true') return;
+
+  await header.click();
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
 };
 
 /**
@@ -49,18 +59,10 @@ export const createRootFolder = async (page: Page, name: string) => {
  * the toggle is clicked before asserting the child is there. The toggle only
  * appears once the API has confirmed the child, hence the wait.
  */
-export const expandIfCollapsed = async (page: Page, parentName: string) => {
-  const row = folderRow(page, parentName);
-  const toggle = row.locator('[data-cy^="folder-toggle-"]');
-
-  await toggle.waitFor({ state: 'visible' });
-  // `aria-expanded` sits on the toggle, not on the row: the row's own
-  // activation SELECTS the folder, it never expands it.
-  if ((await toggle.getAttribute('aria-expanded')) === 'true') return;
-
-  await toggle.click();
-  await expect(toggle).toHaveAttribute('aria-expanded', 'true');
-};
+export const expandIfCollapsed = (page: Page, parentName: string) =>
+  expandHeader(
+    folderRow(page, parentName).locator('[data-cy^="folder-toggle-"]'),
+  );
 
 // The modal stays open until the API answers, so closing is the signal that
 // the folder exists - or, on a refused name, that it does not.
@@ -71,6 +73,21 @@ export const createSubfolder = async (
 ) => {
   await openRowMenu(page, parentName, 'new-subfolder');
   await fillNameAndSave(page, name);
+};
+
+export const expandSection = (page: Page, sectionId: string): Promise<void> =>
+  expandHeader(page.locator(`[data-cy="folder-root-${sectionId}"]`));
+
+export const expandAllSections = async (page: Page) => {
+  const collapsed = await page
+    .locator('[data-cy^="folder-root-"][aria-expanded="false"]')
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getAttribute('data-cy') ?? ''),
+    );
+
+  for (let index = 0; index < collapsed.length; index++) {
+    await expandHeader(page.locator(`[data-cy="${collapsed[index]}"]`));
+  }
 };
 
 /**
@@ -85,11 +102,15 @@ export const waitForFolderList = async (page: Page) => {
     .locator('[data-cy="create-personal-folder-button"]')
     .waitFor({ state: 'visible' });
 
+  await expandSection(page, 'personal');
+
   await page
     .locator('[data-cy^="folder-row-"]')
     .or(page.getByText('No folders yet'))
     .first()
     .waitFor({ state: 'visible', timeout: 15000 });
+
+  await expandAllSections(page);
 };
 
 export const deleteFolder = async (page: Page, name: string) => {
@@ -135,10 +156,7 @@ export const openTileFolderModal = async (page: Page, tileId: string) => {
   throw new Error(`The "Move to folder" option never opened for ${tileId}`);
 };
 
-export const waitForFoldersPanel = (page: Page): Promise<void> =>
-  page
-    .locator('[data-cy="create-personal-folder-button"]')
-    .waitFor({ state: 'visible' });
+export const waitForFoldersPanel = waitForFolderList;
 
 /**
  * The worker this spec runs on. Three browser projects run at once, each on

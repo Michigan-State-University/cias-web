@@ -8,6 +8,7 @@ import {
   expandIfCollapsed,
   folderIdOf,
   folderRow,
+  waitForFolderList,
 } from '../utils/folders';
 
 // The API's folder rules, exercised by clicking. The backend probes cover the
@@ -54,6 +55,8 @@ const isStale = (title: string): boolean => {
 
 const purgeOwnFolders = async (page: Page) => {
   for (;;) {
+    await waitForFolderList(page);
+
     const titles = await page
       .locator('[data-cy^="folder-row-"] [title]')
       .evaluateAll((nodes) =>
