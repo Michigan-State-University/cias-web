@@ -61,10 +61,18 @@ import FolderRow from './FolderRow';
 import ScopeHeader from './ScopeHeader';
 import messages from './messages';
 import { selectOnEnterOrSpace } from './rowKeyboard';
+import { toggledIdSet, withIdExpanded } from './idSet';
+import {
+  PERSONAL_SECTION_ID,
+  sectionIdOfFolder,
+  sectionIdOfOwner,
+  useExpandedSections,
+} from './sections';
 import {
   FolderName,
   FolderRowContainer,
   PanelContainer,
+  SectionContainer,
   ViewsDivider,
 } from './styled';
 import {
@@ -113,19 +121,15 @@ export const FoldersPanel: FC<Props> = ({
     () => new Set<string>(),
   );
 
+  const { expandedSectionIds, toggleSection, expandSection } =
+    useExpandedSections(currentUserId);
+
   useEffect(() => {
     dispatch(fetchFoldersRequest());
   }, []);
 
   const toggleExpanded = useCallback((folderId: string) => {
-    setExpandedIds((current) => {
-      const next = new Set(current);
-
-      if (next.has(folderId)) next.delete(folderId);
-      else next.add(folderId);
-
-      return next;
-    });
+    setExpandedIds((current) => toggledIdSet(current, folderId));
   }, []);
 
   // The chain to the selected folder, as a value that only changes when the
@@ -173,6 +177,18 @@ export const FoldersPanel: FC<Props> = ({
     }
   }, [folders, foldersLoading, foldersError, view.folderId]);
 
+  const selectedFolder = view.folderId
+    ? folders.find(({ id }) => id === view.folderId)
+    : undefined;
+
+  const selectedSectionId = selectedFolder
+    ? sectionIdOfFolder(selectedFolder, currentUserId)
+    : null;
+
+  useEffect(() => {
+    if (selectedSectionId) expandSection(selectedSectionId);
+  }, [selectedSectionId, view.folderId]);
+
   // Shared with the "Move to folder" modal, so the two can never group the
   // same folders differently.
   const foldersByOrganization = useMemo(
@@ -203,8 +219,11 @@ export const FoldersPanel: FC<Props> = ({
       dispatch(createFolderRequest(name, organizationId, parentId));
 
       if (parentId) {
-        setExpandedIds((current) => new Set([...current, parentId]));
+        setExpandedIds((current) => withIdExpanded(current, parentId));
+        return;
       }
+
+      expandSection(organizationId ?? PERSONAL_SECTION_ID);
     },
     [],
   );
@@ -366,6 +385,44 @@ export const FoldersPanel: FC<Props> = ({
       ),
     );
 
+  const renderSection = (
+    owner: FolderOwner,
+    name: string,
+    sectionFolders: Folder[],
+    showEmptyMessage: boolean,
+  ) => {
+    const sectionId = sectionIdOfOwner(owner, currentUserId);
+
+    if (!sectionId) return null;
+
+    const isExpanded = expandedSectionIds.has(sectionId);
+
+    return (
+      <SectionContainer key={sectionId}>
+        <ScopeHeader
+          id={sectionId}
+          owner={owner}
+          name={name}
+          isExpanded={isExpanded}
+          isDropDisabled={isRootDropDisabled(owner)}
+          onToggle={toggleSection}
+        />
+
+        {isExpanded && (
+          <>
+            {renderFolders(sectionFolders)}
+
+            {showEmptyMessage && sectionFolders.length === 0 && (
+              <Text color={colors.manatee} fontSize={13}>
+                {formatMessage(messages.noFolders)}
+              </Text>
+            )}
+          </>
+        )}
+      </SectionContainer>
+    );
+  };
+
   return (
     <PanelContainer
       role="region"
@@ -420,64 +477,30 @@ export const FoldersPanel: FC<Props> = ({
 
       {foldersLoading && <Loader type="inline" />}
 
-      <ScopeHeader
-        id="personal"
-        owner={ownFolderOwner}
-        isDropDisabled={isRootDropDisabled(ownFolderOwner)}
-      >
-        {formatMessage(messages.myFolders)}
-      </ScopeHeader>
-
-      {renderFolders(ownFolders)}
-
-      {!foldersLoading && ownFolders.length === 0 && (
-        <Text color={colors.manatee} fontSize={13}>
-          {formatMessage(messages.noFolders)}
-        </Text>
+      {organizationSections.map(({ id, name }) =>
+        renderSection(
+          organizationFolderOwner(id),
+          name,
+          foldersByOrganization.get(id)?.folders ?? [],
+          true,
+        ),
       )}
 
-      {otherOwnerGroups.map(({ userId, ownerName, folders: ownerFolders }) => {
-        const owner = personalFolderOwner(userId);
+      {renderSection(
+        ownFolderOwner,
+        formatMessage(messages.myFolders),
+        ownFolders,
+        !foldersLoading,
+      )}
 
-        return (
-          <Box key={userId}>
-            <ScopeHeader
-              id={`owner-${userId}`}
-              owner={owner}
-              isDropDisabled={isRootDropDisabled(owner)}
-            >
-              {formatMessage(messages.ownerFolders, { ownerName })}
-            </ScopeHeader>
-
-            {renderFolders(ownerFolders)}
-          </Box>
-        );
-      })}
-
-      {organizationSections.map(({ id, name }) => {
-        const groupFolders = foldersByOrganization.get(id)?.folders ?? [];
-        const owner = organizationFolderOwner(id);
-
-        return (
-          <Box key={id}>
-            <ScopeHeader
-              id={id}
-              owner={owner}
-              isDropDisabled={isRootDropDisabled(owner)}
-            >
-              {name}
-            </ScopeHeader>
-
-            {renderFolders(groupFolders)}
-
-            {groupFolders.length === 0 && (
-              <Text color={colors.manatee} fontSize={13}>
-                {formatMessage(messages.noFolders)}
-              </Text>
-            )}
-          </Box>
-        );
-      })}
+      {otherOwnerGroups.map(({ userId, ownerName, folders: ownerFolders }) =>
+        renderSection(
+          personalFolderOwner(userId),
+          formatMessage(messages.ownerFolders, { ownerName }),
+          ownerFolders,
+          true,
+        ),
+      )}
     </PanelContainer>
   );
 };

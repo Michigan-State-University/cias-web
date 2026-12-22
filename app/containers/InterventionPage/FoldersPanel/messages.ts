@@ -106,6 +106,14 @@ export default defineMessages({
     id: `${scope}.collapseFolder`,
     defaultMessage: 'Collapse {name}',
   },
+  expandSection: {
+    id: `${scope}.expandSection`,
+    defaultMessage: 'Expand section {name}',
+  },
+  collapseSection: {
+    id: `${scope}.collapseSection`,
+    defaultMessage: 'Collapse section {name}',
+  },
   dragFolderNotAllowed: {
     id: `${scope}.dragFolderNotAllowed`,
     defaultMessage:

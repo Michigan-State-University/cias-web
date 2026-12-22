@@ -1,7 +1,6 @@
 import React, { FC, useCallback } from 'react';
 import { useIntl } from 'react-intl';
 import { useDraggable, useDroppable } from '@dnd-kit/core';
-import { FaChevronDown, FaChevronRight } from 'react-icons/fa6';
 
 import { DragItemType, Folder } from 'models/Folder';
 
@@ -10,6 +9,7 @@ import Tooltip from 'components/Tooltip';
 
 import FolderIcon from 'components/FolderIcon';
 
+import Chevron from './Chevron';
 import messages from './messages';
 import { selectOnEnterOrSpace } from './rowKeyboard';
 import {
@@ -23,11 +23,6 @@ import {
 
 // `Dropdown` is a JS component with PropTypes only
 const Dropdown = DropdownComponent as any;
-
-type IconComponent = React.ComponentType<{ size?: number }>;
-
-const ChevronDown = FaChevronDown as IconComponent;
-const ChevronRight = FaChevronRight as IconComponent;
 
 type Props = {
   folder: Folder;
@@ -164,7 +159,7 @@ const FolderRowComponent: FC<Props> = ({
             event.stopPropagation()
           }
         >
-          {isExpanded ? <ChevronDown size={10} /> : <ChevronRight size={10} />}
+          <Chevron isExpanded={isExpanded} />
         </ExpandToggle>
       ) : (
         <ExpandPlaceholder />

@@ -2,6 +2,20 @@ import styled, { css } from 'styled-components';
 
 import { colors, themeColors, borders, fontSizes } from 'theme';
 
+const focusRing = (offset) => css`
+  &:focus-visible {
+    outline: 2px solid ${themeColors.secondary};
+    outline-offset: ${offset}px;
+  }
+`;
+
+const ellipsisLabel = css`
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+`;
+
 export const PanelContainer = styled.div`
   display: flex;
   flex-direction: column;
@@ -21,8 +35,8 @@ export const ViewsDivider = styled.hr`
 export const SectionHeader = styled.div`
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 8px;
+  cursor: pointer;
   margin: 16px 0 4px;
   padding: 4px 10px;
   border-radius: ${borders.borderRadius};
@@ -31,12 +45,36 @@ export const SectionHeader = styled.div`
   text-transform: uppercase;
   letter-spacing: 0.4px;
 
+  &:hover {
+    background-color: ${colors.lightDivider};
+  }
+
+  ${focusRing(2)}
+
   /* The header is where a subfolder is dropped to leave its parent. */
   ${({ isDropTarget }) =>
     isDropTarget &&
     css`
       box-shadow: inset 0 0 0 2px ${themeColors.secondary};
     `}
+`;
+
+export const SectionContainer = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+`;
+
+export const SectionChevron = styled.span`
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  flex-shrink: 0;
+`;
+
+export const SectionLabel = styled.span`
+  ${ellipsisLabel}
 `;
 
 export const ExpandToggle = styled.button`
@@ -52,10 +90,7 @@ export const ExpandToggle = styled.button`
   cursor: pointer;
   flex-shrink: 0;
 
-  &:focus-visible {
-    outline: 2px solid ${themeColors.secondary};
-    outline-offset: 1px;
-  }
+  ${focusRing(1)}
 `;
 
 export const ExpandPlaceholder = styled.span`
@@ -90,10 +125,7 @@ export const FolderRowContainer = styled.div`
     background-color: ${colors.lightDivider};
   }
 
-  &:focus-visible {
-    outline: 2px solid ${themeColors.secondary};
-    outline-offset: 2px;
-  }
+  ${focusRing(2)}
 
   ${({ isDropTarget }) =>
     isDropTarget &&
@@ -119,10 +151,7 @@ export const FolderRowContainer = styled.div`
 `;
 
 export const FolderName = styled.span`
-  flex: 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  ${ellipsisLabel}
   text-align: left;
 `;
 

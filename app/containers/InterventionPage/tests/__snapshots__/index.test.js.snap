@@ -101,7 +101,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   color: unset;
 }
 
-.c23 {
+.c26 {
   width: auto;
   height: auto;
   display: block;
@@ -280,7 +280,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   border-top: 1px solid #E9F1FB;
 }
 
-.c22 {
+.c23 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -289,11 +289,8 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   -webkit-box-align: center;
   -ms-flex-align: center;
   align-items: center;
-  -webkit-box-pack: justify;
-  -webkit-justify-content: space-between;
-  -ms-flex-pack: justify;
-  justify-content: space-between;
   gap: 8px;
+  cursor: pointer;
   margin: 16px 0 4px;
   padding: 4px 10px;
   border-radius: 5px;
@@ -304,6 +301,54 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
   -moz-letter-spacing: 0.4px;
   -ms-letter-spacing: 0.4px;
   letter-spacing: 0.4px;
+}
+
+.c23:hover {
+  background-color: #EAF1FA;
+}
+
+.c23:focus-visible {
+  outline: 2px solid #B727EA;
+  outline-offset: 2px;
+}
+
+.c22 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c24 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  width: 16px;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+}
+
+.c25 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .c16 {
@@ -587,14 +632,43 @@ exports[`<InterventionPage /> Should render and match the snapshot with interven
           </div>
           <div
             class="c22"
-            data-cy="folder-root-personal"
           >
-            My folders
+            <div
+              aria-expanded="false"
+              aria-label="Expand section My folders"
+              class="c23"
+              data-cy="folder-root-personal"
+              role="button"
+              tabindex="0"
+            >
+              <span
+                class="c24"
+              >
+                <svg
+                  fill="currentColor"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-width="0"
+                  viewBox="0 0 320 512"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"
+                  />
+                </svg>
+              </span>
+              <span
+                class="c25"
+              >
+                My folders
+              </span>
+            </div>
           </div>
         </div>
       </div>
       <div
-        class="c23"
+        class="c26"
         data-cy="interventions-list"
         data-loading="true"
       >
@@ -743,7 +817,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   color: unset;
 }
 
-.c23 {
+.c26 {
   width: auto;
   height: auto;
   display: block;
@@ -922,7 +996,7 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   border-top: 1px solid #E9F1FB;
 }
 
-.c22 {
+.c23 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -931,11 +1005,8 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   -webkit-box-align: center;
   -ms-flex-align: center;
   align-items: center;
-  -webkit-box-pack: justify;
-  -webkit-justify-content: space-between;
-  -ms-flex-pack: justify;
-  justify-content: space-between;
   gap: 8px;
+  cursor: pointer;
   margin: 16px 0 4px;
   padding: 4px 10px;
   border-radius: 5px;
@@ -946,6 +1017,54 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
   -moz-letter-spacing: 0.4px;
   -ms-letter-spacing: 0.4px;
   letter-spacing: 0.4px;
+}
+
+.c23:hover {
+  background-color: #EAF1FA;
+}
+
+.c23:focus-visible {
+  outline: 2px solid #B727EA;
+  outline-offset: 2px;
+}
+
+.c22 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c24 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  width: 16px;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+}
+
+.c25 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .c16 {
@@ -1229,14 +1348,43 @@ exports[`<InterventionPage /> Should render and match the snapshot with loader 1
           </div>
           <div
             class="c22"
-            data-cy="folder-root-personal"
           >
-            My folders
+            <div
+              aria-expanded="false"
+              aria-label="Expand section My folders"
+              class="c23"
+              data-cy="folder-root-personal"
+              role="button"
+              tabindex="0"
+            >
+              <span
+                class="c24"
+              >
+                <svg
+                  fill="currentColor"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-width="0"
+                  viewBox="0 0 320 512"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"
+                  />
+                </svg>
+              </span>
+              <span
+                class="c25"
+              >
+                My folders
+              </span>
+            </div>
           </div>
         </div>
       </div>
       <div
-        class="c23"
+        class="c26"
         data-cy="interventions-list"
         data-loading="true"
       >
@@ -1385,7 +1533,7 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   color: unset;
 }
 
-.c23 {
+.c26 {
   width: auto;
   height: auto;
   display: block;
@@ -1564,7 +1712,7 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   border-top: 1px solid #E9F1FB;
 }
 
-.c22 {
+.c23 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -1573,11 +1721,8 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   -webkit-box-align: center;
   -ms-flex-align: center;
   align-items: center;
-  -webkit-box-pack: justify;
-  -webkit-justify-content: space-between;
-  -ms-flex-pack: justify;
-  justify-content: space-between;
   gap: 8px;
+  cursor: pointer;
   margin: 16px 0 4px;
   padding: 4px 10px;
   border-radius: 5px;
@@ -1588,6 +1733,54 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
   -moz-letter-spacing: 0.4px;
   -ms-letter-spacing: 0.4px;
   letter-spacing: 0.4px;
+}
+
+.c23:hover {
+  background-color: #EAF1FA;
+}
+
+.c23:focus-visible {
+  outline: 2px solid #B727EA;
+  outline-offset: 2px;
+}
+
+.c22 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c24 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  width: 16px;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+}
+
+.c25 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .c16 {
@@ -1871,14 +2064,43 @@ exports[`<InterventionPage /> Should render and match the snapshot without inter
           </div>
           <div
             class="c22"
-            data-cy="folder-root-personal"
           >
-            My folders
+            <div
+              aria-expanded="false"
+              aria-label="Expand section My folders"
+              class="c23"
+              data-cy="folder-root-personal"
+              role="button"
+              tabindex="0"
+            >
+              <span
+                class="c24"
+              >
+                <svg
+                  fill="currentColor"
+                  height="10"
+                  stroke="currentColor"
+                  stroke-width="0"
+                  viewBox="0 0 320 512"
+                  width="10"
+                  xmlns="http://www.w3.org/2000/svg"
+                >
+                  <path
+                    d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"
+                  />
+                </svg>
+              </span>
+              <span
+                class="c25"
+              >
+                My folders
+              </span>
+            </div>
           </div>
         </div>
       </div>
       <div
-        class="c23"
+        class="c26"
         data-cy="interventions-list"
         data-loading="true"
       >
