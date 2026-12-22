@@ -24,6 +24,7 @@ function TileRenderer({
   isLoading,
   infiniteLoader,
   filterData,
+  foldersEnabled,
 }) {
   const infiniteLoaderRef = useRef();
   const screenClass = useScreenClass();
@@ -64,8 +65,9 @@ function TileRenderer({
           label={newLabel}
         />
       ),
+      foldersEnabled,
     }),
-    [onCreateCall, createLoading, newLabel],
+    [onCreateCall, createLoading, newLabel, foldersEnabled],
   );
 
   return (
@@ -103,6 +105,7 @@ TileRenderer.propTypes = {
   isLoading: PropTypes.bool,
   infiniteLoader: PropTypes.oneOfType([PropTypes.bool, PropTypes.object]),
   filterData: PropTypes.object,
+  foldersEnabled: PropTypes.bool,
 };
 
 TileRenderer.defaultProps = {

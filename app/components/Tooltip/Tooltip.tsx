@@ -136,6 +136,7 @@ const Tooltip = ({
         data-for={id}
         onMouseEnter={onFocusIn}
         onTouchStart={onFocusIn}
+        onFocus={onFocusIn}
         {...stretchContentStyle}
       >
         {icon && <Icon src={icon} alt="?" {...iconProps} />}

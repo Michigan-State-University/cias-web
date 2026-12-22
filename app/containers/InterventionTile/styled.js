@@ -51,3 +51,17 @@ export const AddIcon = styled.div`
   justify-content: center;
   align-items: center;
 `;
+
+export const FolderBadgeButton = styled.button`
+  display: inline-flex;
+  align-items: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+
+  &:focus-visible {
+    outline: 2px solid ${themeColors.secondary};
+    outline-offset: 2px;
+  }
+`;

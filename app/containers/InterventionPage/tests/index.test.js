@@ -6,7 +6,7 @@
 
 import React from 'react';
 import ReactDOM from 'react-dom';
-import { render } from '@testing-library/react';
+import { act, render } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
@@ -17,7 +17,11 @@ import { createTestStore } from 'utils/testUtils/storeUtils';
 
 import { DEFAULT_LOCALE } from 'i18n';
 
-import { MAIN_DASHBOARD_FILTER_DATA_INITIAL_VALUE } from 'global/reducers/interventions';
+import {
+  fetchInterventionsRequest,
+  fetchInterventionsSuccess,
+  MAIN_DASHBOARD_FILTER_DATA_INITIAL_VALUE,
+} from 'global/reducers/interventions';
 
 import { intlProviderConfig } from 'containers/AppLanguageProvider';
 
@@ -147,5 +151,93 @@ describe('<InterventionPage />', () => {
       </Provider>,
     );
     expect(container).toMatchSnapshot();
+  });
+
+  const renderDashboard = () => {
+    const testStore = createTestStore(initialState);
+    testStore.runSaga = () => ({
+      cancel: () => {},
+      toPromise: () => Promise.resolve(),
+    });
+    testStore.injectedReducers = {};
+    testStore.injectedSagas = {};
+
+    const { container } = render(
+      <Provider store={testStore}>
+        <IntlProvider locale={DEFAULT_LOCALE} {...intlProviderConfig}>
+          <MemoryRouter>
+            <InterventionPage />
+          </MemoryRouter>
+        </IntlProvider>
+      </Provider>,
+    );
+
+    const emptyState = () =>
+      container.querySelector('[data-cy="interventions-empty-state"]');
+
+    const listLoading = () =>
+      container
+        .querySelector('[data-cy="interventions-list"]')
+        ?.getAttribute('data-loading');
+
+    return { testStore, emptyState, listLoading };
+  };
+
+  it('takes the empty-list message down while the next view loads', () => {
+    const { testStore, emptyState } = renderDashboard();
+
+    act(() => {
+      testStore.dispatch(
+        fetchInterventionsSuccess([], {
+          paginationData: { startIndex: 0, endIndex: 0 },
+          interventionsSize: 0,
+        }),
+      );
+    });
+
+    expect(emptyState()).not.toBeNull();
+
+    act(() => {
+      testStore.dispatch(
+        fetchInterventionsRequest({
+          paginationData: { startIndex: 0, endIndex: 0 },
+          filterData: { folderId: null, unfiled: false },
+        }),
+      );
+    });
+
+    expect(emptyState()).toBeNull();
+  });
+
+  it('tells the list apart from a list still being fetched', () => {
+    const { testStore, listLoading } = renderDashboard();
+
+    expect(listLoading()).toEqual('true');
+
+    act(() => {
+      testStore.dispatch(
+        fetchInterventionsSuccess([], {
+          paginationData: { startIndex: 0, endIndex: 0 },
+          interventionsSize: 0,
+        }),
+      );
+    });
+
+    expect(listLoading()).toEqual('false');
+  });
+
+  it('marks the empty list once the fetch has answered', () => {
+    const { testStore, emptyState } = renderDashboard();
+
+    act(() => {
+      testStore.dispatch(
+        fetchInterventionsSuccess([], {
+          paginationData: { startIndex: 0, endIndex: 0 },
+          interventionsSize: 0,
+        }),
+      );
+    });
+
+    expect(emptyState()).not.toBeNull();
   });
 });
