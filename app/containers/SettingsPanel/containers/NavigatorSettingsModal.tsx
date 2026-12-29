@@ -53,6 +53,7 @@ type Props = {
 
 const NavigatorSettingsModal = ({ interventionId, disabled }: Props) => {
   const { formatMessage } = useIntl();
+  const helpingMaterials = formatMessage(messages.helpingMaterials);
   const dispatch = useDispatch();
 
   useInjectReducer(withNavigatorSetupReducer);
@@ -197,7 +198,7 @@ const NavigatorSettingsModal = ({ interventionId, disabled }: Props) => {
         />
       </div>
       {/* @ts-ignore */}
-      <div label={formatMessage(messages.helpingMaterials)}>
+      <div label={helpingMaterials} data-cy="navigator-tab-helping-materials">
         <NavigatorModalLayout
           leftContent={
             <Column gap={32}>

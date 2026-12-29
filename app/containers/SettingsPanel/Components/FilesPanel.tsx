@@ -20,6 +20,7 @@ export type Props = {
   | 'tooltipContent'
   | 'error'
   | 'disabled'
+  | 'dataCy'
 >;
 
 export const FilesPanel = ({ title, label, ...props }: Props) => {
