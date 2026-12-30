@@ -164,15 +164,71 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   color: unset;
 }
 
-.c46 {
+.c48 {
   width: auto;
   height: auto;
   display: block;
   border-radius: 5px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  overflow: hidden;
   -webkit-box-flex: 1;
   -webkit-flex-grow: 1;
   -ms-flex-positive: 1;
   flex-grow: 1;
+  -webkit-flex-direction: row;
+  -ms-flex-direction: row;
+  flex-direction: row;
+  gap: 16px;
+  color: unset;
+}
+
+.c49 {
+  width: auto;
+  height: auto;
+  display: block;
+  border-radius: 5px;
+  width: 240px;
+  max-height: 100%;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+  color: unset;
+}
+
+.c51 {
+  width: auto;
+  height: auto;
+  display: block;
+  border-radius: 5px;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  margin-bottom: 4px;
+  -webkit-box-pack: start;
+  -webkit-justify-content: flex-start;
+  -ms-flex-pack: start;
+  justify-content: flex-start;
+  justify-items: flex-start;
+  color: unset;
+}
+
+.c63 {
+  width: auto;
+  height: auto;
+  display: block;
+  border-radius: 5px;
+  min-width: 0px;
+  -webkit-box-flex: 1;
+  -webkit-flex-grow: 1;
+  -ms-flex-positive: 1;
+  flex-grow: 1;
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
   color: unset;
 }
 
@@ -272,6 +328,13 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   width: 100%;
 }
 
+.c46 {
+  font-family: DM Sans;
+  font-size: 13px;
+  line-height: 130%;
+  color: #2F3850;
+}
+
 .c23 {
   margin: 0;
   font-family: DM Sans;
@@ -290,6 +353,18 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   padding-top: 20px;
   margin-top: 20px;
   border-top: 1px solid #D5DEEA;
+}
+
+.c47 {
+  -webkit-clip: rect(0 0 0 0);
+  clip: rect(0 0 0 0);
+  -webkit-clip-path: inset(100%);
+  clip-path: inset(100%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 .c33 {
@@ -320,6 +395,49 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   border-color: #B727EA transparent #B727EA transparent;
   -webkit-animation: hAjVGa 1.2s linear infinite;
   animation: hAjVGa 1.2s linear infinite;
+}
+
+.c58 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  margin: auto;
+  width: 50px;
+  height: 50px;
+}
+
+.c58:after {
+  content: ' ';
+  display: block;
+  width: 33.33333333333333px;
+  height: 33.33333333333333px;
+  border-radius: 50%;
+  border: 6px solid #B727EA;
+  border-color: #B727EA transparent #B727EA transparent;
+  -webkit-animation: hAjVGa 1.2s linear infinite;
+  animation: hAjVGa 1.2s linear infinite;
+}
+
+.c52 {
+  outline: none;
+  border: none;
+  background: transparent;
+  font-weight: bold;
+  font-size: 13px;
+  line-height: 17px;
+  padding: 2px;
+  cursor: pointer;
+  font-weight: 700;
+  color: #2F3850;
 }
 
 .c35 {
@@ -402,6 +520,23 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   position: absolute;
   left: 10px;
   top: 10px;
+}
+
+.c57 {
+  width: 100%;
+  height: 100%;
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
 }
 
 .c36 {
@@ -618,6 +753,174 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   padding: 0 !important;
   margin-top: 10px;
   width: 100%;
+}
+
+.c50 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 4px;
+  height: 100%;
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+.c56 {
+  width: 100%;
+  margin: 8px 0 0;
+  border: none;
+  border-top: 1px solid #E9F1FB;
+}
+
+.c60 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  margin: 16px 0 4px;
+  padding: 4px 10px;
+  border-radius: 5px;
+  color: #8C94A6;
+  font-size: 13px;
+  text-transform: uppercase;
+  -webkit-letter-spacing: 0.4px;
+  -moz-letter-spacing: 0.4px;
+  -ms-letter-spacing: 0.4px;
+  letter-spacing: 0.4px;
+}
+
+.c60:hover {
+  background-color: #EAF1FA;
+}
+
+.c60:focus-visible {
+  outline: 2px solid #B727EA;
+  outline-offset: 2px;
+}
+
+.c59 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c61 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  width: 16px;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+}
+
+.c62 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c53 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  padding-left: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: #EAF1FA;
+  color: #B727EA;
+  font-weight: bold;
+}
+
+.c53:hover {
+  background-color: #EAF1FA;
+}
+
+.c53:focus-visible {
+  outline: 2px solid #B727EA;
+  outline-offset: 2px;
+}
+
+.c55 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: justify;
+  -webkit-justify-content: space-between;
+  -ms-flex-pack: justify;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  padding-left: 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  background-color: transparent;
+  color: #2F3850;
+  font-weight: normal;
+}
+
+.c55:hover {
+  background-color: #EAF1FA;
+}
+
+.c55:focus-visible {
+  outline: 2px solid #B727EA;
+  outline-offset: 2px;
+}
+
+.c54 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
 }
 
 @media only screen and (min-width:768px) {
@@ -1043,26 +1346,169 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
                 style="display: table; clear: both;"
               />
             </div>
+            <p
+              class="c46 c47"
+              role="status"
+            />
             <div
-              class="c46"
+              class="c48"
+              direction="row"
+              display="flex"
+              overflow="hidden"
             >
               <div
-                class="virtual-grid-auto-sizer"
-                style="overflow: visible; height: 0px; width: 0px;"
-              />
-              <div
-                class="resize-triggers"
+                class="c49"
+                width="240"
               >
                 <div
-                  class="expand-trigger"
+                  aria-label="Folders"
+                  class="c50"
+                  role="region"
                 >
                   <div
-                    style="width: 1px; height: 1px;"
+                    class="c51"
+                    display="flex"
+                  >
+                    <button
+                      class="c52"
+                      data-cy="create-personal-folder-button"
+                      font-weight="bold"
+                    >
+                      + New folder
+                    </button>
+                  </div>
+                  <div
+                    aria-current="true"
+                    class="c53"
+                    data-cy="folder-view-all"
+                    role="button"
+                    tabindex="0"
+                  >
+                    <svg
+                      color="#8C94A6"
+                      fill="currentColor"
+                      height="16"
+                      stroke="currentColor"
+                      stroke-width="0"
+                      style="color: rgb(140, 148, 166);"
+                      viewBox="0 0 576 512"
+                      width="16"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M264.5 5.2c14.9-6.9 32.1-6.9 47 0l218.6 101c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 149.8C37.4 145.8 32 137.3 32 128s5.4-17.9 13.9-21.8L264.5 5.2zM476.9 209.6l53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 277.8C37.4 273.8 32 265.3 32 256s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0l152-70.2zm-152 198.2l152-70.2 53.2 24.6c8.5 3.9 13.9 12.4 13.9 21.8s-5.4 17.9-13.9 21.8l-218.6 101c-14.9 6.9-32.1 6.9-47 0L45.9 405.8C37.4 401.8 32 393.3 32 384s5.4-17.9 13.9-21.8l53.2-24.6 152 70.2c23.4 10.8 50.4 10.8 73.8 0z"
+                      />
+                    </svg>
+                    <span
+                      class="c54"
+                    >
+                      All
+                    </span>
+                  </div>
+                  <div
+                    aria-current="false"
+                    class="c55"
+                    data-cy="folder-view-unfiled"
+                    role="button"
+                    tabindex="0"
+                  >
+                    <svg
+                      color="#8C94A6"
+                      fill="currentColor"
+                      height="16"
+                      stroke="currentColor"
+                      stroke-width="0"
+                      style="color: rgb(140, 148, 166);"
+                      viewBox="0 0 512 512"
+                      width="16"
+                      xmlns="http://www.w3.org/2000/svg"
+                    >
+                      <path
+                        d="M121 32C91.6 32 66 52 58.9 80.5L1.9 308.4C.6 313.5 0 318.7 0 323.9L0 416c0 35.3 28.7 64 64 64l384 0c35.3 0 64-28.7 64-64l0-92.1c0-5.2-.6-10.4-1.9-15.5l-57-227.9C446 52 420.4 32 391 32L121 32zm0 64l270 0 48 192-51.2 0c-12.1 0-23.2 6.8-28.6 17.7l-14.3 28.6c-5.4 10.8-16.5 17.7-28.6 17.7l-120.4 0c-12.1 0-23.2-6.8-28.6-17.7l-14.3-28.6c-5.4-10.8-16.5-17.7-28.6-17.7L73 288 121 96z"
+                      />
+                    </svg>
+                    <span
+                      class="c54"
+                    >
+                      Unfiled
+                    </span>
+                  </div>
+                  <hr
+                    class="c56"
+                    data-cy="folder-views-divider"
+                  />
+                  <div
+                    class="c57"
+                    data-testid="inline-loader"
+                  >
+                    <div
+                      class="c58"
+                      color="#B727EA"
+                      size="50"
+                      width="6"
+                    />
+                  </div>
+                  <div
+                    class="c59"
+                  >
+                    <div
+                      aria-expanded="true"
+                      aria-label="Collapse section My folders"
+                      class="c60"
+                      data-cy="folder-root-personal"
+                      role="button"
+                      tabindex="0"
+                    >
+                      <span
+                        class="c61"
+                      >
+                        <svg
+                          fill="currentColor"
+                          height="10"
+                          stroke="currentColor"
+                          stroke-width="0"
+                          viewBox="0 0 512 512"
+                          width="10"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M233.4 406.6c12.5 12.5 32.8 12.5 45.3 0l192-192c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0L256 338.7 86.6 169.4c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3l192 192z"
+                          />
+                        </svg>
+                      </span>
+                      <span
+                        class="c62"
+                        title="My folders"
+                      >
+                        My folders
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div
+                class="c63"
+                data-cy="interventions-list"
+                data-loading="true"
+              >
+                <div
+                  class="virtual-grid-auto-sizer"
+                  style="overflow: visible; height: 0px; width: 0px;"
+                />
+                <div
+                  class="resize-triggers"
+                >
+                  <div
+                    class="expand-trigger"
+                  >
+                    <div
+                      style="width: 1px; height: 1px;"
+                    />
+                  </div>
+                  <div
+                    class="contract-trigger"
                   />
                 </div>
-                <div
-                  class="contract-trigger"
-                />
               </div>
             </div>
             <span

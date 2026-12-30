@@ -3,6 +3,7 @@ import cloneDeep from 'lodash/cloneDeep';
 import { actionBuilder } from 'utils/actionBuilder';
 import { createIntervention } from 'utils/reducerCreators';
 import {
+  CHANGE_MAIN_DASHBOARD_FILTER_DATA,
   FETCH_INTERVENTIONS_REQUEST,
   FETCH_INTERVENTIONS_ERROR,
 } from 'global/reducers/interventions/constants';
@@ -74,6 +75,26 @@ describe('interventions reducer', () => {
 
     expect(interventionsReducer(mockStateWithInterventions, action)).toEqual(
       expectedState,
+    );
+  });
+
+  it('CHANGE_MAIN_DASHBOARD_FILTER_DATA keeps the filter object when nothing changes', () => {
+    const openFolder = interventionsReducer(
+      mockState,
+      actionBuilder(CHANGE_MAIN_DASHBOARD_FILTER_DATA, {
+        filterDataChanges: { folderId: 'folder-1', unfiled: false },
+      }),
+    );
+
+    const clickedAgain = interventionsReducer(
+      openFolder,
+      actionBuilder(CHANGE_MAIN_DASHBOARD_FILTER_DATA, {
+        filterDataChanges: { folderId: 'folder-1', unfiled: false },
+      }),
+    );
+
+    expect(clickedAgain.mainDashboardFilterData).toBe(
+      openFolder.mainDashboardFilterData,
     );
   });
 });
