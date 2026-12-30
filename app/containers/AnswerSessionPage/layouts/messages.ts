@@ -231,11 +231,6 @@ export default defineMessages({
     id: `${scope}.closeTab`,
     defaultMessage: 'Close Tab',
   },
-  rankOrderInstructions: {
-    id: `${scope}.rankOrderInstructions`,
-    defaultMessage:
-      'Put the items in your own order. Drag an item, or focus its reorder handle and sort it with the space bar and the arrow keys.',
-  },
   moveUp: {
     id: `${scope}.moveUp`,
     defaultMessage: 'Move {item} up',

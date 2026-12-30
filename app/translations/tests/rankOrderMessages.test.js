@@ -20,7 +20,6 @@ const layoutKeys = [
   'moveUp',
   'rankMoved',
   'rankOrderDragInstructions',
-  'rankOrderInstructions',
   'rankOrderRoleDescription',
   'rankPosition',
   'reorderHandle',
@@ -33,8 +32,8 @@ const expected = [
 ];
 
 describe('Rank Order translations', () => {
-  it('has 18 expected messages', () => {
-    expect(expected).toHaveLength(18);
+  it('has 17 expected messages', () => {
+    expect(expected).toHaveLength(17);
   });
 
   it('en.json carries the code defaultMessage', () => {
