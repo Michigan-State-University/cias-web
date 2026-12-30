@@ -39,7 +39,7 @@ const PhoneQuestion = ({
     body: {
       variable: { name },
     },
-    settings: { required },
+    settings: { required, preferred_time: askForPreferredTime },
     time_ranges: availableTimeRanges,
   } = question;
 
@@ -102,6 +102,7 @@ const PhoneQuestion = ({
       phone={phone}
       timezone={timezone}
       availableTimeRanges={availableTimeRanges}
+      askForPreferredTime={askForPreferredTime}
       selectedTimeRanges={timeRanges}
       forceMobileLayout={isMobilePreview}
       phoneError={phoneError}

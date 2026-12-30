@@ -13,6 +13,10 @@ export default defineMessages<QuestionTypes>({
     id: `${scope}.Question::Multiple`,
     defaultMessage: 'Multi answer',
   },
+  [QuestionTypes.RANK_ORDER]: {
+    id: `${scope}.Question::RankOrder`,
+    defaultMessage: 'Rank Order',
+  },
   [QuestionTypes.FREE_RESPONSE]: {
     id: `${scope}.Question::FreeResponse`,
     defaultMessage: 'Free Response',
@@ -92,6 +96,10 @@ export default defineMessages<QuestionTypes>({
   [QuestionTypes.SMS_QUESTION]: {
     id: `${scope}.Question::Sms`,
     defaultMessage: 'Sms Question',
+  },
+  [QuestionTypes.FILE_UPLOAD]: {
+    id: `${scope}.Question::FileUpload`,
+    defaultMessage: 'File Upload',
   },
   [QuestionTypes.SMS_INFORMATION_QUESTION]: {
     id: `${scope}.Question::SmsInformation`,

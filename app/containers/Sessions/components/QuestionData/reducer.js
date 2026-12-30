@@ -18,6 +18,8 @@ import {
   tlfbQuestion,
   ehrQuestion,
   smsQuestion,
+  rankOrderQuestion,
+  fileUploadQuestion,
 } from 'models/Session/QuestionTypes';
 
 import currencyQuestionReducer from './CurrencyQuestion/reducer';
@@ -38,6 +40,8 @@ import tlfbConfigReducer from './TlfbConfig/reducer';
 import tlfbEventsReducer from './TlfbEvents/reducer';
 import tlfbQuestionsReducer from './TlfbQuestion/reducer';
 import ehrQuestionReducer from './EhrQuestion/reducer';
+import rankOrderQuestionReducer from './RankOrderQuestion/reducer';
+import fileUploadQuestionReducer from './FileUploadQuestion/reducer';
 
 /* eslint-disable default-case, no-param-reassign, default-param-last */
 const questionDataReducer = (question, data) => {
@@ -79,6 +83,10 @@ const questionDataReducer = (question, data) => {
       return tlfbQuestionsReducer(question, data);
     case ehrQuestion.id:
       return ehrQuestionReducer(question, data);
+    case rankOrderQuestion.id:
+      return rankOrderQuestionReducer(question, data);
+    case fileUploadQuestion.id:
+      return fileUploadQuestionReducer(question, data);
     default:
       return question;
   }

@@ -58,30 +58,58 @@ describe('<PhoneQuestion />', () => {
     document.body.appendChild(modalContainer);
   });
 
-  it('Expect to not log errors in console', () => {
-    const spy = jest.spyOn(global.console, 'error');
+  const renderQuestion = (question = defaultProps.question) =>
     render(
       <Provider store={store}>
         <IntlProvider locale={DEFAULT_LOCALE} {...intlProviderConfig}>
           <MemoryRouter>
-            <PhoneQuestion {...defaultProps} />
+            <PhoneQuestion {...defaultProps} question={question} />
           </MemoryRouter>
         </IntlProvider>
       </Provider>,
     );
+
+  it('Expect to not log errors in console', () => {
+    const spy = jest.spyOn(global.console, 'error');
+    renderQuestion();
     expect(spy).not.toHaveBeenCalled();
   });
 
   it('Should render and match the snapshot', () => {
-    const { container } = render(
-      <Provider store={store}>
-        <IntlProvider locale={DEFAULT_LOCALE} {...intlProviderConfig}>
-          <MemoryRouter>
-            <PhoneQuestion {...defaultProps} />
-          </MemoryRouter>
-        </IntlProvider>
-      </Provider>,
-    );
+    const { container } = renderQuestion();
     expect(container).toMatchSnapshot();
+  });
+
+  describe('Preferred time ranges', () => {
+    const timeRanges = [{ from: 6, to: '9', label: 'early_morning' }];
+
+    const renderWithSettings = (settings) =>
+      renderQuestion({
+        ...defaultProps.question,
+        settings: { ...defaultProps.question.settings, ...settings },
+        time_ranges: timeRanges,
+      });
+
+    it('Should be asked about when the question has no such setting yet', () => {
+      const { queryByText } = renderWithSettings({});
+
+      expect(
+        queryByText('Preferred time for receiving text messages'),
+      ).toBeInTheDocument();
+    });
+
+    it('Should not be asked about when the setting is off', () => {
+      const { queryByText } = renderWithSettings({ preferred_time: false });
+
+      expect(
+        queryByText('Preferred time for receiving text messages'),
+      ).not.toBeInTheDocument();
+    });
+
+    it('Should not hide the time zone question when the setting is off', () => {
+      const { queryByText } = renderWithSettings({ preferred_time: false });
+
+      expect(queryByText('Timezone')).toBeInTheDocument();
+    });
   });
 });

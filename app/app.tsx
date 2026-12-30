@@ -98,6 +98,9 @@ if (process.env.LOGROCKET_ENV) {
     'uid',
     'test_link_token',
     'barcode',
+    'filename',
+    'description',
+    'moderation_labels',
   ];
 
   const { requestSanitizer, responseSanitizer } =

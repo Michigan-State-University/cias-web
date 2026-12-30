@@ -12,6 +12,14 @@ export const getQuestionDataByType = (
         data: [{ payload: '', value: '1' }],
       };
 
+    case QuestionTypes.RANK_ORDER:
+      return {
+        data: [
+          { payload: '', variable: { name: '' } },
+          { payload: '', variable: { name: '' } },
+        ],
+      };
+
     case QuestionTypes.MULTIPLE:
       return {
         data: [{ payload: '', variable: { name: '', value: '1' } }],

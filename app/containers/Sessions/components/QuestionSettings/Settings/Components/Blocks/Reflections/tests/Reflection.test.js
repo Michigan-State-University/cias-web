@@ -79,6 +79,43 @@ describe('<Reflection />', () => {
     expect(spy).not.toHaveBeenCalled();
   });
 
+  it('reads a rank order row as a ranked position', () => {
+    const { getByText } = testRender(
+      <Provider store={store}>
+        <Reflection
+          {...defaultProps}
+          isRankOrder
+          reflection={{
+            payload: 'Apple - 3',
+            text: [''],
+            value: '3',
+            variable: 'rank_apple',
+          }}
+        />
+      </Provider>,
+    );
+
+    expect(getByText('Apple — ranked 3rd')).toBeInTheDocument();
+  });
+
+  it('leaves another question type showing the stored payload', () => {
+    const { getByText } = testRender(
+      <Provider store={store}>
+        <Reflection
+          {...defaultProps}
+          reflection={{
+            payload: 'Apple - 3',
+            text: [''],
+            value: '3',
+            variable: 'rank_apple',
+          }}
+        />
+      </Provider>,
+    );
+
+    expect(getByText('Apple - 3')).toBeInTheDocument();
+  });
+
   it('Should render and match the snapshot', () => {
     const { container } = testRender(
       <Provider store={store}>

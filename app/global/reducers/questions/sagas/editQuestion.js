@@ -5,8 +5,8 @@ import get from 'lodash/get';
 
 import {
   gridQuestion,
-  multiQuestion,
   tlfbQuestion,
+  PER_ITEM_VARIABLE_QUESTION_TYPE_IDS,
   SUPPORTED_RA_QUESTION_TYPE_IDS,
 } from 'models/Session/QuestionTypes';
 import {
@@ -48,7 +48,7 @@ const getVariableNamesSet = (question) => {
 
   const names = [];
 
-  if (question.type === multiQuestion.id) {
+  if (PER_ITEM_VARIABLE_QUESTION_TYPE_IDS.includes(question.type)) {
     question.body.data?.forEach((item) => {
       if (item?.variable?.name) {
         names.push(item.variable.name);
@@ -101,7 +101,7 @@ const getAnswerOptionsMap = (question) => {
   if (!question?.body || !question?.type) return optionsMap;
 
   let optionsList = [];
-  if (question.type === multiQuestion.id) {
+  if (PER_ITEM_VARIABLE_QUESTION_TYPE_IDS.includes(question.type)) {
     optionsList = question.body.data || [];
   } else if (question.type === gridQuestion.id) {
     optionsList = get(question, ['body', 'data', '0', 'payload', 'rows'], []);
@@ -120,7 +120,10 @@ const getAnswerOptionsMap = (question) => {
 const isAnswerOptionWithVariableUpdate = (cachedQuestion, currentQuestion) => {
   const { type } = currentQuestion;
 
-  if (type !== multiQuestion.id && type !== gridQuestion.id) {
+  if (
+    !PER_ITEM_VARIABLE_QUESTION_TYPE_IDS.includes(type) &&
+    type !== gridQuestion.id
+  ) {
     return false;
   }
 
@@ -165,7 +168,7 @@ export const validateVariable = (question, variables, isRaSession) => {
     if (hasDuplicates(variables, name)) throw duplicateError;
   };
 
-  if (question.type === multiQuestion.id) {
+  if (PER_ITEM_VARIABLE_QUESTION_TYPE_IDS.includes(question.type)) {
     question.body.data.forEach((element) => {
       checkAgainstExisting(element.variable.name);
     });

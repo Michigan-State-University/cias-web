@@ -15,4 +15,6 @@ export enum AnswerType {
   THIRD_PARTY = 'Answer::ThirdParty',
   PHONE = 'Answer::Phone',
   EHR = 'Answer::HenryFord',
+  RANK_ORDER = 'Answer::RankOrder',
+  FILE_UPLOAD = 'Answer::FileUpload',
 }

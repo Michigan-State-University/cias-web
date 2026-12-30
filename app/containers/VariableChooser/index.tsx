@@ -46,6 +46,7 @@ export type CommonProps = {
   includeAllSessions: boolean;
   includeCurrentQuestion?: boolean;
   includeCurrentSession?: boolean;
+  includeMultipleFillSessions?: boolean;
   initialInterventionId?: string;
   initialSessionId?: string;
   isMultiIntervention: boolean;
@@ -90,6 +91,7 @@ const VariableChooser = ({
   includeAllVariables,
   includeCurrentQuestion = true,
   includeCurrentSession = true,
+  includeMultipleFillSessions = false,
   includeNonDigitVariables,
   initialInterventionId,
   initialSessionId,
@@ -237,6 +239,7 @@ const VariableChooser = ({
       includeAllVariables,
       includeCurrentQuestion,
       includeCurrentSession,
+      includeMultipleFillSessions,
       includeNonDigitVariables,
       isMultiIntervention,
       isMultiSession,
@@ -257,6 +260,7 @@ const VariableChooser = ({
       includeAllVariables,
       includeCurrentQuestion,
       includeCurrentSession,
+      includeMultipleFillSessions,
       includeNonDigitVariables,
       isMultiIntervention,
       isMultiSession,

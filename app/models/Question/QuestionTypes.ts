@@ -1,6 +1,7 @@
 export enum QuestionTypes {
   SINGLE = 'Question::Single',
   MULTIPLE = 'Question::Multiple',
+  RANK_ORDER = 'Question::RankOrder',
   FREE_RESPONSE = 'Question::FreeResponse',
   THIRD_PARTY = 'Question::ThirdParty',
   NAME = 'Question::Name',
@@ -22,6 +23,7 @@ export enum QuestionTypes {
   EHR_INITIAL = 'Question::HenryFordInitial',
   SMS_QUESTION = 'Question::Sms',
   SMS_INFORMATION_QUESTION = 'Question::SmsInformation',
+  FILE_UPLOAD = 'Question::FileUpload',
 }
 
 export const TLFB_QUESTION_TYPES = [

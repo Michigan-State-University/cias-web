@@ -28,10 +28,6 @@ const SessionView = ({ onClick }: Props) => {
   const { formatMessage } = useIntl();
   const dispatch = useDispatch();
 
-  // actions
-  const fetchSessions = (interventionId: string) =>
-    dispatch(fetchSessionsRequest(interventionId, true));
-
   // selectors
   const allSessions = useSelector<unknown, Session[]>(makeSelectSessions());
   const { sessions: sessionsLoading } = useSelector(
@@ -43,6 +39,7 @@ const SessionView = ({ onClick }: Props) => {
     currentView,
     includeAllSessions,
     includeCurrentSession,
+    includeMultipleFillSessions,
     currentSessionId,
     isMultiIntervention,
     setCurrentView,
@@ -51,13 +48,20 @@ const SessionView = ({ onClick }: Props) => {
 
   useEffect(() => {
     if (selectedInterventionId) {
-      fetchSessions(selectedInterventionId);
+      dispatch(
+        fetchSessionsRequest(
+          selectedInterventionId,
+          !includeMultipleFillSessions,
+        ),
+      );
     }
-  }, [selectedInterventionId]);
+  }, [selectedInterventionId, includeMultipleFillSessions]);
 
   const sessions = useMemo(() => {
-    const filteredSessions = allSessions?.filter(({ type }) =>
-      sessionTypesWhiteList.includes(type),
+    const filteredSessions = allSessions?.filter(
+      ({ type, multipleFill }) =>
+        sessionTypesWhiteList.includes(type) &&
+        (includeMultipleFillSessions || !multipleFill),
     );
     if (includeAllSessions) return filteredSessions;
 
@@ -74,6 +78,7 @@ const SessionView = ({ onClick }: Props) => {
     allSessions,
     includeAllSessions,
     includeCurrentSession,
+    includeMultipleFillSessions,
     sessionTypesWhiteList,
   ]);
 

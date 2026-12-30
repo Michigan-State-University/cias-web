@@ -17,6 +17,7 @@ import {
 import {
   singleQuestion,
   multiQuestion,
+  rankOrderQuestion,
   textboxQuestion,
   numberQuestion,
   gridQuestion,
@@ -35,6 +36,7 @@ import {
   tlfbQuestion,
   ehrQuestion,
   ehrInitialScreen,
+  fileUploadQuestion,
 } from 'models/Session/QuestionTypes';
 import {
   InterventionSharedTo,
@@ -45,6 +47,7 @@ import {
 import CurrencyQuestion from './CurrencyQuestion';
 import GridQuestion from './GridQuestion';
 import MultiQuestion from './MultiQuestion';
+import RankOrderQuestion from './RankOrderQuestion';
 import NumberQuestion from './NumberQuestion';
 import SingleQuestion from './SingleQuestion';
 import TextboxQuestion from './TextboxQuestion';
@@ -62,6 +65,7 @@ import TlfbEvents from './TlfbEvents';
 import TlfbQuestion from './TlfbQuestion';
 import EhrQuestion from './EhrQuestion';
 import EhrInitialScreen from './EhrInitialScreen';
+import FileUploadQuestion from './FileUploadQuestion';
 
 import { CommonQuestionProps } from './types';
 
@@ -97,6 +101,8 @@ const QuestionData = () => {
       return <SingleQuestion {...commonProps} />;
     case multiQuestion.id:
       return <MultiQuestion {...commonProps} />;
+    case rankOrderQuestion.id:
+      return <RankOrderQuestion {...commonProps} />;
     case textboxQuestion.id:
       return <TextboxQuestion {...commonProps} />;
     case phoneQuestion.id:
@@ -132,6 +138,8 @@ const QuestionData = () => {
       return <EhrQuestion {...commonProps} />;
     case ehrInitialScreen.id:
       return <EhrInitialScreen {...commonProps} />;
+    case fileUploadQuestion.id:
+      return <FileUploadQuestion {...commonProps} />;
     default:
       return null;
   }

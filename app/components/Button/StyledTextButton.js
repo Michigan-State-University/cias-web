@@ -52,6 +52,9 @@ const StyledTextButton = styled.button`
     &:focus {
       border: ${borderWidth ?? 1}px solid ${color ?? themeColors.secondary};
     }
+    &:focus:not(:focus-visible) {
+      border-color: transparent;
+    }
     `};
 `;
 

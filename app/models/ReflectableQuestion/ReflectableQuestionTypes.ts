@@ -4,4 +4,5 @@ export const ReflectableQuestionTypes = [
   QuestionTypes.SINGLE,
   QuestionTypes.MULTIPLE,
   QuestionTypes.GRID,
+  QuestionTypes.RANK_ORDER,
 ];

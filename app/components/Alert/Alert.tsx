@@ -30,6 +30,7 @@ export type Props = {
   wrap?: boolean;
   noIcon?: boolean;
   centered?: boolean;
+  role?: string;
 } & Partial<MarginProps & LayoutProps & PositioningProps>;
 
 export const Alert: FC<Props> = ({

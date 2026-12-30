@@ -18,6 +18,7 @@ import {
   EhrInitialScreenSettings,
   InformationQuestionSettings,
   MultipleQuestionSettings,
+  RankOrderQuestionSettings,
   NameQuestionSettings,
   NumberQuestionSettings,
   ParticipantReportQuestionSettings,
@@ -29,11 +30,13 @@ import {
   TlfbConfigSettings,
   TlfbEventsSettings,
   TlfbQuestionSettings,
+  FileUploadQuestionSettings,
 } from './QuestionSettings';
 import {
   QuestionBody,
   SingleQuestionBody,
   MultipleQuestionBody,
+  RankOrderQuestionBody,
   FreeResponseQuestionBody,
   ThirdPartyReportQuestionBody,
   NumberQuestionBody,
@@ -55,6 +58,7 @@ import {
   TlfbQuestionBodyWithConfig,
   EhrQuestionBody,
   EhrInitialScreenBody,
+  FileUploadQuestionBody,
 } from './QuestionBody';
 import { QuestionOriginalText } from './QuestionOriginalText';
 
@@ -101,6 +105,13 @@ export type MultipleQuestion = GenericQuestion<
   MultipleQuestionSettings
 >;
 export type MultipleQuestionDTO = CamelToSnake<MultipleQuestion>;
+
+export type RankOrderQuestion = GenericQuestion<
+  QuestionTypes.RANK_ORDER,
+  RankOrderQuestionBody,
+  RankOrderQuestionSettings
+>;
+export type RankOrderQuestionDTO = CamelToSnake<RankOrderQuestion>;
 
 export type FreeResponseQuestion = GenericQuestion<
   QuestionTypes.FREE_RESPONSE,
@@ -261,9 +272,18 @@ export type EhrInitialScreen = GenericQuestion<
 
 export type EhrInitialScreenDTO = CamelToSnake<EhrInitialScreen>;
 
+export type FileUploadQuestion = GenericQuestion<
+  QuestionTypes.FILE_UPLOAD,
+  FileUploadQuestionBody,
+  FileUploadQuestionSettings
+>;
+
+export type FileUploadQuestionDTO = CamelToSnake<FileUploadQuestion>;
+
 export type Question =
   | SingleQuestion
   | MultipleQuestion
+  | RankOrderQuestion
   | FreeResponseQuestion
   | ThirdPartyReportQuestion
   | NameQuestion
@@ -282,5 +302,6 @@ export type Question =
   | TlfbEvents
   | TlfbQuestion
   | EhrQuestion
-  | EhrInitialScreen;
+  | EhrInitialScreen
+  | FileUploadQuestion;
 export type QuestionDTO = CamelToSnake<Question>;

@@ -36,6 +36,8 @@ export interface MultipleQuestionSettings
   answerImageSize?: 'small' | 'medium' | 'large';
 }
 
+export type RankOrderQuestionSettings = MultipleQuestionSettings;
+
 export interface FreeResponseQuestionSettings
   extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {
   textLimit: number;
@@ -75,7 +77,9 @@ export interface FinishQuestionSettings
   extends QuestionBaseSettings, ShowDashboardButtonSetting {}
 
 export interface PhoneQuestionSettings
-  extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {}
+  extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {
+  preferredTime?: boolean;
+}
 
 export interface DateQuestionSettings
   extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {}
@@ -86,12 +90,16 @@ export interface ParticipantReportQuestionSettings
 export interface CurrencyQuestionSettings
   extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {}
 
-// Designs do not predict any settings to be available for TLFB screens but this is what BE returns
 export interface TlfbConfigSettings {}
 
 export interface TlfbEventsSettings extends StartAutofinishTimerSetting {}
 
 export interface TlfbQuestionSettings extends StartAutofinishTimerSetting {}
+
+export interface FileUploadQuestionSettings
+  extends QuestionBaseSettings, RequiredSetting, StartAutofinishTimerSetting {
+  showFileDescription: boolean;
+}
 
 export interface EhrQuestionSettings extends SingleQuestionSettings {}
 export interface EhrInitialScreenSettings extends QuestionBaseSettings {}
@@ -99,6 +107,7 @@ export interface EhrInitialScreenSettings extends QuestionBaseSettings {}
 export type QuestionSettings =
   | SingleQuestionSettings
   | MultipleQuestionSettings
+  | RankOrderQuestionSettings
   | FreeResponseQuestionSettings
   | ThirdPartyQuestionSettings
   | NameQuestionSettings
@@ -117,4 +126,5 @@ export type QuestionSettings =
   | TlfbEventsSettings
   | TlfbQuestionSettings
   | EhrQuestionSettings
-  | EhrInitialScreenSettings;
+  | EhrInitialScreenSettings
+  | FileUploadQuestionSettings;

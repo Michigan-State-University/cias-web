@@ -231,4 +231,33 @@ export default defineMessages({
     id: `${scope}.closeTab`,
     defaultMessage: 'Close Tab',
   },
+  moveUp: {
+    id: `${scope}.moveUp`,
+    defaultMessage: 'Move {item} up',
+  },
+  moveDown: {
+    id: `${scope}.moveDown`,
+    defaultMessage: 'Move {item} down',
+  },
+  rankPosition: {
+    id: `${scope}.rankPosition`,
+    defaultMessage: 'Position {position} of {total}: {item}',
+  },
+  rankMoved: {
+    id: `${scope}.rankMoved`,
+    defaultMessage: '{item} moved to position {position} of {total}.',
+  },
+  reorderHandle: {
+    id: `${scope}.reorderHandle`,
+    defaultMessage: 'Reorder {item}',
+  },
+  rankOrderDragInstructions: {
+    id: `${scope}.rankOrderDragInstructions`,
+    defaultMessage:
+      'Press the space bar to pick up the item. Use the up and down arrow keys to move it, then press the space bar again to drop it, or press escape to cancel.',
+  },
+  rankOrderRoleDescription: {
+    id: `${scope}.rankOrderRoleDescription`,
+    defaultMessage: 'reorder handle',
+  },
 });

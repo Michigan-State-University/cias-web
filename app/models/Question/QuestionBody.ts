@@ -3,6 +3,7 @@ import {
   DateQuestionData,
   ExternalLinkQuestionData,
   FeedbackQuestionData,
+  FileUploadQuestionData,
   FinishQuestionData,
   FreeResponseQuestionData,
   GridQuestionData,
@@ -10,6 +11,7 @@ import {
   EhrInitialScreenData,
   InformationOnlyQuestionData,
   MultipleQuestionData,
+  RankOrderQuestionData,
   NameQuestionData,
   NumberQuestionData,
   ParticipantReportQuestionData,
@@ -43,6 +45,9 @@ export type SingleQuestionBody = QuestionBodyWithVariable<SingleQuestionData>;
 
 export type MultipleQuestionBody =
   QuestionBodyWithoutVariable<MultipleQuestionData>;
+
+export type RankOrderQuestionBody =
+  QuestionBodyWithoutVariable<RankOrderQuestionData>;
 
 export type FreeResponseQuestionBody =
   QuestionBodyWithVariable<FreeResponseQuestionData>;
@@ -96,9 +101,13 @@ export type EhrQuestionBody = QuestionBodyWithVariable<EhrQuestionData>;
 export type EhrInitialScreenBody =
   QuestionBodyWithoutVariable<EhrInitialScreenData>;
 
+export type FileUploadQuestionBody =
+  QuestionBodyWithVariable<FileUploadQuestionData>;
+
 export type QuestionBody =
   | SingleQuestionBody
   | MultipleQuestionBody
+  | RankOrderQuestionBody
   | FreeResponseQuestionBody
   | ThirdPartyReportQuestionBody
   | NameQuestionBody
@@ -118,4 +127,5 @@ export type QuestionBody =
   | TlfbQuestionBody
   | TlfbEventsBodyWithConfig
   | TlfbQuestionBodyWithConfig
-  | EhrQuestionBody;
+  | EhrQuestionBody
+  | FileUploadQuestionBody;

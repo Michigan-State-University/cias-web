@@ -37,6 +37,13 @@ export interface SingleQuestionData extends QuestionPayloadData<string> {
   originalText?: string;
 }
 
+export interface RankOrderQuestionData extends QuestionPayloadData<string> {
+  id?: string;
+  variable: { name: string };
+  imageId?: string;
+  originalText?: string;
+}
+
 export interface MultipleQuestionData extends QuestionPayloadData<string> {
   id?: string;
   variable: QuestionDataVariable;
@@ -94,9 +101,12 @@ export interface EhrQuestionData extends SingleQuestionData {
 }
 export type EhrInitialScreenData = never;
 
+export interface FileUploadQuestionData extends QuestionPayloadData<string> {}
+
 export type QuestionData =
   | SingleQuestionData
   | MultipleQuestionData
+  | RankOrderQuestionData
   | FreeResponseQuestionData
   | ThirdPartyReportQuestionData
   | NameQuestionData
@@ -115,4 +125,5 @@ export type QuestionData =
   | TlfbEventsData
   | TlfbQuestionData
   | EhrQuestionData
-  | EhrInitialScreenData;
+  | EhrInitialScreenData
+  | FileUploadQuestionData;

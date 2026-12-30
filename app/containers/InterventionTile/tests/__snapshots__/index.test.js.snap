@@ -240,6 +240,10 @@ exports[`<InterventionTile /> Should render and match the snapshot 1`] = `
   border: 1px solid #B727EA;
 }
 
+.c10:focus:not(:focus-visible) {
+  border-color: transparent;
+}
+
 .c12 {
   display: -webkit-box;
   display: -webkit-flex;
