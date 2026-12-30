@@ -42,14 +42,6 @@ describe('RankOrderQuestionLayout', () => {
     expect(handle).toBeInTheDocument();
     expect(handle).toHaveAttribute('tabindex', '0');
   });
-
-  it('tells the participant how to sort without a mouse', () => {
-    renderLayout();
-
-    expect(
-      screen.getByText(/space bar and the arrow keys/i),
-    ).toBeInTheDocument();
-  });
 });
 
 describe('RankOrderQuestionLayout — move up and move down buttons', () => {

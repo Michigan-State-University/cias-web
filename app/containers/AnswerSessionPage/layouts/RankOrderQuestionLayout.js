@@ -156,8 +156,6 @@ const RankOrderQuestionLayout = ({
 
   return (
     <Column dir={dynamicElementsDirection}>
-      <Text mb={16}>{formatMessage(messages.rankOrderInstructions)}</Text>
-
       <Box
         as="ul"
         role="list"
