@@ -250,4 +250,13 @@ export default defineMessages({
     defaultMessage:
       '{item} — ranked {position, selectordinal, one {#st} two {#nd} few {#rd} other {#th}}',
   },
+  interpolate_variables: {
+    id: `${scope}.interpolate_variables`,
+    defaultMessage: 'Interpolate variables in link',
+  },
+  interpolate_variables_tooltip_text: {
+    id: `${scope}.interpolate_variables_tooltip_text`,
+    defaultMessage:
+      'Toggle on to substitute .:var:. or .:session_var.var:. placeholders in query parameter values of http/https URLs (for example, ?t=.:ra.code:.). Substituted values are sent to the external site — only reference non-PII codes. Only values made of letters, digits, underscores, or hyphens (up to 64 characters) are substituted; variables named name (including namespaced forms like .:ra.name:.) are excluded. Missing, invalid, or excluded values are replaced with an empty string.',
+  },
 });

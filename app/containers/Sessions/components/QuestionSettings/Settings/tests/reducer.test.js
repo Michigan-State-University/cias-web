@@ -121,6 +121,26 @@ describe('Settings reducer tests', () => {
     expect(resultQuestion.settings.test).toEqual(payload.data.value);
   });
 
+  it('UPDATE_QUESTION_SETTINGS initializes null or missing settings', () => {
+    const payload = {
+      type: UPDATE_QUESTION_SETTINGS,
+      data: { property: 'interpolate_variables', value: true },
+    };
+
+    const withNullSettings = { ...cloneDeep(mockQuestions[0]), settings: null };
+    const nullResult = questionSettingsReducer(withNullSettings, payload, [
+      withNullSettings,
+    ]);
+    expect(nullResult.settings).toEqual({ interpolate_variables: true });
+
+    const withoutSettings = cloneDeep(mockQuestions[0]);
+    delete withoutSettings.settings;
+    const missingResult = questionSettingsReducer(withoutSettings, payload, [
+      withoutSettings,
+    ]);
+    expect(missingResult.settings).toEqual({ interpolate_variables: true });
+  });
+
   it('UPDATE_NARRATOR_SETTINGS', () => {
     const allQuestions = cloneDeep(mockQuestions);
     const payload = {
