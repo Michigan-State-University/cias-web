@@ -88,6 +88,7 @@ export const NavigatorScripts = ({ interventionId, disabled }: Props) => {
         loading={updatingFilledNavigatorScript}
         label={formatMessage(messages.filledTemplate)}
         acceptedFormats="text/csv"
+        dataCy="navigator-script-upload"
         value={filledNavigatorScript}
         tooltipContent={labelTooltipContent}
         error={

@@ -50,6 +50,7 @@ type CommonProps = {
 
   maxSizeMap?: Map<FileFormat, number>;
   onHideTooltip?: HelpIconTooltipProps['onHide'];
+  dataCy?: string;
 };
 
 type MultipleFilesProps = CommonProps & {
@@ -82,6 +83,7 @@ export const FileUpload = ({
   disabled,
   maxSize = MAX_FILE_SIZE,
   maxSizeMap,
+  dataCy,
 }: FileUploadProps) => {
   const { formatMessage } = useIntl();
 
@@ -214,6 +216,7 @@ export const FileUpload = ({
           position: 'relative',
           pointerEvents: loading ? 'none' : 'all',
         }}
+        data-cy={dataCy}
         {...getRootProps()}
       >
         <Box display="flex" justify="center" align="center">
@@ -249,7 +252,11 @@ export const FileUpload = ({
           <input {...getInputProps()} aria-hidden="true" />
         </Box>
       </Dropzone>
-      <div role="alert" aria-atomic="true">
+      <div
+        role="alert"
+        aria-atomic="true"
+        data-cy={dataCy && `${dataCy}-error`}
+      >
         <AnimatePresence initial={false}>
           {inputError && (
             <motion.div exit={{ opacity: 0 }} key="file-upload-error-box">

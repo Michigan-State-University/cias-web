@@ -7,3 +7,8 @@ export {
 export { SessionPage } from './SessionPage';
 export { SessionMapPage } from './SessionMapPage';
 export { ParticipantInviterPage } from './ParticipantInviterPage';
+export {
+  NavigatorSettingsPage,
+  navigatorScriptCsv,
+  NAVIGATOR_SCRIPT_HEADER_ROW,
+} from './NavigatorSettingsPage';
