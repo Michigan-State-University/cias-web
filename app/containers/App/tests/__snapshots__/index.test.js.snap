@@ -164,7 +164,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   color: unset;
 }
 
-.c46 {
+.c48 {
   width: auto;
   height: auto;
   display: block;
@@ -185,7 +185,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   color: unset;
 }
 
-.c47 {
+.c49 {
   width: auto;
   height: auto;
   display: block;
@@ -198,7 +198,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   color: unset;
 }
 
-.c49 {
+.c51 {
   width: auto;
   height: auto;
   display: block;
@@ -216,7 +216,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   color: unset;
 }
 
-.c58 {
+.c63 {
   width: auto;
   height: auto;
   display: block;
@@ -328,6 +328,13 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   width: 100%;
 }
 
+.c46 {
+  font-family: DM Sans;
+  font-size: 13px;
+  line-height: 130%;
+  color: #2F3850;
+}
+
 .c23 {
   margin: 0;
   font-family: DM Sans;
@@ -346,6 +353,18 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   padding-top: 20px;
   margin-top: 20px;
   border-top: 1px solid #D5DEEA;
+}
+
+.c47 {
+  -webkit-clip: rect(0 0 0 0);
+  clip: rect(0 0 0 0);
+  -webkit-clip-path: inset(100%);
+  clip-path: inset(100%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
 }
 
 .c33 {
@@ -378,7 +397,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   animation: hAjVGa 1.2s linear infinite;
 }
 
-.c56 {
+.c58 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -396,7 +415,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   height: 50px;
 }
 
-.c56:after {
+.c58:after {
   content: ' ';
   display: block;
   width: 33.33333333333333px;
@@ -408,7 +427,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   animation: hAjVGa 1.2s linear infinite;
 }
 
-.c50 {
+.c52 {
   outline: none;
   border: none;
   background: transparent;
@@ -503,7 +522,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   top: 10px;
 }
 
-.c55 {
+.c57 {
   width: 100%;
   height: 100%;
   display: -webkit-box;
@@ -736,7 +755,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   width: 100%;
 }
 
-.c48 {
+.c50 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -750,14 +769,14 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   padding-right: 8px;
 }
 
-.c54 {
+.c56 {
   width: 100%;
   margin: 8px 0 0;
   border: none;
   border-top: 1px solid #E9F1FB;
 }
 
-.c57 {
+.c60 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -766,11 +785,8 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   -webkit-box-align: center;
   -ms-flex-align: center;
   align-items: center;
-  -webkit-box-pack: justify;
-  -webkit-justify-content: space-between;
-  -ms-flex-pack: justify;
-  justify-content: space-between;
   gap: 8px;
+  cursor: pointer;
   margin: 16px 0 4px;
   padding: 4px 10px;
   border-radius: 5px;
@@ -783,7 +799,55 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   letter-spacing: 0.4px;
 }
 
-.c51 {
+.c60:hover {
+  background-color: #EAF1FA;
+}
+
+.c60:focus-visible {
+  outline: 2px solid #B727EA;
+  outline-offset: 2px;
+}
+
+.c59 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-flex-direction: column;
+  -ms-flex-direction: column;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.c61 {
+  display: -webkit-box;
+  display: -webkit-flex;
+  display: -ms-flexbox;
+  display: flex;
+  -webkit-align-items: center;
+  -webkit-box-align: center;
+  -ms-flex-align: center;
+  align-items: center;
+  -webkit-box-pack: center;
+  -webkit-justify-content: center;
+  -ms-flex-pack: center;
+  justify-content: center;
+  width: 16px;
+  -webkit-flex-shrink: 0;
+  -ms-flex-negative: 0;
+  flex-shrink: 0;
+}
+
+.c62 {
+  -webkit-flex: 1;
+  -ms-flex: 1;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.c53 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -807,16 +871,16 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   font-weight: bold;
 }
 
-.c51:hover {
+.c53:hover {
   background-color: #EAF1FA;
 }
 
-.c51:focus-visible {
+.c53:focus-visible {
   outline: 2px solid #B727EA;
   outline-offset: 2px;
 }
 
-.c53 {
+.c55 {
   display: -webkit-box;
   display: -webkit-flex;
   display: -ms-flexbox;
@@ -840,16 +904,16 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
   font-weight: normal;
 }
 
-.c53:hover {
+.c55:hover {
   background-color: #EAF1FA;
 }
 
-.c53:focus-visible {
+.c55:focus-visible {
   outline: 2px solid #B727EA;
   outline-offset: 2px;
 }
 
-.c52 {
+.c54 {
   -webkit-flex: 1;
   -ms-flex: 1;
   flex: 1;
@@ -1282,27 +1346,31 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
                 style="display: table; clear: both;"
               />
             </div>
+            <p
+              class="c46 c47"
+              role="status"
+            />
             <div
-              class="c46"
+              class="c48"
               direction="row"
               display="flex"
               overflow="hidden"
             >
               <div
-                class="c47"
+                class="c49"
                 width="240"
               >
                 <div
                   aria-label="Folders"
-                  class="c48"
+                  class="c50"
                   role="region"
                 >
                   <div
-                    class="c49"
+                    class="c51"
                     display="flex"
                   >
                     <button
-                      class="c50"
+                      class="c52"
                       data-cy="create-personal-folder-button"
                       font-weight="bold"
                     >
@@ -1311,7 +1379,7 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
                   </div>
                   <div
                     aria-current="true"
-                    class="c51"
+                    class="c53"
                     data-cy="folder-view-all"
                     role="button"
                     tabindex="0"
@@ -1332,14 +1400,14 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
                       />
                     </svg>
                     <span
-                      class="c52"
+                      class="c54"
                     >
                       All
                     </span>
                   </div>
                   <div
                     aria-current="false"
-                    class="c53"
+                    class="c55"
                     data-cy="folder-view-unfiled"
                     role="button"
                     tabindex="0"
@@ -1360,36 +1428,65 @@ exports[`<AnswerSessionPage /> Should render and match the snapshot 1`] = `
                       />
                     </svg>
                     <span
-                      class="c52"
+                      class="c54"
                     >
                       Unfiled
                     </span>
                   </div>
                   <hr
-                    class="c54"
+                    class="c56"
                     data-cy="folder-views-divider"
                   />
                   <div
-                    class="c55"
+                    class="c57"
                     data-testid="inline-loader"
                   >
                     <div
-                      class="c56"
+                      class="c58"
                       color="#B727EA"
                       size="50"
                       width="6"
                     />
                   </div>
                   <div
-                    class="c57"
-                    data-cy="folder-root-personal"
+                    class="c59"
                   >
-                    My folders
+                    <div
+                      aria-expanded="false"
+                      aria-label="Expand section My folders"
+                      class="c60"
+                      data-cy="folder-root-personal"
+                      role="button"
+                      tabindex="0"
+                    >
+                      <span
+                        class="c61"
+                      >
+                        <svg
+                          fill="currentColor"
+                          height="10"
+                          stroke="currentColor"
+                          stroke-width="0"
+                          viewBox="0 0 320 512"
+                          width="10"
+                          xmlns="http://www.w3.org/2000/svg"
+                        >
+                          <path
+                            d="M310.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-192 192c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L242.7 256 73.4 86.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l192 192z"
+                          />
+                        </svg>
+                      </span>
+                      <span
+                        class="c62"
+                      >
+                        My folders
+                      </span>
+                    </div>
                   </div>
                 </div>
               </div>
               <div
-                class="c58"
+                class="c63"
                 data-cy="interventions-list"
                 data-loading="true"
               >
