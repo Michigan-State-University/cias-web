@@ -75,7 +75,13 @@ const UrlQuestion = ({
           }
           stretchContent
         >
-          <UrlPreview link={payload} showError />
+          <UrlPreview
+            link={payload}
+            showError
+            stripQueryForPreview={
+              selectedQuestion.settings?.interpolate_variables === true
+            }
+          />
         </IconTooltip>
       )}
     </Column>

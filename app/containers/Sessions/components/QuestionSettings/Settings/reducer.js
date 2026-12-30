@@ -43,6 +43,7 @@ const questionSettingsReducer = (question, { type, data }, allQuestions) =>
       case UPDATE_QUESTION_SETTINGS: {
         const { property, value } = data;
 
+        draft.settings = draft.settings || {};
         draft.settings[property] = value;
 
         // Handle none_of_above answer data when the setting changes
