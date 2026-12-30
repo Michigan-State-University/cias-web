@@ -89,7 +89,7 @@
     "@sentry/react": "10.30.0",
     "@types/dompurify": "3.2.0",
     "@zxing/library": "^0.21.3",
-    "axios": "^1.20.0",
+    "axios": "^1.23.0",
     "axios-retry": "^4.5.0",
     "byte-size": "8.1.1",
     "chalk": "2.4.2",
