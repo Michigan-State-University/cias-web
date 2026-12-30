@@ -7,6 +7,11 @@
 import React from 'react';
 import { render, fireEvent, act } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
+import {
+  BarcodeFormat,
+  BrowserMultiFormatReader,
+  DecodeHintType,
+} from '@zxing/library';
 import { DEFAULT_LOCALE } from 'i18n';
 
 import AztecQRScanner from '../index';
@@ -293,6 +298,19 @@ describe('<AztecQRScanner />', () => {
     expect(
       getByText(messages.cameraPermissionError.defaultMessage),
     ).toHaveAttribute('role', 'alert');
+  });
+
+  it('looks only for Aztec codes', () => {
+    const { getByText, getByTestId } = renderScanner();
+
+    startCamera(getByText);
+    emitStreamReady(getByTestId);
+
+    expect(BrowserMultiFormatReader).toHaveBeenCalledTimes(1);
+    const [hints] = (BrowserMultiFormatReader as jest.Mock).mock.calls[0];
+    expect(hints.get(DecodeHintType.POSSIBLE_FORMATS)).toEqual([
+      BarcodeFormat.AZTEC,
+    ]);
   });
 
   it('cannot be started while disabled', () => {

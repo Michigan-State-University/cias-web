@@ -1,6 +1,6 @@
 /**
  *
- * Tests for HenryFordInitialScreen (QR code path, CIAS-4006/4007/4008)
+ * Tests for EhrInitialScreen (QR code path, CIAS-4006/4007/4008)
  *
  */
 
@@ -14,10 +14,11 @@ import { expectSaga } from 'redux-saga-test-plan';
 import * as matchers from 'redux-saga-test-plan/matchers';
 import { throwError } from 'redux-saga-test-plan/providers';
 import { DEFAULT_LOCALE } from 'i18n';
+import { useTestEnv } from 'utils/testUtils/env';
 
 import AnswerSessionPageReducer, { initialState } from '../../reducer';
 import {
-  setHfhsPatientDetailAnonymized,
+  setEhrPatientDetailAnonymized,
   verifyPatientDataError,
   verifyPatientDataRequest,
   verifyQRCodeError,
@@ -31,7 +32,7 @@ import {
 import { verifyQRCode } from '../../saga';
 import answerSessionPageMessages from '../../messages';
 import layoutMessages from '../../layouts/messages';
-import HenryFordInitialScreen from '../HenryFordInitialScreen';
+import EhrInitialScreen from '../EhrInitialScreen';
 
 jest.mock('components/AztecQRScanner/Loadable', () => {
   // eslint-disable-next-line global-require
@@ -91,7 +92,7 @@ const renderScreen = (props: Record<string, any> = {}) => {
   const utils = render(
     <Provider store={store}>
       <IntlProvider locale={DEFAULT_LOCALE}>
-        <HenryFordInitialScreen
+        <EhrInitialScreen
           {...({
             isMobilePreview: false,
             isPreview: false,
@@ -118,7 +119,7 @@ const openTab = (label: string) => fireEvent.click(screen.getByText(label));
 const scanAndConfirmScreen = (dispatchToStore: (action: any) => void): void => {
   openTab(SCAN_QR_CODE);
   fireEvent.click(screen.getByTestId('mock-scan'));
-  dispatchToStore(setHfhsPatientDetailAnonymized(anonymizedPatient));
+  dispatchToStore(setEhrPatientDetailAnonymized(anonymizedPatient));
   dispatchToStore(verifyQRCodeSuccess());
 };
 
@@ -133,7 +134,9 @@ const clickConfirmContinue = () => {
   fireEvent.click(continueButton);
 };
 
-describe('<HenryFordInitialScreen /> QR code path', () => {
+describe('<EhrInitialScreen /> QR code path', () => {
+  useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
+
   it('sends the scanned label for verification', () => {
     const { dispatched } = renderScreen();
 
@@ -275,7 +278,7 @@ describe('<HenryFordInitialScreen /> QR code path', () => {
     unmount();
 
     expect(
-      (store.getState() as any).AnswerSessionPage.hfhsPatientDetailAnonymized,
+      (store.getState() as any).AnswerSessionPage.ehrPatientDetailAnonymized,
     ).toBeNull();
   });
 
@@ -306,10 +309,10 @@ describe('AnswerSessionPage reducer – QR code', () => {
 
     const cleared = AnswerSessionPageReducer(
       withError,
-      setHfhsPatientDetailAnonymized(null),
+      setEhrPatientDetailAnonymized(null),
     );
     expect(cleared.verifyQRCodeError).toBeNull();
-    expect(cleared.hfhsPatientDetailAnonymized).toBeNull();
+    expect(cleared.ehrPatientDetailAnonymized).toBeNull();
   });
 });
 
@@ -319,36 +322,39 @@ describe('verifyQRCode saga', () => {
   const saga = verifyQRCode as (...args: any[]) => any;
   const userSession = { id: 'user-session-1', sessionId: 'session-1' };
 
-  it('posts the label and stores the anonymized record', () => {
-    const response = {
-      data: {
+  it.each(['hfhs_patient_detail_anonymized', 'ehr_patient_detail_anonymized'])(
+    'posts the label and stores a %s record',
+    (type) => {
+      const response = {
         data: {
-          id: anonymizedPatient.id,
-          type: 'hfhs_patient_detail_anonymized',
-          attributes: {
-            first_name: 'Jo**',
-            last_name: 'Do**',
-            dob: '1980',
-            phone_number: '***-***-1234',
-            mrn: '****5678',
+          data: {
+            id: anonymizedPatient.id,
+            type,
+            attributes: {
+              first_name: 'Jo**',
+              last_name: 'Do**',
+              dob: '1980',
+              phone_number: '***-***-1234',
+              mrn: '****5678',
+            },
           },
         },
-      },
-    };
+      };
 
-    return expectSaga(saga, action)
-      .provide([
-        [matchers.select.like({}), userSession],
-        [matchers.call.fn(axios.post), response],
-      ])
-      .call(axios.post, '/v1/henry_ford/verify_by_code', {
-        hfhs_patient_data: { barcode: '<PtID>Z394</PtID>' },
-        session_id: 'session-1',
-      })
-      .put(setHfhsPatientDetailAnonymized(anonymizedPatient))
-      .put(verifyQRCodeSuccess())
-      .run();
-  });
+      return expectSaga(saga, action)
+        .provide([
+          [matchers.select.like({}), userSession],
+          [matchers.call.fn(axios.post), response],
+        ])
+        .call(axios.post, '/v1/ehr/verify_by_code', {
+          ehr_patient_data: { barcode: '<PtID>Z394</PtID>' },
+          session_id: 'session-1',
+        })
+        .put(setEhrPatientDetailAnonymized(anonymizedPatient))
+        .put(verifyQRCodeSuccess())
+        .run();
+    },
+  );
 
   it('reports a failed verification', () => {
     const error = new Error('422');

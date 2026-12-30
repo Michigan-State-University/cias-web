@@ -13,6 +13,7 @@ import PdfRedIcon from 'assets/svg/pdf-red.svg';
 import PdfGreyIcon from 'assets/svg/pdf-grey.svg';
 import download from 'assets/svg/download.svg';
 import { colors, themeColors, boxShadows } from 'theme';
+import { getEhrSiteName } from 'utils/env';
 
 import messages from './messages';
 import { DownloadRow, StyledBox } from './styled';
@@ -48,7 +49,11 @@ export function ReportTile({
         </Col>
         <Col>
           <Row align="center">
-            <Text>{formatMessage(messages[reportFor])}</Text>
+            <Text>
+              {formatMessage(messages[reportFor], {
+                siteName: getEhrSiteName(),
+              })}
+            </Text>
           </Row>
         </Col>
         <Col>

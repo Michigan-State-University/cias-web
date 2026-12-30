@@ -7,8 +7,8 @@ import {
   FinishQuestionData,
   FreeResponseQuestionData,
   GridQuestionData,
-  HenryFordQuestionData,
-  HenryFordInitialScreenData,
+  EhrQuestionData,
+  EhrInitialScreenData,
   InformationOnlyQuestionData,
   MultipleQuestionData,
   RankOrderQuestionData,
@@ -97,10 +97,9 @@ export type TlfbQuestionBody = QuestionBodyWithoutVariable<TlfbQuestionData>;
 export type TlfbQuestionBodyWithConfig =
   QuestionBodyWithoutVariable<TlfbQuestionData> & { config: TlfbConfigBody };
 
-export type HenryFordQuestionBody =
-  QuestionBodyWithVariable<HenryFordQuestionData>;
-export type HenryFordInitialScreenBody =
-  QuestionBodyWithoutVariable<HenryFordInitialScreenData>;
+export type EhrQuestionBody = QuestionBodyWithVariable<EhrQuestionData>;
+export type EhrInitialScreenBody =
+  QuestionBodyWithoutVariable<EhrInitialScreenData>;
 
 export type FileUploadQuestionBody =
   QuestionBodyWithVariable<FileUploadQuestionData>;
@@ -128,5 +127,5 @@ export type QuestionBody =
   | TlfbQuestionBody
   | TlfbEventsBodyWithConfig
   | TlfbQuestionBodyWithConfig
-  | HenryFordQuestionBody
+  | EhrQuestionBody
   | FileUploadQuestionBody;

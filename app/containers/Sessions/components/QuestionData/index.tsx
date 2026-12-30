@@ -34,8 +34,8 @@ import {
   tlfbConfig,
   tlfbEvents,
   tlfbQuestion,
-  henryFordQuestion,
-  henryFordInitialScreen,
+  ehrQuestion,
+  ehrInitialScreen,
   fileUploadQuestion,
 } from 'models/Session/QuestionTypes';
 import {
@@ -63,8 +63,8 @@ import FinishScreen from './FinishScreen';
 import TlfbConfig from './TlfbConfig';
 import TlfbEvents from './TlfbEvents';
 import TlfbQuestion from './TlfbQuestion';
-import HenryFordQuestion from './HenryFordQuestion';
-import HenryFordInitialScreen from './HenryFordInitialScreen';
+import EhrQuestion from './EhrQuestion';
+import EhrInitialScreen from './EhrInitialScreen';
 import FileUploadQuestion from './FileUploadQuestion';
 
 import { CommonQuestionProps } from './types';
@@ -134,10 +134,10 @@ const QuestionData = () => {
       return <TlfbEvents {...commonProps} />;
     case tlfbQuestion.id:
       return <TlfbQuestion {...commonProps} />;
-    case henryFordQuestion.id:
-      return <HenryFordQuestion {...commonProps} />;
-    case henryFordInitialScreen.id:
-      return <HenryFordInitialScreen {...commonProps} />;
+    case ehrQuestion.id:
+      return <EhrQuestion {...commonProps} />;
+    case ehrInitialScreen.id:
+      return <EhrInitialScreen {...commonProps} />;
     case fileUploadQuestion.id:
       return <FileUploadQuestion {...commonProps} />;
     default:

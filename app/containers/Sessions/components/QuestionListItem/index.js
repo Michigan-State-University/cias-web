@@ -16,6 +16,7 @@ import Row from 'components/Row';
 import CopyModal from 'components/CopyModal';
 import questionTypesMessages from 'global/i18n/questionTypesMessages';
 import { colors, themeColors } from 'theme';
+import { getEhrSiteName } from 'utils/env';
 import { getNarratorPositionWhenQuestionIsChanged } from 'utils/getNarratorPosition';
 import { hasObjectProperty } from 'utils/hasObjectProperty';
 import { htmlToPlainText } from 'utils/htmlToPlainText';
@@ -99,7 +100,7 @@ const QuestionListItem = ({
   const { type, subtitle, id, body, question_group_id: groupId } = question;
   const isSelected = selectedQuestionIndex === id;
 
-  const isHFInitialScreen = type === QuestionTypesEnum.HENRY_FORD_INITIAL;
+  const isEhrInitialScreen = type === QuestionTypesEnum.EHR_INITIAL;
 
   const isManageableScreen = useMemo(
     () => !NON_MANAGEABLE_SCREENS.includes(type),
@@ -248,10 +249,11 @@ const QuestionListItem = ({
         description={formatMessage(messages.deleteModalTitle)}
         content={formatMessage(
           messages[
-            isHFInitialScreen
-              ? 'deleteHFInitialScreenModalContent'
+            isEhrInitialScreen
+              ? 'deleteEhrInitialScreenModalContent'
               : 'deleteModalContent'
           ],
+          { siteName: getEhrSiteName() },
         )}
         confirmAction={handleDelete}
         confirmationButtonText={formatMessage(messages.confirmDeletingScreen)}
@@ -321,7 +323,9 @@ const QuestionListItem = ({
                     mr="5px"
                   />
                   <Comment fontWeight="bold">
-                    {formatMessage(questionTypesMessages[type])}
+                    {formatMessage(questionTypesMessages[type], {
+                      siteName: getEhrSiteName(),
+                    })}
                   </Comment>
                 </Box>
               </Row>

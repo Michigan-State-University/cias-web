@@ -1,6 +1,6 @@
 import { defineMessages } from 'react-intl';
 
-import { PhoneType } from 'models/HfhsPatient';
+import { PhoneType } from 'models/EhrPatient';
 
 export const scope = 'app.global.PhoneTypes';
 

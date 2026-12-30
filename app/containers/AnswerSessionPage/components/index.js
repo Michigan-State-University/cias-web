@@ -20,8 +20,8 @@ import {
   participantReport,
   tlfbEvents,
   tlfbQuestion,
-  henryFordQuestion,
-  henryFordInitialScreen,
+  ehrQuestion,
+  ehrInitialScreen,
   rankOrderQuestion,
   fileUploadQuestion,
 } from 'models/Session/QuestionTypes';
@@ -44,8 +44,8 @@ import NameQuestion from './NameQuestion';
 import ThirdPartyQuestion from './ThirdPartyQuestion';
 import TlfbEvents from './TlfbEvents';
 import TlfbQuestion from './TlfbQuestion';
-import HenryFordQuestion from './HenryFordQuestion';
-import HenryFordInitialScreen from './HenryFordInitialScreen';
+import EhrQuestion from './EhrQuestion';
+import EhrInitialScreen from './EhrInitialScreen';
 import RankOrderQuestion from './RankOrderQuestion';
 import FileUploadQuestion from './FileUploadQuestion';
 
@@ -90,10 +90,10 @@ export const renderQuestionByType = (question, sharedProps) => {
       return <TlfbEvents question={question} {...sharedProps} />;
     case tlfbQuestion.id:
       return <TlfbQuestion question={question} {...sharedProps} />;
-    case henryFordQuestion.id:
-      return <HenryFordQuestion question={question} {...sharedProps} />;
-    case henryFordInitialScreen.id:
-      return <HenryFordInitialScreen question={question} {...sharedProps} />;
+    case ehrQuestion.id:
+      return <EhrQuestion question={question} {...sharedProps} />;
+    case ehrInitialScreen.id:
+      return <EhrInitialScreen question={question} {...sharedProps} />;
     case rankOrderQuestion.id:
       return <RankOrderQuestion question={question} {...sharedProps} />;
     case fileUploadQuestion.id:

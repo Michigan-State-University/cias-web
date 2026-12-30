@@ -1,5 +1,5 @@
 /**
- * Continue paths of HenryFordInitialScreen:
+ * Continue paths of EhrInitialScreen:
  * - a participant already verified by QR code (every provided_* value is null)
  *   can continue past the read-only manual form, with no null input values;
  * - an earlier verify error is not shown while a new confirm Continue is in flight;
@@ -18,20 +18,21 @@ import {
 } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { DEFAULT_LOCALE } from 'i18n';
+import { useTestEnv } from 'utils/testUtils/env';
 
 import validatorsMessages from 'global/i18n/validatorsMessages';
 
 import AnswerSessionPageReducer from 'containers/AnswerSessionPage/reducer';
 import {
-  setHfhsPatientDetail,
-  setHfhsPatientDetailAnonymized,
+  setEhrPatientDetail,
+  setEhrPatientDetailAnonymized,
   verifyPatientDataError,
   verifyQRCodeSuccess,
 } from 'containers/AnswerSessionPage/actions';
 import { VERIFY_PATIENT_DATA_REQUEST } from 'containers/AnswerSessionPage/constants';
 import answerSessionPageMessages from 'containers/AnswerSessionPage/messages';
 import layoutMessages from 'containers/AnswerSessionPage/layouts/messages';
-import HenryFordInitialScreen from 'containers/AnswerSessionPage/components/HenryFordInitialScreen';
+import EhrInitialScreen from 'containers/AnswerSessionPage/components/EhrInitialScreen';
 
 jest.mock('components/AztecQRScanner/Loadable', () => {
   // eslint-disable-next-line global-require
@@ -64,7 +65,7 @@ const anonymizedPatient = {
   mrn: '****5678',
 };
 
-// What the API (cias-api #414) sends as `hfhs_patient_detail` for a
+// What the API (cias-api #414) sends as `ehr_patient_detail` for a
 // participant matched through the QR code: V1::HfhsPatientDetailSerializer
 // reads only provided_*, which the barcode path never sets.
 const qrVerifiedPatientDetail = {
@@ -103,7 +104,7 @@ const renderScreen = (
   const utils = render(
     <Provider store={store}>
       <IntlProvider locale={DEFAULT_LOCALE}>
-        <HenryFordInitialScreen
+        <EhrInitialScreen
           {...({
             isMobilePreview: false,
             isPreview: false,
@@ -130,7 +131,7 @@ const openTab = (label: string) => fireEvent.click(screen.getByText(label));
 const scanAndConfirmScreen = (dispatchToStore: (action: any) => void) => {
   openTab(SCAN_QR_CODE);
   fireEvent.click(screen.getByTestId('mock-scan'));
-  dispatchToStore(setHfhsPatientDetailAnonymized(anonymizedPatient));
+  dispatchToStore(setEhrPatientDetailAnonymized(anonymizedPatient));
   dispatchToStore(verifyQRCodeSuccess());
 };
 
@@ -146,14 +147,16 @@ const confirmContinueButton = () => {
 const manualContinueButton = (container: HTMLElement) =>
   container.querySelector('[data-cy="continue-button"]') as HTMLButtonElement;
 
-describe('<HenryFordInitialScreen /> Continue', () => {
+describe('<EhrInitialScreen /> Continue', () => {
+  useTestEnv('EHR_BARCODE_SCAN_FEATURE_ENABLED', '1');
+
   it('lets a participant verified by QR code continue past the read-only form', async () => {
     const consoleError = jest
       .spyOn(console, 'error')
       .mockImplementation(() => {});
     try {
       const { container, saveAnswer, dispatched } = renderScreen({}, [
-        setHfhsPatientDetail(qrVerifiedPatientDetail),
+        setEhrPatientDetail(qrVerifiedPatientDetail),
       ]);
 
       fireEvent.click(manualContinueButton(container));

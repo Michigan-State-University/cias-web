@@ -57,7 +57,7 @@ export interface GridAnswerData extends VariableAnswerData<string> {
   };
 }
 
-export interface HenryFordQuestionAnswerData extends IndexedVariableAnswerData<string> {
+export interface EhrQuestionAnswerData extends IndexedVariableAnswerData<string> {
   hfhValue: string;
 }
 
@@ -66,7 +66,7 @@ export type AnswerDataType =
   | IndexedVariableAnswerData
   | ThirdPartyReportAnswerData
   | GridAnswerData
-  | HenryFordQuestionAnswerData;
+  | EhrQuestionAnswerData;
 
 export interface AnswerBody<T extends AnswerDataType = AnswerDataType> {
   data: T[];
@@ -155,9 +155,9 @@ export type PhoneAnswer = GenericAnswer<
   VariableAnswerData<PhoneAnswerValue | ''>
 >;
 
-export type HenryFordQuestionAnswer = GenericAnswer<
-  AnswerType.HENRY_FORD,
-  HenryFordQuestionAnswerData
+export type EhrQuestionAnswer = GenericAnswer<
+  AnswerType.EHR,
+  EhrQuestionAnswerData
 >;
 
 export type RankOrderAnswer = GenericAnswer<
@@ -186,6 +186,6 @@ export type Answer =
   | ParticipantReportAnswer
   | ThirdPartyReportAnswer
   | PhoneAnswer
-  | HenryFordQuestionAnswer
+  | EhrQuestionAnswer
   | RankOrderAnswer
   | FileUploadAnswer;

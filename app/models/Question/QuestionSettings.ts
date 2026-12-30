@@ -101,8 +101,8 @@ export interface FileUploadQuestionSettings
   showFileDescription: boolean;
 }
 
-export interface HenryFordQuestionSettings extends SingleQuestionSettings {}
-export interface HenryFordInitialScreenSettings extends QuestionBaseSettings {}
+export interface EhrQuestionSettings extends SingleQuestionSettings {}
+export interface EhrInitialScreenSettings extends QuestionBaseSettings {}
 
 export type QuestionSettings =
   | SingleQuestionSettings
@@ -125,6 +125,6 @@ export type QuestionSettings =
   | TlfbConfigSettings
   | TlfbEventsSettings
   | TlfbQuestionSettings
-  | HenryFordQuestionSettings
-  | HenryFordInitialScreenSettings
+  | EhrQuestionSettings
+  | EhrInitialScreenSettings
   | FileUploadQuestionSettings;

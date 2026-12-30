@@ -50,4 +50,44 @@ describe('<ReportsFilter />', () => {
     );
     expect(firstChild).toMatchSnapshot();
   });
+
+  describe('EHR site filter', () => {
+    const originalSiteName = process.env.EHR_SITE_NAME;
+
+    afterEach(() => {
+      if (originalSiteName === undefined) delete process.env.EHR_SITE_NAME;
+      else process.env.EHR_SITE_NAME = originalSiteName;
+    });
+
+    const renderWithEhrAccess = () =>
+      render(
+        <MemoryRouter>
+          <IntlProvider locale={DEFAULT_LOCALE}>
+            <ReportsFilter
+              {...defaultProps}
+              filterOptions={filterOptions(true)}
+              changeFilter={jest.fn()}
+            />
+          </IntlProvider>
+        </MemoryRouter>,
+      );
+
+    it('names the configured site', () => {
+      process.env.EHR_SITE_NAME = 'HealthPartners';
+
+      const { getByText, queryByText } = renderWithEhrAccess();
+
+      expect(getByText('HealthPartners')).toBeInTheDocument();
+      expect(queryByText(/Henry Ford/)).toBeNull();
+    });
+
+    it('uses the generic name when EHR_SITE_NAME is unset', () => {
+      delete process.env.EHR_SITE_NAME;
+
+      const { getByText, queryByText } = renderWithEhrAccess();
+
+      expect(getByText('EHR')).toBeInTheDocument();
+      expect(queryByText(/Henry Ford/)).toBeNull();
+    });
+  });
 });

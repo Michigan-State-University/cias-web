@@ -13,12 +13,12 @@ export default defineMessages({
   },
   scanningInProgress: {
     id: `${scope}.scanningInProgress`,
-    defaultMessage: 'Position the Aztec code within the camera frame',
+    defaultMessage: 'Position the code within the camera frame',
   },
   cameraPermissionError: {
     id: `${scope}.cameraPermissionError`,
     defaultMessage:
-      'Camera access is required to scan QR codes. Please enable camera permissions in your browser settings.',
+      'Camera access is required to scan codes. Please enable camera permissions in your browser settings.',
   },
   cameraNotFoundError: {
     id: `${scope}.cameraNotFoundError`,

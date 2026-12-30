@@ -14,8 +14,8 @@ import {
   FinishQuestionSettings,
   FreeResponseQuestionSettings,
   GridQuestionSettings,
-  HenryFordQuestionSettings,
-  HenryFordInitialScreenSettings,
+  EhrQuestionSettings,
+  EhrInitialScreenSettings,
   InformationQuestionSettings,
   MultipleQuestionSettings,
   RankOrderQuestionSettings,
@@ -56,8 +56,8 @@ import {
   TlfbQuestionBody,
   TlfbEventsBodyWithConfig,
   TlfbQuestionBodyWithConfig,
-  HenryFordQuestionBody,
-  HenryFordInitialScreenBody,
+  EhrQuestionBody,
+  EhrInitialScreenBody,
   FileUploadQuestionBody,
 } from './QuestionBody';
 import { QuestionOriginalText } from './QuestionOriginalText';
@@ -258,19 +258,19 @@ export type TlfbQuestionWithConfig = GenericQuestion<
 
 export type TlfbQuestionWithConfigDTO = CamelToSnake<TlfbQuestionWithConfig>;
 
-export type HenryFordQuestion = GenericQuestion<
-  QuestionTypes.HENRY_FORD_QUESTION,
-  HenryFordQuestionBody,
-  HenryFordQuestionSettings
+export type EhrQuestion = GenericQuestion<
+  QuestionTypes.EHR_QUESTION,
+  EhrQuestionBody,
+  EhrQuestionSettings
 >;
-export type HenryFordQuestionDTO = CamelToSnake<HenryFordQuestion>;
-export type HenryFordInitialScreen = GenericQuestion<
-  QuestionTypes.HENRY_FORD_INITIAL,
-  HenryFordInitialScreenBody,
-  HenryFordInitialScreenSettings
+export type EhrQuestionDTO = CamelToSnake<EhrQuestion>;
+export type EhrInitialScreen = GenericQuestion<
+  QuestionTypes.EHR_INITIAL,
+  EhrInitialScreenBody,
+  EhrInitialScreenSettings
 >;
 
-export type HenryFordInitialScreenDTO = CamelToSnake<HenryFordInitialScreen>;
+export type EhrInitialScreenDTO = CamelToSnake<EhrInitialScreen>;
 
 export type FileUploadQuestion = GenericQuestion<
   QuestionTypes.FILE_UPLOAD,
@@ -301,7 +301,7 @@ export type Question =
   | TlfbConfig
   | TlfbEvents
   | TlfbQuestion
-  | HenryFordQuestion
-  | HenryFordInitialScreen
+  | EhrQuestion
+  | EhrInitialScreen
   | FileUploadQuestion;
 export type QuestionDTO = CamelToSnake<Question>;

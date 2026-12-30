@@ -8,7 +8,7 @@ import { jsonApiToArray } from 'utils/jsonApiMapper';
 
 import { SelectOption } from 'components/Select/types';
 
-import { ModalUIData } from './types';
+import { ModalUIData, ThirdPartyToolsAccessFormValues } from './types';
 import messages from './messages';
 
 export const getTestsLeft = (
@@ -70,11 +70,22 @@ export const clinicLocationsOptionsFormatter = ({
   label: name,
 });
 
+// Only a flag the admin changed is sent: a false one makes the API delete the EHR Initial Screens.
+export const mapFormValuesToIntervention = (
+  { ehrAccess, ...otherValues }: ThirdPartyToolsAccessFormValues,
+  savedEhrAccess: Nullable<boolean>,
+): Partial<Intervention> => ({
+  ...otherValues,
+  ...(typeof ehrAccess === 'boolean' && ehrAccess !== savedEhrAccess
+    ? { ehrAccess }
+    : {}),
+});
+
 export const schema = (formatMessage: IntlShape['formatMessage']) =>
   Yup.object().shape({
-    hfhsAccess: Yup.boolean(),
-    locationIds: Yup.array().when('hfhsAccess', {
-      is: (hfhsAccess: boolean) => hfhsAccess,
+    ehrAccess: Yup.boolean(),
+    locationIds: Yup.array().when('ehrAccess', {
+      is: (ehrAccess: boolean) => ehrAccess,
       then: Yup.array().min(
         1,
         formatMessage(messages.selectClinicLocationsError),

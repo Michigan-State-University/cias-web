@@ -7,6 +7,7 @@ import Text from 'components/Text';
 import Tooltip from 'components/Tooltip';
 import { colors } from 'theme';
 import questionMark from 'assets/svg/grey-question-mark.svg';
+import { getEhrSiteName } from 'utils/env';
 
 import messages from './messages';
 import { DotCircle } from './styled';
@@ -56,7 +57,9 @@ const NewItem = ({
               id={`new-item-disabled-message-${title}`}
               ml={8}
               icon={questionMark}
-              text={formatMessage(disabledMessage)}
+              text={formatMessage(disabledMessage, {
+                siteName: getEhrSiteName(),
+              })}
             />
           )}
         </Row>

@@ -27,17 +27,18 @@ import { zipCodeRegex } from 'global/constants';
 import sexMessages from 'global/i18n/sexMessages';
 
 import {
-  HfhsPatientData,
-  HfhsPatientDetail,
-  HfhsPatientDetailAnonymized,
+  EhrPatientData,
+  EhrPatientDetail,
+  EhrPatientDetailAnonymized,
   PhoneType,
   Sex,
-} from 'models/HfhsPatient';
+} from 'models/EhrPatient';
 import { ApiMessageError } from 'models/Api';
 import { QuestionTypes } from 'models/Question';
 
 import { nameValidationSchema } from 'utils/validators';
-import { getUTCDateString } from 'utils/dateUtils';
+import { formatLocalDate, parseLocalDate } from 'utils/dateUtils';
+import { isEhrBarcodeScanFeatureEnabled } from 'utils/env';
 
 import { makeSelectInterventionFixedElementsDirection } from 'global/reducers/globalState';
 
@@ -57,7 +58,7 @@ import {
 import Tabs from 'components/Tabs';
 import AztecQRScanner from 'components/AztecQRScanner/Loadable';
 
-import { formatPhoneNumberForHfhs, parsePhoneNumberFromHfhs } from '../utils';
+import { formatPhoneNumberForEhr, parsePhoneNumberFromEhr } from '../utils';
 import { ActionButtons } from '../components/ActionButtons';
 import { ApiErrorMessage } from '../components/ApiErrorMessage';
 import answerSessionPageMessages from '../messages';
@@ -77,7 +78,7 @@ const selectStyles = {
 };
 
 export type PatientDataFormValues = Pick<
-  HfhsPatientData,
+  EhrPatientData,
   'firstName' | 'lastName' | 'zipCode' | 'mrn'
 > & {
   sexOption: Nullable<SelectOption<Sex>>;
@@ -139,12 +140,12 @@ const emptyInitialValues: PatientDataFormValues = {
 export type Props = {
   forceMobile?: boolean;
   disabled?: boolean;
-  onSubmitPatientData?: (patientData: HfhsPatientData) => void;
+  onSubmitPatientData?: (patientData: EhrPatientData) => void;
   onQRCodeScan?: (decodedString: string) => void;
   verifying?: boolean;
   verifyingError?: Nullable<ApiMessageError>;
-  hfhsPatientDetail?: Nullable<HfhsPatientDetail>;
-  hfhsPatientDetailAnonymized?: Nullable<HfhsPatientDetailAnonymized>;
+  ehrPatientDetail?: Nullable<EhrPatientDetail>;
+  ehrPatientDetailAnonymized?: Nullable<EhrPatientDetailAnonymized>;
   previewMedicalNumberInput?: boolean;
   continueButtonDisabled?: boolean;
   qrVerifying?: boolean;
@@ -153,15 +154,15 @@ export type Props = {
   showPatientDataDisplay?: boolean;
 };
 
-const HenryFordInitialScreenLayout = ({
+const EhrInitialScreenLayout = ({
   forceMobile,
   disabled,
   onSubmitPatientData,
   onQRCodeScan,
   verifying = false,
   verifyingError,
-  hfhsPatientDetail,
-  hfhsPatientDetailAnonymized,
+  ehrPatientDetail,
+  ehrPatientDetailAnonymized,
   previewMedicalNumberInput,
   continueButtonDisabled,
   qrVerifying = false,
@@ -181,6 +182,8 @@ const HenryFordInitialScreenLayout = ({
 
   const isVerifying = verifying || qrVerifying;
 
+  const isBarcodeScanAvailable = isEhrBarcodeScanFeatureEnabled();
+
   const isManualInputDisabled = disabled;
 
   const handleTabChange = (tab: string) => {
@@ -193,7 +196,7 @@ const HenryFordInitialScreenLayout = ({
   const manualDraftRef = useRef<Nullable<PatientDataFormValues>>(null);
 
   const isConfirmScreenShown = Boolean(
-    showPatientDataDisplay && hfhsPatientDetailAnonymized,
+    showPatientDataDisplay && ehrPatientDetailAnonymized,
   );
   const confirmHeadingRef = useRef<HTMLElement>(null);
 
@@ -223,7 +226,7 @@ const HenryFordInitialScreenLayout = ({
     );
 
   const detailInitialValues: Nullable<PatientDataFormValues> = useMemo(() => {
-    if (!hfhsPatientDetail) return null;
+    if (!ehrPatientDetail) return null;
     const {
       sex,
       dob,
@@ -233,15 +236,15 @@ const HenryFordInitialScreenLayout = ({
       lastName,
       zipCode,
       ...restValues
-    } = hfhsPatientDetail;
+    } = ehrPatientDetail;
 
     const parsedPhone = phoneNumber
-      ? parsePhoneNumberFromHfhs(phoneNumber)
+      ? parsePhoneNumberFromEhr(phoneNumber)
       : undefined;
 
     return {
       sexOption: sexSelectOptions.current.find(({ value }) => value === sex),
-      dobDate: dob ? new Date(dob) : null,
+      dobDate: parseLocalDate(dob),
       iso: {
         value: parsedPhone?.country ?? DEFAULT_COUNTRY_CODE,
         label: '',
@@ -257,7 +260,7 @@ const HenryFordInitialScreenLayout = ({
       lastName: lastName ?? '',
       zipCode: zipCode ?? '',
     };
-  }, [hfhsPatientDetail]);
+  }, [ehrPatientDetail]);
 
   // Not memoized: a remounted pane must pick up the kept draft.
   const initialValues: PatientDataFormValues =
@@ -274,10 +277,10 @@ const HenryFordInitialScreenLayout = ({
     onSubmitPatientData({
       ...restValues,
       sex: sexOption?.value,
-      dob: dobDate ? getUTCDateString(dobDate) : '',
+      dob: dobDate ? formatLocalDate(dobDate) : '',
       phoneNumber:
         iso && number
-          ? formatPhoneNumberForHfhs({ iso: iso.value, number })
+          ? formatPhoneNumberForEhr({ iso: iso.value, number })
           : '',
       phoneType: phoneTypeOption?.value,
     });
@@ -325,6 +328,180 @@ const HenryFordInitialScreenLayout = ({
     }
   };
 
+  const manualEntry = (
+    <Formik
+      // A verified participant only confirms a read-only form.
+      validationSchema={ehrPatientDetail ? undefined : schema(formatMessage)}
+      initialValues={initialValues}
+      onSubmit={onSubmit}
+      innerRef={formRef}
+    >
+      {({ handleSubmit, isValid }) => (
+        <Form autoComplete="off">
+          <KeepDraftValues draftRef={manualDraftRef} />
+          <Box>
+            <Container fluid style={{ padding: 0 }}>
+              <Row gutterWidth={24} style={{ rowGap: '24px' }}>
+                <Col {...columnClassMap}>
+                  <FormikInput
+                    formikKey="firstName"
+                    label={formatMessage(messages.firstName)}
+                    placeholder={formatMessage(messages.firstNamePlaceholder)}
+                    type="text"
+                    inputProps={{
+                      ...inputStyles,
+                      disabled: isManualInputDisabled,
+                    }}
+                  />
+                </Col>
+                <Col {...columnClassMap}>
+                  <FormikInput
+                    formikKey="lastName"
+                    label={formatMessage(messages.lastName)}
+                    placeholder={formatMessage(messages.lastNamePlaceholder)}
+                    type="text"
+                    inputProps={{
+                      ...inputStyles,
+                      disabled: isManualInputDisabled,
+                    }}
+                  />
+                </Col>
+                <Col {...columnClassMap}>
+                  <FormikSelect
+                    formikKey="sexOption"
+                    label={formatMessage(messages.sex)}
+                    options={sexSelectOptions.current}
+                    submitOnChange={false}
+                    inputProps={{
+                      ...inputStyles,
+                      ...selectStyles,
+                      isDisabled: isManualInputDisabled,
+                      placeholder: formatMessage(messages.sexPlaceholder),
+                    }}
+                  />
+                </Col>
+                <Col {...columnClassMap}>
+                  <FormikDatePicker
+                    formikKey="dobDate"
+                    label={formatMessage(messages.dateOfBirth)}
+                    inputProps={inputStyles}
+                    disabled={isManualInputDisabled}
+                    datePickerProps={{
+                      maxDate: new Date(),
+                    }}
+                  />
+                </Col>
+                <Col {...columnClassMap}>
+                  <FormikInput
+                    formikKey="zipCode"
+                    label={formatMessage(messages.zipCode)}
+                    placeholder={formatMessage(messages.zipCodePlaceholder)}
+                    type="text"
+                    inputProps={{
+                      ...inputStyles,
+                      disabled: isManualInputDisabled,
+                    }}
+                  />
+                </Col>
+                <Col {...columnClassMap}>
+                  <FormikSelect
+                    formikKey="phoneTypeOption"
+                    label={formatMessage(messages.phoneType)}
+                    options={phoneTypeSelectOptions.current}
+                    submitOnChange={false}
+                    inputProps={{
+                      ...inputStyles,
+                      ...selectStyles,
+                      placeholder: formatMessage(messages.phoneTypePlaceholder),
+                      isDisabled: isManualInputDisabled,
+                    }}
+                  />
+                </Col>
+                <Col xs={12}>
+                  <FormikPhoneNumberInput
+                    isoKey="iso"
+                    numberKey="number"
+                    prefixLabel={messages.phoneNumberPrefix}
+                    phoneLabel={messages.phoneNumber}
+                    disabled={isManualInputDisabled}
+                    prefixInputProps={{
+                      ...inputStyles,
+                      ...selectStyles,
+                      isDisabled: isManualInputDisabled,
+                    }}
+                    numberInputProps={{
+                      ...inputStyles,
+                      disabled: isManualInputDisabled,
+                    }}
+                  />
+                </Col>
+              </Row>
+            </Container>
+            {verifyingError &&
+              formError === PatientDataFormError.BASE_DATA_VERIFICATION && (
+                <ApiErrorMessage error={verifyingError} />
+              )}
+            {(previewMedicalNumberInput || showMedicalNumberInput) && (
+              <Container fluid style={{ padding: '32px 0 0 0' }}>
+                <Row gutterWidth={24} style={{ rowGap: '24px' }}>
+                  <Col {...columnClassMap}>
+                    <FormikInput
+                      formikKey="mrn"
+                      label={
+                        <HelpIconTooltip
+                          id="el-tooltip-mrn-researcher-info"
+                          tooltipContent={
+                            previewMedicalNumberInput &&
+                            formatMessage(messages.medicalNumberResearcherInfo)
+                          }
+                        >
+                          <Text>{formatMessage(messages.medicalNumber)}</Text>
+                        </HelpIconTooltip>
+                      }
+                      placeholder={formatMessage(
+                        messages.medicalNumberPlaceholder,
+                      )}
+                      type="text"
+                      inputProps={{
+                        ...inputStyles,
+                        disabled: isManualInputDisabled,
+                      }}
+                    />
+                  </Col>
+                </Row>
+              </Container>
+            )}
+            {verifyingError &&
+              formError === PatientDataFormError.MRN_VERIFICATION && (
+                <ApiErrorMessage error={verifyingError} />
+              )}
+            <Box dir={fixedElementsDirection}>
+              <ActionButtons
+                questionRequired
+                questionType={QuestionTypes.EHR_INITIAL}
+                isCatMhSession={false}
+                renderContinueButton
+                continueButtonDisabled={
+                  !isValid || continueButtonDisabled || isVerifying
+                }
+                continueButtonLoading={verifying}
+                onContinueClick={handleSubmit}
+              />
+            </Box>
+          </Box>
+        </Form>
+      )}
+    </Formik>
+  );
+
+  if (!isBarcodeScanAvailable) {
+    return (
+      <Box my={24} mx={26}>
+        {manualEntry}
+      </Box>
+    );
+  }
+
   return (
     <Box my={24} mx={26}>
       {/* @ts-ignore - Tabs component uses custom label prop */}
@@ -337,188 +514,11 @@ const HenryFordInitialScreenLayout = ({
       >
         {/* @ts-ignore - Tabs component expects children with label prop */}
         <div label={formatMessage(messages.enterManuallyTab)}>
-          <Formik
-            // A verified participant only confirms a read-only form.
-            validationSchema={
-              hfhsPatientDetail ? undefined : schema(formatMessage)
-            }
-            initialValues={initialValues}
-            onSubmit={onSubmit}
-            innerRef={formRef}
-          >
-            {({ handleSubmit, isValid }) => (
-              <Form autoComplete="off">
-                <KeepDraftValues draftRef={manualDraftRef} />
-                <Box>
-                  <Container fluid style={{ padding: 0 }}>
-                    <Row gutterWidth={24} style={{ rowGap: '24px' }}>
-                      <Col {...columnClassMap}>
-                        <FormikInput
-                          formikKey="firstName"
-                          label={formatMessage(messages.firstName)}
-                          placeholder={formatMessage(
-                            messages.firstNamePlaceholder,
-                          )}
-                          type="text"
-                          inputProps={{
-                            ...inputStyles,
-                            disabled: isManualInputDisabled,
-                          }}
-                        />
-                      </Col>
-                      <Col {...columnClassMap}>
-                        <FormikInput
-                          formikKey="lastName"
-                          label={formatMessage(messages.lastName)}
-                          placeholder={formatMessage(
-                            messages.lastNamePlaceholder,
-                          )}
-                          type="text"
-                          inputProps={{
-                            ...inputStyles,
-                            disabled: isManualInputDisabled,
-                          }}
-                        />
-                      </Col>
-                      <Col {...columnClassMap}>
-                        <FormikSelect
-                          formikKey="sexOption"
-                          label={formatMessage(messages.sex)}
-                          options={sexSelectOptions.current}
-                          submitOnChange={false}
-                          inputProps={{
-                            ...inputStyles,
-                            ...selectStyles,
-                            isDisabled: isManualInputDisabled,
-                            placeholder: formatMessage(messages.sexPlaceholder),
-                          }}
-                        />
-                      </Col>
-                      <Col {...columnClassMap}>
-                        <FormikDatePicker
-                          formikKey="dobDate"
-                          label={formatMessage(messages.dateOfBirth)}
-                          inputProps={inputStyles}
-                          disabled={isManualInputDisabled}
-                          datePickerProps={{
-                            maxDate: new Date(),
-                          }}
-                        />
-                      </Col>
-                      <Col {...columnClassMap}>
-                        <FormikInput
-                          formikKey="zipCode"
-                          label={formatMessage(messages.zipCode)}
-                          placeholder={formatMessage(
-                            messages.zipCodePlaceholder,
-                          )}
-                          type="text"
-                          inputProps={{
-                            ...inputStyles,
-                            disabled: isManualInputDisabled,
-                          }}
-                        />
-                      </Col>
-                      <Col {...columnClassMap}>
-                        <FormikSelect
-                          formikKey="phoneTypeOption"
-                          label={formatMessage(messages.phoneType)}
-                          options={phoneTypeSelectOptions.current}
-                          submitOnChange={false}
-                          inputProps={{
-                            ...inputStyles,
-                            ...selectStyles,
-                            placeholder: formatMessage(
-                              messages.phoneTypePlaceholder,
-                            ),
-                            isDisabled: isManualInputDisabled,
-                          }}
-                        />
-                      </Col>
-                      <Col xs={12}>
-                        <FormikPhoneNumberInput
-                          isoKey="iso"
-                          numberKey="number"
-                          prefixLabel={messages.phoneNumberPrefix}
-                          phoneLabel={messages.phoneNumber}
-                          disabled={isManualInputDisabled}
-                          prefixInputProps={{
-                            ...inputStyles,
-                            ...selectStyles,
-                            isDisabled: isManualInputDisabled,
-                          }}
-                          numberInputProps={{
-                            ...inputStyles,
-                            disabled: isManualInputDisabled,
-                          }}
-                        />
-                      </Col>
-                    </Row>
-                  </Container>
-                  {verifyingError &&
-                    formError ===
-                      PatientDataFormError.BASE_DATA_VERIFICATION && (
-                      <ApiErrorMessage error={verifyingError} />
-                    )}
-                  {(previewMedicalNumberInput || showMedicalNumberInput) && (
-                    <Container fluid style={{ padding: '32px 0 0 0' }}>
-                      <Row gutterWidth={24} style={{ rowGap: '24px' }}>
-                        <Col {...columnClassMap}>
-                          <FormikInput
-                            formikKey="mrn"
-                            label={
-                              <HelpIconTooltip
-                                id="el-tooltip-mrn-researcher-info"
-                                tooltipContent={
-                                  previewMedicalNumberInput &&
-                                  formatMessage(
-                                    messages.medicalNumberResearcherInfo,
-                                  )
-                                }
-                              >
-                                <Text>
-                                  {formatMessage(messages.medicalNumber)}
-                                </Text>
-                              </HelpIconTooltip>
-                            }
-                            placeholder={formatMessage(
-                              messages.medicalNumberPlaceholder,
-                            )}
-                            type="text"
-                            inputProps={{
-                              ...inputStyles,
-                              disabled: isManualInputDisabled,
-                            }}
-                          />
-                        </Col>
-                      </Row>
-                    </Container>
-                  )}
-                  {verifyingError &&
-                    formError === PatientDataFormError.MRN_VERIFICATION && (
-                      <ApiErrorMessage error={verifyingError} />
-                    )}
-                  <Box dir={fixedElementsDirection}>
-                    <ActionButtons
-                      questionRequired
-                      questionType={QuestionTypes.HENRY_FORD_INITIAL}
-                      isCatMhSession={false}
-                      renderContinueButton
-                      continueButtonDisabled={
-                        !isValid || continueButtonDisabled || isVerifying
-                      }
-                      continueButtonLoading={verifying}
-                      onContinueClick={handleSubmit}
-                    />
-                  </Box>
-                </Box>
-              </Form>
-            )}
-          </Formik>
+          {manualEntry}
         </div>
         {/* @ts-ignore - Tabs component expects children with label prop */}
         <div label={formatMessage(messages.scanQRCodeTab)}>
-          {isConfirmScreenShown && hfhsPatientDetailAnonymized ? (
+          {isConfirmScreenShown && ehrPatientDetailAnonymized ? (
             <Box data-private>
               <Container fluid style={{ padding: 0 }}>
                 <Row gutterWidth={24} style={{ rowGap: '24px' }}>
@@ -539,7 +539,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.firstName)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.firstName}
+                      {ehrPatientDetailAnonymized.firstName}
                     </Text>
                   </Col>
 
@@ -548,7 +548,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.lastName)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.lastName}
+                      {ehrPatientDetailAnonymized.lastName}
                     </Text>
                   </Col>
 
@@ -557,7 +557,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.phoneNumber)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.phoneNumber}
+                      {ehrPatientDetailAnonymized.phoneNumber}
                     </Text>
                   </Col>
 
@@ -566,7 +566,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.yearOfBirth)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.dob}
+                      {ehrPatientDetailAnonymized.dob}
                     </Text>
                   </Col>
 
@@ -575,7 +575,7 @@ const HenryFordInitialScreenLayout = ({
                       {formatMessage(messages.medicalRecordNumber)}
                     </Text>
                     <Text fontSize="16px" fontWeight="medium">
-                      {hfhsPatientDetailAnonymized.mrn}
+                      {ehrPatientDetailAnonymized.mrn}
                     </Text>
                   </Col>
                 </Row>
@@ -586,19 +586,16 @@ const HenryFordInitialScreenLayout = ({
                   <Col xs={12} sm={forceMobile ? 12 : 6}>
                     <Button
                       onClick={() => {
-                        if (
-                          onSubmitPatientData &&
-                          hfhsPatientDetailAnonymized
-                        ) {
+                        if (onSubmitPatientData && ehrPatientDetailAnonymized) {
                           setQrContinueSubmitted(true);
                           onSubmitPatientData({
-                            id: hfhsPatientDetailAnonymized.id,
+                            id: ehrPatientDetailAnonymized.id,
                           });
                         }
                       }}
                       loading={verifying}
                       disabled={
-                        !hfhsPatientDetailAnonymized ||
+                        !ehrPatientDetailAnonymized ||
                         continueButtonDisabled ||
                         isVerifying
                       }
@@ -665,4 +662,4 @@ const HenryFordInitialScreenLayout = ({
     </Box>
   );
 };
-export default HenryFordInitialScreenLayout;
+export default EhrInitialScreenLayout;

@@ -16,7 +16,7 @@ import {
   tlfbConfig,
   tlfbEvents,
   tlfbQuestion,
-  henryFordQuestion,
+  ehrQuestion,
   smsQuestion,
   rankOrderQuestion,
   fileUploadQuestion,
@@ -39,7 +39,7 @@ import participantReportQuestionReducer from './ParticipantReportQuestion/reduce
 import tlfbConfigReducer from './TlfbConfig/reducer';
 import tlfbEventsReducer from './TlfbEvents/reducer';
 import tlfbQuestionsReducer from './TlfbQuestion/reducer';
-import henryFordQuestionReducer from './HenryFordQuestion/reducer';
+import ehrQuestionReducer from './EhrQuestion/reducer';
 import rankOrderQuestionReducer from './RankOrderQuestion/reducer';
 import fileUploadQuestionReducer from './FileUploadQuestion/reducer';
 
@@ -81,8 +81,8 @@ const questionDataReducer = (question, data) => {
       return tlfbEventsReducer(question, data);
     case tlfbQuestion.id:
       return tlfbQuestionsReducer(question, data);
-    case henryFordQuestion.id:
-      return henryFordQuestionReducer(question, data);
+    case ehrQuestion.id:
+      return ehrQuestionReducer(question, data);
     case rankOrderQuestion.id:
       return rankOrderQuestionReducer(question, data);
     case fileUploadQuestion.id:

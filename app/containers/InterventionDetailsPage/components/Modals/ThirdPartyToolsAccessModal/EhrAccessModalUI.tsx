@@ -5,6 +5,7 @@ import { useIntl } from 'react-intl';
 import globalMessages from 'global/i18n/globalMessages';
 
 import useDidUpdateEffect from 'utils/useDidUpdateEffect';
+import { getEhrSiteName } from 'utils/env';
 
 import { LabelPosition } from 'components/Switch';
 import Text from 'components/Text';
@@ -42,15 +43,15 @@ const Component = ({
 }: Props) => {
   const { formatMessage } = useIntl();
 
-  const { hfhsAccess } = values;
+  const { ehrAccess } = values;
 
   const selectRef = useRef<HTMLSelectElement>(null);
 
   useDidUpdateEffect(() => {
-    if (hfhsAccess && selectRef.current) {
+    if (ehrAccess && selectRef.current) {
       selectRef.current.focus();
     }
-  }, [hfhsAccess]);
+  }, [ehrAccess]);
 
   return (
     <FlexCol minHeight={537}>
@@ -58,28 +59,28 @@ const Component = ({
         {canChangeAccess && (
           <FlexRow align="center" width="100%">
             <Text mr={8} fontSize="15px">
-              {formatMessage(messages.hfhsRevokeAccess)}
+              {formatMessage(messages.ehrRevokeAccess)}
             </Text>
             <FormikSwitchInput
-              formikKey="hfhsAccess"
+              formikKey="ehrAccess"
               labelPosition={LabelPosition.Right}
               columnStyleProps={{
                 width: 'auto',
               }}
               disabled={disabled}
             >
-              <Text fontSize="15px" fontWeight={hfhsAccess ? 'bold' : 'normal'}>
-                {formatMessage(messages.hfhsGiveAccess)}
+              <Text fontSize="15px" fontWeight={ehrAccess ? 'bold' : 'normal'}>
+                {formatMessage(messages.ehrGiveAccess)}
               </Text>
             </FormikSwitchInput>
           </FlexRow>
         )}
-        {hfhsAccess && (
+        {ehrAccess && (
           <FlexRow width="100%" mt={canChangeAccess && 40}>
             <FormikApiSelect
               formikKey="locationIds"
               label={formatMessage(messages.clinicLocations)}
-              url="/v1/henry_ford/clinic_locations"
+              url="/v1/ehr/clinic_locations"
               dataParser={clinicLocationsDataParser}
               optionsFormatter={clinicLocationsOptionsFormatter}
               defaultFetchErrorMessage={messages.fetchClinicLocationsError}
@@ -96,7 +97,9 @@ const Component = ({
         {canChangeAccess && (
           <FlexRow mt={56}>
             <Markup
-              content={formatMessage(messages.hfhsAccessNote)}
+              content={formatMessage(messages.ehrAccessNote, {
+                siteName: getEhrSiteName(),
+              })}
               attributes={{
                 fontStyle: 'italic',
                 lineHeight: '23px',
@@ -123,4 +126,4 @@ const Component = ({
   );
 };
 
-export const HfHsAccessModalUI = memo(Component);
+export const EhrAccessModalUI = memo(Component);

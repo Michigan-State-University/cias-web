@@ -59,21 +59,21 @@ export default defineMessages({
     id: `${scope}.catMhLabel`,
     defaultMessage: 'CAT-MH',
   },
-  henryFordLabel: {
-    id: `${scope}.henryFordLabel`,
-    defaultMessage: 'Henry Ford',
+  ehrLabel: {
+    id: `${scope}.ehrLabel`,
+    defaultMessage: '{siteName}',
   },
-  hfhsRevokeAccess: {
-    id: `${scope}.hfhsRevokeAccess`,
+  ehrRevokeAccess: {
+    id: `${scope}.ehrRevokeAccess`,
     defaultMessage: 'Revoke access',
   },
-  hfhsGiveAccess: {
-    id: `${scope}.hfhsGiveAccess`,
+  ehrGiveAccess: {
+    id: `${scope}.ehrGiveAccess`,
     defaultMessage: 'Allow access',
   },
-  hfhsAccessNote: {
-    id: `${scope}.hfhsAccessNote`,
-    defaultMessage: `Note: If you revoke access to Henry Ford for this intervention HF Initial Screens (if exist) will be removed from all sessions. HF Questions will work like <b>Single Answer Questions</b>, so any data won’t be sent to Henry Ford.<br /><br />If you turn on HF for this intervention again you will be able to add HF Initial Screen and then <b>data will be sent to HF</b>.`,
+  ehrAccessNote: {
+    id: `${scope}.ehrAccessNote`,
+    defaultMessage: `Note: If you revoke access to {siteName} for this intervention {siteName} Initial Screens (if exist) will be removed from all sessions. {siteName} Questions will work like <b>Single Answer Questions</b>, so any data won’t be sent to {siteName}.<br /><br />If you turn on {siteName} for this intervention again you will be able to add {siteName} Initial Screen and then <b>data will be sent to {siteName}</b>.`,
   },
   clinicLocations: {
     id: `${scope}.clinicLocations`,

@@ -1,8 +1,8 @@
 import { Sex } from './Sex';
 import { PhoneType } from './PhoneType';
 
-// Used when verifying patient on the HF initial screen
-export type HfhsPatientData = {
+// Used when verifying patient on the EHR initial screen
+export type EhrPatientData = {
   id?: string;
   firstName?: string;
   lastName?: string;
@@ -15,11 +15,11 @@ export type HfhsPatientData = {
 };
 
 // Returned from BE; all null for a record matched by QR code.
-export type HfhsPatientDetail = {
-  [Key in keyof Omit<HfhsPatientData, 'mrn'>]?: Nullable<HfhsPatientData[Key]>;
+export type EhrPatientDetail = {
+  [Key in keyof Omit<EhrPatientData, 'mrn'>]?: Nullable<EhrPatientData[Key]>;
 };
 
-export type HfhsPatientDetailAnonymized = {
+export type EhrPatientDetailAnonymized = {
   id: string;
   firstName?: string;
   lastName?: string;
