@@ -33,6 +33,7 @@ export const useParseCSV = <ParsedRow,>(url: string, headers?: string[]) => {
       header: !isNil(headers),
       transformHeader,
       download: true,
+      skipEmptyLines: true,
       complete: ({ data }: ParseResult<ParsedRow>) => {
         setParsingState({
           parsedData: data,
