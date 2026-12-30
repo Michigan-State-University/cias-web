@@ -109,3 +109,30 @@ export const collectDraggableErrors = (page: Page): string[] => {
 
   return errors;
 };
+
+/**
+ * Drops `source` onto `target`.
+ *
+ * dnd-kit starts a drag only after the pointer has travelled past its
+ * activation distance, and it needs real intermediate moves - a single
+ * `dragTo` jump is ignored.
+ */
+export const dragOnto = async (
+  page: Page,
+  source: Locator,
+  target: Locator,
+): Promise<void> => {
+  // A target scrolled out of the viewport makes the pointer leave the window
+  // mid-drag, and the drop is then lost.
+  await target.scrollIntoViewIfNeeded();
+  await source.scrollIntoViewIfNeeded();
+
+  const from = centerOf(await boxOf(source));
+  const to = centerOf(await boxOf(target));
+
+  await page.mouse.move(from.x, from.y);
+  await page.mouse.down();
+  await page.mouse.move(from.x, from.y + 20, { steps: 10 });
+  await page.mouse.move(to.x, to.y, { steps: 15 });
+  await page.mouse.up();
+};

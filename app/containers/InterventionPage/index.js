@@ -4,14 +4,23 @@
  *
  */
 
-import React, { memo, useEffect } from 'react';
+import React, { memo, useCallback, useEffect, useMemo } from 'react';
 import PropTypes from 'prop-types';
 import { connect } from 'react-redux';
 import { FormattedMessage, injectIntl } from 'react-intl';
 import { createStructuredSelector } from 'reselect';
 import { compose } from 'redux';
 import { injectReducer, injectSaga } from 'redux-injectors';
-import { Row, Col } from 'react-grid-system';
+import { Row, Col, useScreenClass } from 'react-grid-system';
+import {
+  DndContext,
+  DragOverlay,
+  PointerSensor,
+  pointerWithin,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import { createPortal } from 'react-dom';
 import { Markup } from 'interweave';
 
 import importIcon from 'assets/svg/import-secondary.svg';
@@ -19,6 +28,8 @@ import importIcon from 'assets/svg/import-secondary.svg';
 import { colors, fontSizes, themeColors } from 'theme';
 
 import { isInterventionExportFeatureEnabled } from 'utils/env';
+
+import { canFileNewIntervention } from 'models/Folder';
 
 import {
   createInterventionRequest,
@@ -34,8 +45,9 @@ import {
   changeMainDashboardFilterData as changeMainDashboardFilterDataAction,
 } from 'global/reducers/interventions';
 import { editUserRequest, makeSelectUser } from 'global/reducers/auth';
+import { selectFolders } from 'global/reducers/folders';
 
-import Text from 'components/Text';
+import Text, { HiddenText } from 'components/Text';
 import AppContainer from 'components/Container';
 import ErrorAlert from 'components/ErrorAlert';
 import H1 from 'components/H1';
@@ -51,8 +63,18 @@ import messages from './messages';
 import { InitialRow } from './styled';
 import ImportModalContent from './ImportModalContent';
 import FiltersModal from './FiltersModal';
+import FoldersPanel from './FoldersPanel';
+import InterventionDragOverlay from './InterventionDragOverlay';
+import { showsNoFilterResults } from './emptyListMessage';
+import { useFolderDeepLink } from './useFolderDeepLink';
+import { useFolderDragAndDrop } from './useFolderDragAndDrop';
 
 const INITIAL_FETCH_LIMIT = 15;
+
+// The tile is a link, so a drag must not start on a plain click. Kept at module
+// scope: a fresh options object would rebuild the sensors array on every render
+// and, through dnd-kit's context, re-render every mounted tile.
+const POINTER_SENSOR_OPTIONS = { activationConstraint: { distance: 8 } };
 
 const importModalContentRenderer = (props) => <ImportModalContent {...props} />;
 
@@ -71,12 +93,50 @@ export function InterventionPage({
   createInterventionRequest: createIntervention,
   createInterventionLoading,
   user,
+  folders,
   resetModalState,
   changeMainDashboardFilterData,
 }) {
   const { teamName } = user ?? {};
+  const screenClass = useScreenClass();
 
-  const { name, statuses, sharing, starred, tagIds } = mainDashboardFilterData;
+  const { name, statuses, sharing, starred, tagIds, folderId, unfiled } =
+    mainDashboardFilterData;
+
+  const isNarrowScreen = ['xs', 'sm'].includes(screenClass);
+
+  const folderView = { folderId, unfiled };
+
+  useFolderDeepLink(folderView, changeMainDashboardFilterData);
+
+  const {
+    dragState,
+    draggedName,
+    handleDragStart,
+    handleDragEnd,
+    handleDragCancel,
+  } = useFolderDragAndDrop();
+
+  const sensors = useSensors(useSensor(PointerSensor, POINTER_SENSOR_OPTIONS));
+
+  const noFilterResults = showsNoFilterResults(mainDashboardFilterData);
+
+  const createTargetFolder = useMemo(() => {
+    const openFolder = folders.find(({ id }) => id === folderId) ?? null;
+
+    return openFolder && canFileNewIntervention(openFolder, user?.id ?? null)
+      ? openFolder
+      : null;
+  }, [folders, folderId, user?.id]);
+
+  const handleCreateIntervention = useCallback(
+    () =>
+      createIntervention(
+        createTargetFolder?.organizationId,
+        createTargetFolder?.id ?? null,
+      ),
+    [createTargetFolder, createIntervention],
+  );
 
   const handleNameFilterChange = (event) => {
     changeMainDashboardFilterData({ name: event.target.value.trim() });
@@ -203,29 +263,86 @@ export function InterventionPage({
         </Row>
       </InitialRow>
 
-      {interventionsSize === 0 && (
-        <h3>
-          <FormattedMessage {...messages.noFilterResults} />
-        </h3>
-      )}
+      <HiddenText role="status">
+        {interventionsSize === 0 &&
+          !fetchInterventionsLoading &&
+          noFilterResults && (
+            <span data-cy="interventions-empty-state">
+              <FormattedMessage {...messages.noFilterResults} />
+            </span>
+          )}
+      </HiddenText>
 
-      <Box filled>
-        <TileRenderer
-          containerKey="intervention"
-          elements={interventions}
-          elementsStates={interventionsStates}
-          newLabel={formatMessage(messages.createIntervention)}
-          onCreateCall={createIntervention}
-          createLoading={createInterventionLoading}
-          onFetchInterventions={handleFetch}
-          isLoading={fetchInterventionsLoading}
-          filterData={mainDashboardFilterData}
-          infiniteLoader={{
-            itemCount: interventionsSize,
-            minimumBatchSize: 50,
-          }}
-        />
-      </Box>
+      {/* Auto-scroll is off on purpose: every drop target is in the always
+          visible folders panel, and scrolling the virtualized grid mid-drag
+          would unmount the tile being dragged. */}
+      {/* `pointerWithin` and not the default `rectIntersection`: the overlay
+          rect is the size of the dragged TILE (160px), so several ~36px folder
+          rows fall entirely inside it, tie on intersection ratio, and the drop
+          lands on whichever row dnd-kit registered first instead of the one
+          under the cursor. */}
+      <DndContext
+        sensors={sensors}
+        collisionDetection={pointerWithin}
+        autoScroll={false}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        onDragCancel={handleDragCancel}
+      >
+        <Box
+          filled
+          display="flex"
+          direction={isNarrowScreen ? 'column' : 'row'}
+          gap={16}
+          overflow="hidden"
+        >
+          <Box
+            width={isNarrowScreen ? '100%' : 240}
+            maxHeight={isNarrowScreen ? 200 : '100%'}
+            flexShrink={0}
+          >
+            <FoldersPanel
+              view={folderView}
+              onChangeView={changeMainDashboardFilterData}
+              dragState={dragState}
+            />
+          </Box>
+
+          <Box
+            filled
+            flex={1}
+            minWidth="0px"
+            data-cy="interventions-list"
+            data-loading={fetchInterventionsLoading ? 'true' : 'false'}
+          >
+            <TileRenderer
+              containerKey="intervention"
+              foldersEnabled
+              elements={interventions}
+              elementsStates={interventionsStates}
+              newLabel={formatMessage(messages.createIntervention)}
+              onCreateCall={handleCreateIntervention}
+              createLoading={createInterventionLoading}
+              onFetchInterventions={handleFetch}
+              isLoading={fetchInterventionsLoading}
+              filterData={mainDashboardFilterData}
+              infiniteLoader={{
+                itemCount: interventionsSize,
+                minimumBatchSize: 50,
+              }}
+            />
+          </Box>
+        </Box>
+
+        {createPortal(
+          <DragOverlay dropAnimation={null}>
+            {draggedName ? (
+              <InterventionDragOverlay name={draggedName} />
+            ) : null}
+          </DragOverlay>,
+          document.body,
+        )}
+      </DndContext>
     </AppContainer>
   );
 }
@@ -240,6 +357,7 @@ InterventionPage.propTypes = {
   user: PropTypes.object,
   resetModalState: PropTypes.func,
   changeMainDashboardFilterData: PropTypes.func,
+  folders: PropTypes.array,
 };
 
 const mapStateToProps = createStructuredSelector({
@@ -248,6 +366,7 @@ const mapStateToProps = createStructuredSelector({
     'createInterventionLoading',
   ),
   user: makeSelectUser(),
+  folders: selectFolders,
 });
 
 const mapDispatchToProps = {

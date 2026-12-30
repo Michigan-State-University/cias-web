@@ -169,8 +169,8 @@ export const sendInterventionCsvSuccess = (message) =>
 export const sendInterventionCsvError = (error) =>
   actionBuilder(SEND_INTERVENTION_CSV_ERROR, { error });
 
-export const createInterventionRequest = (organizationId) =>
-  actionBuilder(CREATE_INTERVENTION_REQUEST, { organizationId });
+export const createInterventionRequest = (organizationId, folderId = null) =>
+  actionBuilder(CREATE_INTERVENTION_REQUEST, { organizationId, folderId });
 export const createInterventionSuccess = (intervention) =>
   actionBuilder(CREATE_INTERVENTION_SUCCESS, { intervention });
 export const createInterventionError = (error) =>
