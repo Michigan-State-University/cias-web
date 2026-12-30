@@ -25,6 +25,10 @@ const createFolder = (id: string, name: string, overrides = {}) => ({
 });
 
 describe('folders reducer', () => {
+  it('starts out loading, since the list is always fetched on mount', () => {
+    expect(initialState.loaders.fetchFolders).toBe(true);
+  });
+
   it('stores folders and organizations on fetch success', () => {
     const folders = [createFolder('1', 'Alpha')];
     const organizations = [

@@ -78,9 +78,9 @@ export const createSubfolder = async (
 export const expandSection = (page: Page, sectionId: string): Promise<void> =>
   expandHeader(page.locator(`[data-cy="folder-root-${sectionId}"]`));
 
-export const expandAllSections = async (page: Page) => {
+const expandAllMatching = async (page: Page, prefix: string) => {
   const collapsed = await page
-    .locator('[data-cy^="folder-root-"][aria-expanded="false"]')
+    .locator(`[data-cy^="${prefix}"][aria-expanded="false"]`)
     .evaluateAll((nodes) =>
       nodes.map((node) => node.getAttribute('data-cy') ?? ''),
     );
@@ -88,6 +88,11 @@ export const expandAllSections = async (page: Page) => {
   for (let index = 0; index < collapsed.length; index++) {
     await expandHeader(page.locator(`[data-cy="${collapsed[index]}"]`));
   }
+};
+
+export const expandAllSections = async (page: Page) => {
+  await expandAllMatching(page, 'folder-group-');
+  await expandAllMatching(page, 'folder-root-');
 };
 
 /**

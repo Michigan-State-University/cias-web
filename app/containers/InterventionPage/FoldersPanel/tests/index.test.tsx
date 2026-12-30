@@ -1,10 +1,12 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { IntlProvider } from 'react-intl';
 import { Provider } from 'react-redux';
 import { MemoryRouter } from 'react-router-dom';
 
 import { Folder, FolderScope } from 'models/Folder';
+
+import { fetchFoldersSuccess } from 'global/reducers/folders';
 
 import createModalForTests from 'utils/createModalForTests';
 import { createTestStore } from 'utils/testUtils/storeUtils';
@@ -47,20 +49,36 @@ const ORGANIZATION_FOLDER: Folder = {
   updatedAt: '',
 };
 
-const renderPanel = (view: FolderView = ALL_INTERVENTIONS_VIEW) => {
+const OTHER_RESEARCHER_FOLDER: Folder = {
+  ...DRAFTS,
+  id: 'folder-3',
+  name: 'Mel drafts',
+  userId: 'user-2',
+  ownerName: 'Mel',
+};
+
+type PanelOptions = {
+  view?: FolderView;
+  folders?: Folder[];
+};
+
+const renderPanel = ({
+  view = ALL_INTERVENTIONS_VIEW,
+  folders = [DRAFTS, ORGANIZATION_FOLDER],
+}: PanelOptions = {}) => {
   const store = createTestStore({
     auth: { user: { id: 'user-1' } },
     folders: {
-      folders: [DRAFTS, ORGANIZATION_FOLDER],
+      folders,
       organizations: [{ id: 'organization-1', name: 'Org' }],
       foldersStates: {},
-      loaders: { fetchFolders: false, createFolder: false },
+      loaders: { fetchFolders: true, createFolder: false },
       errors: { fetchFolders: false, folderName: null },
       folderNameSubmissions: 0,
     },
   });
 
-  return render(
+  const renderResult = render(
     <Provider store={store}>
       <IntlProvider locale={DEFAULT_LOCALE} {...intlProviderConfig}>
         <MemoryRouter>
@@ -69,13 +87,23 @@ const renderPanel = (view: FolderView = ALL_INTERVENTIONS_VIEW) => {
       </IntlProvider>
     </Provider>,
   );
+
+  return { ...renderResult, store };
 };
 
 const draftsRow = (container: HTMLElement) =>
   container.querySelector('[data-cy="folder-row-folder-1"]');
 
-const openPersonalSection = (container: HTMLElement) =>
+const togglePersonalSection = (container: HTMLElement) =>
   fireEvent.click(container.querySelector('[data-cy="folder-root-personal"]')!);
+
+const openOrganizationsGroup = (container: HTMLElement) =>
+  fireEvent.click(
+    container.querySelector('[data-cy="folder-group-organizations"]')!,
+  );
+
+const organizationRow = (container: HTMLElement) =>
+  container.querySelector('[data-cy="folder-row-folder-2"]');
 
 const storedSections = () =>
   JSON.parse(localStorage.getItem(expandedSectionsKey('user-1')) ?? '[]');
@@ -87,51 +115,120 @@ describe('<FoldersPanel />', () => {
     localStorage.clear();
   });
 
+  it('shows the folders of the user without opening anything', () => {
+    const { container } = renderPanel();
+
+    expect(draftsRow(container)).toBeTruthy();
+  });
+
   it('keeps the folders of a section out of the panel until it is opened', () => {
     const { container } = renderPanel();
 
-    expect(draftsRow(container)).toBeNull();
+    expect(organizationRow(container)).toBeNull();
 
-    openPersonalSection(container);
+    openOrganizationsGroup(container);
+    fireEvent.click(
+      container.querySelector('[data-cy="folder-root-organization-1"]')!,
+    );
 
-    expect(draftsRow(container)).toBeTruthy();
+    expect(organizationRow(container)).toBeTruthy();
   });
 
-  it('remembers an opened section across a remount', () => {
+  it('remembers a closed section across a remount', () => {
     const { container, unmount } = renderPanel();
 
-    openPersonalSection(container);
+    togglePersonalSection(container);
 
-    expect(storedSections()).toContain('personal');
+    expect(storedSections()).not.toContain('personal');
 
     unmount();
 
-    expect(draftsRow(renderPanel().container)).toBeTruthy();
+    expect(draftsRow(renderPanel().container)).toBeNull();
   });
 
-  it('opens the section holding the selected folder', () => {
-    const { container } = renderPanel({ folderId: 'folder-1', unfiled: false });
+  it('opens the section holding the selected folder, and its group', () => {
+    const { container } = renderPanel({
+      view: { folderId: 'folder-2', unfiled: false },
+    });
 
-    expect(draftsRow(container)).toBeTruthy();
+    expect(organizationRow(container)).toBeTruthy();
   });
 
-  it('lists organization folders above personal ones', () => {
+  it('lists personal folders above the organizations', () => {
     const { container } = renderPanel();
 
+    openOrganizationsGroup(container);
+
     const headers = [
-      ...container.querySelectorAll('[data-cy^="folder-root-"]'),
+      ...container.querySelectorAll(
+        '[data-cy^="folder-root-"], [data-cy^="folder-group-"]',
+      ),
     ];
 
     expect(headers.map((header) => header.getAttribute('data-cy'))).toEqual([
-      'folder-root-organization-1',
       'folder-root-personal',
+      'folder-group-organizations',
+      'folder-root-organization-1',
     ]);
+  });
+
+  it('opens the group of another researcher for a selected folder', () => {
+    const { container } = renderPanel({
+      view: { folderId: 'folder-3', unfiled: false },
+      folders: [DRAFTS, ORGANIZATION_FOLDER, OTHER_RESEARCHER_FOLDER],
+    });
+
+    expect(
+      container.querySelector('[data-cy="folder-group-researchers"]'),
+    ).toBeTruthy();
+    expect(
+      container.querySelector('[data-cy="folder-row-folder-3"]'),
+    ).toBeTruthy();
+  });
+
+  it('keeps the empty-list message off the panel until the fetch answers', () => {
+    renderPanel({ folders: [ORGANIZATION_FOLDER] });
+
+    expect(screen.queryByText('No folders yet')).toBeNull();
+  });
+
+  it('says the user has no folders once the fetch has answered', () => {
+    const { store } = renderPanel({ folders: [ORGANIZATION_FOLDER] });
+
+    act(() => {
+      store.dispatch(fetchFoldersSuccess([], []));
+    });
+
+    expect(screen.queryByText('No folders yet')).toBeTruthy();
+  });
+
+  it('names a researcher whose name the API left out', () => {
+    const { container } = renderPanel({
+      view: { folderId: 'folder-3', unfiled: false },
+      folders: [
+        DRAFTS,
+        ORGANIZATION_FOLDER,
+        { ...OTHER_RESEARCHER_FOLDER, ownerName: null },
+      ],
+    });
+
+    expect(
+      container
+        .querySelector('[data-cy="folder-root-owner-user-2"]')
+        ?.getAttribute('aria-label'),
+    ).toEqual('Collapse section Researcher');
+  });
+
+  it('leaves out a group that has nobody in it', () => {
+    const { container } = renderPanel();
+
+    expect(
+      container.querySelector('[data-cy="folder-group-researchers"]'),
+    ).toBeNull();
   });
 
   it('names the folder in the delete confirmation', () => {
     const { container } = renderPanel();
-
-    openPersonalSection(container);
 
     fireEvent.click(
       container.querySelector(

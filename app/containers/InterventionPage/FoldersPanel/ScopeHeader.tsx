@@ -1,13 +1,9 @@
 import React, { FC } from 'react';
 import { useDroppable } from '@dnd-kit/core';
-import { useIntl } from 'react-intl';
 
 import { FolderOwner } from 'models/Folder';
 
-import Chevron from './Chevron';
-import messages from './messages';
-import { selectOnEnterOrSpace } from './rowKeyboard';
-import { SectionChevron, SectionHeader, SectionLabel } from './styled';
+import CollapsibleHeader from './CollapsibleHeader';
 
 type Props = {
   id: string;
@@ -18,9 +14,6 @@ type Props = {
   onToggle: (sectionId: string) => void;
 };
 
-const useUnparentDropTarget = (id: string, owner: FolderOwner) =>
-  useDroppable({ id, data: { root: owner } });
-
 export const ScopeHeader: FC<Props> = ({
   id,
   owner,
@@ -29,33 +22,18 @@ export const ScopeHeader: FC<Props> = ({
   isDropDisabled,
   onToggle,
 }) => {
-  const { formatMessage } = useIntl();
-
-  const { setNodeRef, isOver } = useUnparentDropTarget(id, owner);
-
-  const toggle = () => onToggle(id);
+  const { setNodeRef, isOver } = useDroppable({ id, data: { root: owner } });
 
   return (
-    <SectionHeader
+    <CollapsibleHeader
       ref={setNodeRef}
+      id={id}
+      name={name}
+      dataCy={`folder-root-${id}`}
+      isExpanded={isExpanded}
       isDropTarget={isOver && !isDropDisabled}
-      data-cy={`folder-root-${id}`}
-      role="button"
-      tabIndex={0}
-      aria-expanded={isExpanded}
-      aria-label={formatMessage(
-        isExpanded ? messages.collapseSection : messages.expandSection,
-        { name },
-      )}
-      onClick={toggle}
-      onKeyDown={selectOnEnterOrSpace(toggle)}
-    >
-      <SectionChevron>
-        <Chevron isExpanded={isExpanded} />
-      </SectionChevron>
-
-      <SectionLabel>{name}</SectionLabel>
-    </SectionHeader>
+      onToggle={onToggle}
+    />
   );
 };
 

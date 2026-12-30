@@ -2,6 +2,8 @@ import styled, { css } from 'styled-components';
 
 import { colors, themeColors, borders, fontSizes } from 'theme';
 
+import Text from 'components/Text';
+
 const focusRing = (offset) => css`
   &:focus-visible {
     outline: 2px solid ${themeColors.secondary};
@@ -32,13 +34,18 @@ export const ViewsDivider = styled.hr`
   border-top: 1px solid ${colors.linkWater};
 `;
 
+const ROW_PADDING = 10;
+const INDENT_STEP = 16;
+const ROW_GAP = 8;
+const LABEL_OFFSET = ROW_PADDING + INDENT_STEP + ROW_GAP;
+
 export const SectionHeader = styled.div`
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: ${ROW_GAP}px;
   cursor: pointer;
   margin: 16px 0 4px;
-  padding: 4px 10px;
+  padding: 4px ${ROW_PADDING}px;
   border-radius: ${borders.borderRadius};
   color: ${colors.manatee};
   font-size: ${fontSizes.small};
@@ -50,6 +57,13 @@ export const SectionHeader = styled.div`
   }
 
   ${focusRing(2)}
+
+  ${({ isGroup }) =>
+    isGroup &&
+    css`
+      color: ${colors.bluewood};
+      font-weight: bold;
+    `}
 
   /* The header is where a subfolder is dropped to leave its parent. */
   ${({ isDropTarget }) =>
@@ -65,11 +79,19 @@ export const SectionContainer = styled.div`
   gap: 4px;
 `;
 
+export const GroupContent = styled(SectionContainer)`
+  padding-left: ${INDENT_STEP}px;
+`;
+
+export const SectionEmptyMessage = styled(Text)`
+  margin-left: ${LABEL_OFFSET}px;
+`;
+
 export const SectionChevron = styled.span`
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 16px;
+  width: ${INDENT_STEP}px;
   flex-shrink: 0;
 `;
 
@@ -111,8 +133,8 @@ export const FolderRowContainer = styled.div`
   justify-content: space-between;
   gap: 8px;
   width: 100%;
-  padding: 8px 10px;
-  padding-left: ${({ depth = 0 }) => 10 + depth * 16}px;
+  padding: 8px ${ROW_PADDING}px;
+  padding-left: ${({ depth = 0 }) => ROW_PADDING + depth * INDENT_STEP}px;
   border-radius: ${borders.borderRadius};
   cursor: pointer;
   background-color: ${({ isActive }) =>

@@ -25,6 +25,18 @@ export default defineMessages({
     id: `${scope}.myFolders`,
     defaultMessage: 'My folders',
   },
+  organizationsGroup: {
+    id: `${scope}.organizationsGroup`,
+    defaultMessage: 'Organizations',
+  },
+  researchersGroup: {
+    id: `${scope}.researchersGroup`,
+    defaultMessage: 'Researchers',
+  },
+  unknownResearcher: {
+    id: `${scope}.unknownResearcher`,
+    defaultMessage: 'Researcher',
+  },
   ownerFolders: {
     id: `${scope}.ownerFolders`,
     defaultMessage: 'Folders of {ownerName}',

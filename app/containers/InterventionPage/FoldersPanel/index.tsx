@@ -1,4 +1,11 @@
-import React, { FC, useCallback, useEffect, useMemo, useState } from 'react';
+import React, {
+  FC,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useIntl } from 'react-intl';
 import { useInjectReducer, useInjectSaga } from 'redux-injectors';
@@ -12,6 +19,7 @@ import {
   DragItemType,
   flattenFolderTree,
   Folder,
+  folderOwner,
   FolderOwner,
   getAncestorIds,
   getOrganizationSections,
@@ -29,6 +37,7 @@ import {
   makeSelectFolderOrganizations,
   selectFolders,
   makeSelectFoldersError,
+  makeSelectFoldersSettled,
   makeSelectFoldersLoader,
   makeSelectOrganizationFolders,
   makeSelectPersonalFolders,
@@ -40,7 +49,6 @@ import { makeSelectUserId } from 'global/reducers/auth';
 
 import Box from 'components/Box';
 import Loader from 'components/Loader';
-import Text from 'components/Text';
 import { TextButton } from 'components/Button';
 import {
   ModalContentRendererProps,
@@ -58,21 +66,24 @@ import FolderNameModalContent, {
 
 import DroppableRow from './DroppableRow';
 import FolderRow from './FolderRow';
+import CollapsibleHeader from './CollapsibleHeader';
 import ScopeHeader from './ScopeHeader';
 import messages from './messages';
 import { selectOnEnterOrSpace } from './rowKeyboard';
 import { toggledIdSet, withIdExpanded } from './idSet';
 import {
-  PERSONAL_SECTION_ID,
-  sectionIdOfFolder,
+  ORGANIZATIONS_GROUP_ID,
+  RESEARCHERS_GROUP_ID,
   sectionIdOfOwner,
   useExpandedSections,
 } from './sections';
 import {
   FolderName,
   FolderRowContainer,
+  GroupContent,
   PanelContainer,
   SectionContainer,
+  SectionEmptyMessage,
   ViewsDivider,
 } from './styled';
 import {
@@ -116,12 +127,13 @@ export const FoldersPanel: FC<Props> = ({
   const organizations = useSelector(makeSelectFolderOrganizations());
   const foldersLoading = useSelector(makeSelectFoldersLoader('fetchFolders'));
   const foldersError = useSelector(makeSelectFoldersError('fetchFolders'));
+  const foldersSettled = useSelector(makeSelectFoldersSettled());
 
   const [expandedIds, setExpandedIds] = useState<ReadonlySet<string>>(
     () => new Set<string>(),
   );
 
-  const { expandedSectionIds, toggleSection, expandSection } =
+  const { expandedSectionIds, toggleSection, expandOwner } =
     useExpandedSections(currentUserId);
 
   useEffect(() => {
@@ -181,12 +193,16 @@ export const FoldersPanel: FC<Props> = ({
     ? folders.find(({ id }) => id === view.folderId)
     : undefined;
 
-  const selectedSectionId = selectedFolder
-    ? sectionIdOfFolder(selectedFolder, currentUserId)
+  const selectedOwner = selectedFolder
+    ? folderOwner(selectedFolder, currentUserId)
+    : null;
+
+  const selectedSectionId = selectedOwner
+    ? sectionIdOfOwner(selectedOwner, currentUserId)
     : null;
 
   useEffect(() => {
-    if (selectedSectionId) expandSection(selectedSectionId);
+    if (selectedOwner) expandOwner(selectedOwner);
   }, [selectedSectionId, view.folderId]);
 
   // Shared with the "Move to folder" modal, so the two can never group the
@@ -223,9 +239,13 @@ export const FoldersPanel: FC<Props> = ({
         return;
       }
 
-      expandSection(organizationId ?? PERSONAL_SECTION_ID);
+      expandOwner(
+        organizationId
+          ? organizationFolderOwner(organizationId)
+          : personalFolderOwner(currentUserId),
+      );
     },
-    [],
+    [expandOwner, currentUserId],
   );
 
   const nameModalContentRenderer = useCallback(
@@ -389,7 +409,6 @@ export const FoldersPanel: FC<Props> = ({
     owner: FolderOwner,
     name: string,
     sectionFolders: Folder[],
-    showEmptyMessage: boolean,
   ) => {
     const sectionId = sectionIdOfOwner(owner, currentUserId);
 
@@ -412,13 +431,32 @@ export const FoldersPanel: FC<Props> = ({
           <>
             {renderFolders(sectionFolders)}
 
-            {showEmptyMessage && sectionFolders.length === 0 && (
-              <Text color={colors.manatee} fontSize={13}>
+            {foldersSettled && sectionFolders.length === 0 && (
+              <SectionEmptyMessage color={colors.manatee} fontSize={13}>
                 {formatMessage(messages.noFolders)}
-              </Text>
+              </SectionEmptyMessage>
             )}
           </>
         )}
+      </SectionContainer>
+    );
+  };
+
+  const renderGroup = (groupId: string, name: string, sections: ReactNode) => {
+    const isExpanded = expandedSectionIds.has(groupId);
+
+    return (
+      <SectionContainer>
+        <CollapsibleHeader
+          isGroup
+          id={groupId}
+          name={name}
+          dataCy={`folder-group-${groupId}`}
+          isExpanded={isExpanded}
+          onToggle={toggleSection}
+        />
+
+        {isExpanded && <GroupContent>{sections}</GroupContent>}
       </SectionContainer>
     );
   };
@@ -477,30 +515,37 @@ export const FoldersPanel: FC<Props> = ({
 
       {foldersLoading && <Loader type="inline" />}
 
-      {organizationSections.map(({ id, name }) =>
-        renderSection(
-          organizationFolderOwner(id),
-          name,
-          foldersByOrganization.get(id)?.folders ?? [],
-          true,
-        ),
-      )}
-
       {renderSection(
         ownFolderOwner,
         formatMessage(messages.myFolders),
         ownFolders,
-        !foldersLoading,
       )}
 
-      {otherOwnerGroups.map(({ userId, ownerName, folders: ownerFolders }) =>
-        renderSection(
-          personalFolderOwner(userId),
-          formatMessage(messages.ownerFolders, { ownerName }),
-          ownerFolders,
-          true,
-        ),
-      )}
+      {organizationSections.length > 0 &&
+        renderGroup(
+          ORGANIZATIONS_GROUP_ID,
+          formatMessage(messages.organizationsGroup),
+          organizationSections.map(({ id, name }) =>
+            renderSection(
+              organizationFolderOwner(id),
+              name,
+              foldersByOrganization.get(id)?.folders ?? [],
+            ),
+          ),
+        )}
+
+      {otherOwnerGroups.length > 0 &&
+        renderGroup(
+          RESEARCHERS_GROUP_ID,
+          formatMessage(messages.researchersGroup),
+          otherOwnerGroups.map(({ userId, ownerName, folders: ownerFolders }) =>
+            renderSection(
+              personalFolderOwner(userId),
+              ownerName || formatMessage(messages.unknownResearcher),
+              ownerFolders,
+            ),
+          ),
+        )}
     </PanelContainer>
   );
 };

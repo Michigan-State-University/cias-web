@@ -46,6 +46,12 @@ export const makeSelectFoldersLoader = <
   loaderName: K,
 ) => createSelector(selectFoldersSlice, ({ loaders }) => loaders[loaderName]);
 
+export const makeSelectFoldersSettled = () =>
+  createSelector(
+    selectFoldersSlice,
+    ({ loaders, errors }) => !loaders.fetchFolders && !errors.fetchFolders,
+  );
+
 export const makeSelectFoldersError = <K extends keyof FoldersState['errors']>(
   errorName: K,
 ) => createSelector(selectFoldersSlice, ({ errors }) => errors[errorName]);

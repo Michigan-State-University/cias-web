@@ -38,7 +38,7 @@ export const initialState: FoldersState = {
   organizations: [],
   foldersStates: {},
   loaders: {
-    fetchFolders: false,
+    fetchFolders: true,
     createFolder: false,
   },
   errors: {
